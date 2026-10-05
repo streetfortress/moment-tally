@@ -19,7 +19,7 @@ jobs:
   swift-core-check:
     runs-on: ubuntu-latest
     # Match the swiftly toolchain the dev machines use (justfile builds).
-    container: swift:6.3
+    container: swift:6.4
     steps:
       # The swift image is bare: no node (actions/checkout is a JS action,
       # and unlike the runner's default ubuntu image the container must
