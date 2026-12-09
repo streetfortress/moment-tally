@@ -101,10 +101,12 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # No orientation keys means portrait-only, and ASC rejects that on
         # iPad (ITMS-90474: multitasking needs every orientation or an
-        # explicit requires-fullscreen). Xcode-template set: iPad all four
-        # (the #126 layout handles them), iPhone skips upside-down.
+        # explicit requires-fullscreen). All four on both: iPad for the
+        # #126 layout, iPhone for the iPhone Duo, whose outer display turns
+        # with the device (Face ID iPhones ignore upside-down anyway).
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad:

@@ -31,6 +31,11 @@ enum RegularCanvas: String {
 /// The unfolded iPhone Duo opens in portrait, so this is what it shows
 /// first.
 ///
+/// Partly folded (iPhone Duo), a third arrangement takes over: the fold's
+/// division region splits the canvas into two halves, and the launcher
+/// and the Log each get one through `ArrangementView`, so nothing
+/// straddles the hinge. Flat, the geometry rule above applies as before.
+///
 /// State lives above (persisted with @SceneStorage in MomentTallyRootView)
 /// so `openAppSection` routes from anywhere — including sheets — land here.
 struct IPadSplitRoot: View {
@@ -39,6 +44,9 @@ struct IPadSplitRoot: View {
     @Binding var canvas: RegularCanvas
     @Binding var paneCollapsed: Bool
     @State private var showReorder = false
+    /// True while a fold's division region is active (iPhone Duo, partly
+    /// open). Always false on iPad and on a flat Duo.
+    @State private var isFolded = false
 
     var body: some View {
         Group {
@@ -81,21 +89,55 @@ struct IPadSplitRoot: View {
 
     private var splitView: some View {
         GeometryReader { geo in
-            if geo.size.width < geo.size.height {
+            if isFolded, #available(iOS 27.1, *) {
+                foldedCanvas(tabletop: geo.size.height > geo.size.width)
+            } else if geo.size.width < geo.size.height {
                 verticalCanvas(width: geo.size.width)
             } else {
                 horizontalCanvas
             }
         }
+        .modifier(FoldObserver(isFolded: $isFolded))
+    }
+
+    /// Partly folded: one half each, split along the fold. Book pose
+    /// (wider than tall) keeps the usual order, launcher leading and Log
+    /// trailing. Tabletop pose (taller than wide) flips it, per the HIG:
+    /// the upright top half is read from a distance, so it shows the Log,
+    /// and the flat bottom half is the one under the thumbs, so it gets
+    /// the launcher. The pane collapse has no meaning here (the fold
+    /// already divides the space), so neither chrome offers it. The
+    /// background sits on the arrangement, not its halves, so the gap at
+    /// the fold never shows the window.
+    @available(iOS 27.1, *)
+    @ViewBuilder
+    private func foldedCanvas(tabletop: Bool) -> some View {
+        Group {
+            if tabletop {
+                ArrangementView {
+                    paneView(collapsible: false)
+                } secondary: {
+                    launcherColumn(collapsible: false)
+                }
+            } else {
+                ArrangementView {
+                    launcherColumn(collapsible: false)
+                } secondary: {
+                    paneView(collapsible: false)
+                }
+            }
+        }
+        .arrangementViewStyle(.split)
+        .background(.background)
     }
 
     /// Landscape: the launcher column beside the collapsible pane.
     private var horizontalCanvas: some View {
         HStack(spacing: 0) {
-            launcherColumn
+            launcherColumn(collapsible: true)
             if !paneCollapsed {
                 Divider()
-                paneView
+                paneView(collapsible: true)
                     .frame(minWidth: 340, idealWidth: 440, maxWidth: 520)
             }
         }
@@ -129,9 +171,9 @@ struct IPadSplitRoot: View {
         }
     }
 
-    private var launcherColumn: some View {
+    private func launcherColumn(collapsible: Bool) -> some View {
         VStack(spacing: 0) {
-            titleRow(collapsible: true)
+            titleRow(collapsible: collapsible)
             LauncherSurface()
             Divider()
             sectionButtons
@@ -194,9 +236,9 @@ struct IPadSplitRoot: View {
 
     // MARK: Log pane
 
-    private var paneView: some View {
+    private func paneView(collapsible: Bool) -> some View {
         VStack(spacing: 0) {
-            paneHeader(collapsible: true)
+            paneHeader(collapsible: collapsible)
             Divider()
             paneContent
         }
@@ -245,6 +287,26 @@ struct IPadSplitRoot: View {
                         }
                     }
                 }
+        }
+    }
+}
+/// Reports whether a fold's division region is active over the modified
+/// view (iPhone Duo). Only active regions come back by default,
+/// and the fold is active only while the device is partly open — flat or
+/// on iPad, the list is empty. Before iOS 27.1 there are no reserved
+/// regions, so the binding stays false.
+private struct FoldObserver: ViewModifier {
+    @Binding var isFolded: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 27.1, *) {
+            content.onGeometryChange(for: Bool.self) { proxy in
+                !proxy.reservedRegions(kind: .division).isEmpty
+            } action: { folded in
+                withAnimation(.snappy) { isFolded = folded }
+            }
+        } else {
+            content
         }
     }
 }
