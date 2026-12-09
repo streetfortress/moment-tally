@@ -138,8 +138,9 @@ _gitea_repo() {   # owner/name from the origin remote
 _gitea_host() {   # https://host from the origin remote (ssh:// or https)
   git remote get-url origin | sed -E 's#^[a-z+]+://([^@]+@)?##; s#^[^@]+@##; s#[:/].*##; s#^#https://#'
 }
-_gitea_token() {
-  awk '/token:/{print $2; exit}' "$HOME/Library/Application Support/tea/config.yml"
+_gitea_token() {  # the forge token: the `sfi-agent` tea login, as every `tea` write uses
+  awk '/^ *- name:/{hit = ($3 == "sfi-agent")} hit && /^ *token:/{print $2; exit}' \
+      "$HOME/Library/Application Support/tea/config.yml"
 }
 pr_shots() {
   local pr=$1; shift
