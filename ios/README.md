@@ -54,6 +54,12 @@ makes Xcode's by-name matching drag Sparkle into the iOS link. Not
 app target of the same name shadows it — Xcode then cannot resolve the
 `import MomentTallyIOS` in its own source.
 
+A second scheme, `MomentTallyIOSApp Demo`, runs the same target with
+`MOMENTTALLY_DEMO=1` and `MOMENTTALLY_DEMO_ONBOARDED=1` in its launch
+action: the seeded demo data set, past the onboarding tour. It exists for
+the launchers that read schemes and take no flags of their own (Xcode's
+Run, Bitrig); `just ios-run` passes the variables through simctl itself.
+
 ## Commands
 
     just ios-project     # regenerate the .xcodeproj after a project.yml edit

@@ -99,9 +99,11 @@ asset batches); add new AX learnings there, not here.
 ## iOS (simulator)
 
 Simulator builds are unsigned — any machine with the iOS runtime works. Demo
-mode is the
-default verification target here too (`SIMCTL_CHILD_MOMENTTALLY_DEMO=1` keeps
-the sim build off the Keychain and the sync path). Needs full Xcode (27+):
+mode is the default verification target here too
+(`SIMCTL_CHILD_MOMENTTALLY_DEMO=1` keeps the sim build off the Keychain and
+the sync path). A harness that launches through the scheme (Xcode, Bitrig)
+gets the same from the `MomentTallyIOSApp Demo` scheme, whose launch action
+carries the demo variables. Needs full Xcode (27+):
 the Command Line Tools alone can't build the package any more (no SwiftUI
 macro plugin for `@Entry`), so `xcode-select -p` must point at Xcode.app.
 

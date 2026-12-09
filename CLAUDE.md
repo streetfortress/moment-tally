@@ -44,7 +44,10 @@ the project's post-build script for iOS); never hand-edit one.
   - *Harness gate.* In a Bitrig session (its app in the parent-process
     chain, or its variables in `env`), Bitrig's build, simulator and
     screenshot facilities are the loop. Do not run the skills' cycles
-    beside it. Bitrig's branch-and-PR flow is GitHub-only; see below.
+    beside it. To see the seeded demo data (the quick-start grid with
+    cards), run the **`MomentTallyIOSApp Demo`** scheme: its launch
+    action carries `MOMENTTALLY_DEMO=1`, which a harness cannot pass by
+    hand. Bitrig's branch-and-PR flow is GitHub-only; see below.
 - A UI change is verified when it has been seen on the Mac popover and on
   the iOS device matrix (phone, both tablets, both orientations) — the
   verify skill explains why.

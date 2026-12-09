@@ -48,6 +48,21 @@ schemes:
         MomentTallyIOSApp: all
     run:
       config: Debug
+  # The same app in demo mode (#39): the seeded throwaway data set, past
+  # the onboarding tour. The run action carries the environment, so a
+  # harness that launches through the scheme (Xcode, Bitrig) gets demo
+  # mode without a flag it cannot pass; `just ios-run` keeps passing
+  # SIMCTL_CHILD_MOMENTTALLY_DEMO=1 itself, because simctl does not read
+  # schemes. Pick this scheme to see the quick-start grid with cards.
+  MomentTallyIOSApp Demo:
+    build:
+      targets:
+        MomentTallyIOSApp: all
+    run:
+      config: Debug
+      environmentVariables:
+        MOMENTTALLY_DEMO: "1"
+        MOMENTTALLY_DEMO_ONBOARDED: "1"
   CoreTests:
     build:
       targets:
