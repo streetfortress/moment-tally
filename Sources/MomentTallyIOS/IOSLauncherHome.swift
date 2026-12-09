@@ -35,7 +35,13 @@ struct LauncherSurface: View {
     var body: some View {
         Group {
             if let width = embeddedWidth {
-                content(width: width)
+                // No bottom edge of its own to pin to inside an ancestor's
+                // scroll: the blank timer closes the section instead.
+                VStack(spacing: 0) {
+                    content(width: width)
+                    blankTimerButton
+                        .padding([.horizontal, .bottom], Self.spacing)
+                }
             } else {
                 GeometryReader { geo in
                     ScrollView {
@@ -43,6 +49,19 @@ struct LauncherSurface: View {
                     }
                 }
                 .refreshable { await model.refresh() }
+                // Pinned to the bottom edge, in thumb reach above the tab
+                // bar, however far the card grid scrolls (Paper "iOS
+                // launcher", revised frame).
+                .safeAreaInset(edge: .bottom) {
+                    blankTimerButton
+                        // The grid scrolls under it: a material capsule
+                        // keeps the label readable over the cards (seen
+                        // with the demo data set, which the first pass
+                        // lacked).
+                        .background(.regularMaterial, in: .capsule)
+                        .padding(.horizontal, Self.spacing)
+                        .padding(.bottom, 8)
+                }
             }
         }
         // The one shared edit session, as a sheet: tap a running row to
@@ -70,7 +89,7 @@ struct LauncherSurface: View {
         let content = width - Self.spacing * 2
         let columns = max(1, Int((content + Self.spacing)
                                  / (Self.minCardWidth + Self.spacing)))
-        return VStack(alignment: .leading, spacing: 20) {
+        return VStack(alignment: .leading, spacing: Self.spacing) {
             runningSection
             quickStartSection(columns: columns)
             if let error = model.errorMessage {
@@ -119,10 +138,12 @@ struct LauncherSurface: View {
                 }
             }
         }
+    }
 
-        // Ad-hoc start with no marks — capture time first, classify in the
-        // editor while the clock runs. The created span opens straight into
-        // the editor, same as the Mac popover's blank-timer row.
+    /// Ad-hoc start with no marks — capture time first, classify in the
+    /// editor while the clock runs. The created span opens straight into
+    /// the editor, same as the Mac popover's blank-timer row.
+    private var blankTimerButton: some View {
         Button {
             Task {
                 if let created = await model.start(tags: []) {
@@ -135,6 +156,7 @@ struct LauncherSurface: View {
                 .frame(maxWidth: .infinity, minHeight: 32)
         }
         .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
         .disabled(model.isBusy)
     }
 
@@ -349,6 +371,10 @@ package struct IOSLauncherHome: View {
         NavigationStack {
             LauncherSurface()
                 .navigationTitle("Moment Tally")
+                // One title, in the bar: the script wordmark when the fonts
+                // are injected, else the plain inline title — never a large
+                // title stacked under the wordmark.
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     // Palm Springs when the build carries the injected fonts —
                     // same degrade-to-system rule as everywhere else.
