@@ -1,14 +1,24 @@
-# The iOS app shell (#123). The Mac app stays pure SwiftPM — this project
-# exists only because simulator/device/App Store builds require Xcode. The
-# .xcodeproj is generated, never committed:
+# The iOS app's Xcode project (#123). The Mac app stays pure SwiftPM — this
+# project exists because simulator/device/App Store builds require Xcode.
+# This spec is the source; the .xcodeproj beside it is generated from it
+# and *committed*, so Xcode, Bitrig and a GitHub import open the app
+# without a generate step. After editing this file:
 #
-#     just ios-project
+#     just ios-project      # regenerate, then commit spec and project together
 #
-# (not bare `xcodegen generate`: the recipe exports MT_VERSION/MT_BUILD,
-# which the settings below substitute — a bare generate leaves them empty).
+# Two things keep the generated project byte-stable so it can be committed:
+# the version pair is stamped into the built Info.plist at build time (the
+# post-build script below), not substituted here; and the package is
+# referenced through the `Package` symlink beside this file (-> ..) rather
+# than `..` directly, because xcodegen names the package reference after
+# the last path component — `..` resolves to the checkout directory, so a
+# worktree named `issue-42` would regenerate a different project than one
+# named `moment-tally`. The build recipes do not regenerate; `just
+# ios-project` is an explicit step after a spec edit.
 #
 # The target is a thin shell over the local package: one @main file linking
-# MomentTallyKit's public façade. All real code lives in the package.
+# MomentTallyIOS, the package's iOS shell target. All real code lives in
+# the package.
 name: MomentTally
 options:
   bundleIdPrefix: com.streetfortress
@@ -19,7 +29,8 @@ options:
 
 packages:
   MomentTally:
-    path: ..
+    # ios/Package -> .. (see the header); the repo root is the package.
+    path: Package
 
 # The core suite against an iOS destination (#123's test-split payoff):
 #
@@ -31,16 +42,16 @@ packages:
 schemes:
   # Declaring any scheme suppresses xcodegen's auto-schemes, so the app
   # target's is spelled out too.
-  MomentTallyIOS:
+  MomentTallyIOSApp:
     build:
       targets:
-        MomentTallyIOS: all
+        MomentTallyIOSApp: all
     run:
       config: Debug
   CoreTests:
     build:
       targets:
-        MomentTallyIOS: build
+        MomentTallyIOSApp: build
     test:
       targets:
         - package: MomentTally/MomentTallyCoreTests
@@ -48,15 +59,19 @@ schemes:
 targets:
   # Not `MomentTally`: that name collides with the package's Mac executable
   # product, and Xcode's by-name implicit matching then drags the
-  # Sparkle-linked executable into the iOS build.
-  MomentTallyIOS:
+  # Sparkle-linked executable into the iOS build. Not `MomentTallyIOS`
+  # either: that is the package's iOS shell module, and an app target of
+  # the same name shadows it, so `import MomentTallyIOS` in App/ fails to
+  # resolve.
+  MomentTallyIOSApp:
     type: application
     platform: iOS
     sources:
       - path: App
     dependencies:
+      # The iOS shell target; it links the kit and core transitively.
       - package: MomentTally
-        product: MomentTallyKit
+        product: MomentTallyIOS
     settings:
       base:
         # iCloud sync (#317): the CloudKit container claim, hand-written
@@ -72,13 +87,12 @@ targets:
         # CloudKit container (CloudKitCodec.containerId).
         PRODUCT_BUNDLE_IDENTIFIER: com.streetfortress.MomentTally
         PRODUCT_NAME: Moment Tally
-        # Both derive from git in the ios-project recipe, mirroring
-        # bundle-app.sh: MT_VERSION = `git describe --tags` (v stripped),
-        # MT_BUILD = `git rev-list --count HEAD`. Same tag → same version
-        # and build number as the Mac artifacts; ASC tracks build numbers
-        # per platform, so the shared counter never collides.
-        MARKETING_VERSION: "${MT_VERSION}"
-        CURRENT_PROJECT_VERSION: "${MT_BUILD}"
+        # Placeholders only: the "Stamp version from git" post-build
+        # script below overwrites both keys in the built Info.plist, so
+        # the committed project never carries a real number. Xcode's own
+        # UI shows these placeholders; the product does not.
+        MARKETING_VERSION: "0.0.0"
+        CURRENT_PROJECT_VERSION: "0"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 2GY54R95TD
@@ -116,6 +130,9 @@ targets:
       # the quarantine-stripping the MAS pipeline needed (#244).
       - name: Inject brand fonts
         shell: /bin/bash
+        # Runs every build by design (the fonts dir is outside the project);
+        # saying so keeps Xcode from warning about the missing outputs.
+        basedOnDependencyAnalysis: false
         script: |
           FONTS_DIR="${BRAND_FONTS_DIR:-$HOME/.sfi/brand-assets/fonts}"
           DEST="${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Fonts"
@@ -126,3 +143,34 @@ targets:
               xattr -cr "$DEST"
               echo "Injected brand fonts from $FONTS_DIR"
           fi
+    postBuildScripts:
+      # Version and build number from git, mirroring bundle-app.sh:
+      # VERSION env var overrides, else `git describe --tags` (v stripped,
+      # 0.0.0 before any tag); build = `git rev-list --count HEAD`. Same
+      # tag → same numbers as the Mac artifacts; ASC tracks build numbers
+      # per platform, so the shared counter never collides. Written into
+      # the built product's Info.plist before code signing, so simulator,
+      # device and archive builds all carry the stamped pair and the
+      # generated project stays free of per-commit churn.
+      #
+      # The plist is declared as an *input*: that orders the script after
+      # ProcessInfoPlistFile within a build. Without it the order is
+      # unspecified, and because the stamp mutates that step's output, the
+      # next incremental build re-runs the step after the script and ships
+      # the placeholders again (seen: a clean build stamped, the following
+      # `just ios-run` build reverted to 0.0.0).
+      - name: Stamp version from git
+        shell: /bin/bash
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: |
+          set -euo pipefail
+          ROOT="${SRCROOT}/.."
+          VERSION="${VERSION:-$(git -C "$ROOT" describe --tags 2>/dev/null || echo 0.0.0)}"
+          VERSION="${VERSION#v}"
+          BUILD="$(git -C "$ROOT" rev-list --count HEAD)"
+          PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" "$PLIST"
+          echo "Stamped $VERSION (build $BUILD) into $(basename "$PLIST")"

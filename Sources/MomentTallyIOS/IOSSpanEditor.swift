@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import MomentTallyCore
+import MomentTallyKit
 
 /// The touch editor for a running timespan (#124): the popover's in-place
 /// editor as a sheet — same shared `SpanEditSession` drafts, same commit

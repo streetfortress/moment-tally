@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import MomentTallyCore
+import MomentTallyKit
 
 /// The iOS app's root: compact width gets the #124 TabView (launcher
 /// first, parity views on the remaining tabs); regular width gets the

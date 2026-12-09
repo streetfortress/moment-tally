@@ -19,13 +19,17 @@ What lives here:
 - `Brand` — colors, gradients, typography, `TallyMarkShape` (the favicon
   geometry both platforms draw).
 - The portable components and views (`Views/`): the launcher grid,
-  menu/chip primitives, reorder grips, the anchored color picker.
-- The iOS app's actual surfaces (`Views/IOS*.swift`, whole-file
-  `#if os(iOS)`): the TabView root, the touch launcher home, the span
-  editor sheet. The iOS *shell* (`ios/App/`) is ~20 lines; the iOS app is
-  implemented here.
+  menu/chip primitives, reorder grips, the anchored color picker, and the
+  window/tab-hosted sections both apps show (Log, Calendar, Charts,
+  Settings, Help, Review).
 - The service layer both apps share: `Keychain`, `BuildEntitlements`,
   `LogFilter`.
+
+What does *not* live here: the shells. The Mac menu-bar app is
+[Sources/MomentTally](../MomentTally/README.md); the iPhone/iPad app is
+[Sources/MomentTallyIOS](../MomentTallyIOS/README.md). Each is a peer
+target over this module, and the iOS surfaces moved out to theirs so the
+kit holds only what both render.
 
 Rules of the module:
 
@@ -35,12 +39,11 @@ Rules of the module:
   Sparkle, SMAppService — belongs to the shell instead (see
   [Sources/MomentTally](../MomentTally/README.md) and its `*Mac.swift`
   splits).
-- **`package` access** throughout, with one exception: the few symbols the
-  Xcode-built iOS shell needs (`MomentTallyRootView`, `BrandFonts`) are
-  `public`. The shell sits outside the SwiftPM package boundary and can't
-  see `package` symbols — and it can't portably join the boundary either,
-  because SwiftPM derives `-package-name` from the checkout directory, so
-  worktrees would each mint a different name.
+- **`package` access** throughout, no `public` symbols. Both shells are
+  targets inside the package and see the `package` API directly; the
+  Xcode app target in `ios/`, which sits outside the boundary, reaches the
+  app through the iOS shell target's two `public` symbols, not through
+  this module (see that README for why the boundary can't be joined).
 - Navigation stays abstract: portable views route through the
   `openAppSection` environment action (`Navigation.swift`); each shell
   decides what that means (settings-window tab on the Mac, TabView

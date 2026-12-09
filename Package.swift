@@ -29,14 +29,19 @@ let appDependencies: [Target.Dependency] = masBuild
 #if os(macOS)
 let appleHostProducts: [Product] = [
     .executable(name: "MomentTally", targets: ["MomentTally"]),
-    // The shared app layer (#123): the iOS app shell (ios/project.yml)
-    // lives outside the package, so it cannot see `package`-access
-    // symbols — SwiftPM derives -package-name from the checkout
-    // directory, so Xcode's SWIFT_PACKAGE_NAME can't join it to the
-    // boundary portably. The shell instead links this library and uses
-    // its small public façade. #125 moves AppModel + the portable views
-    // in here so both apps render the same files.
-    .library(name: "MomentTallyKit", targets: ["MomentTallyKit"])
+    // The shared app layer (#123): everything both apps render. A
+    // library product so the Xcode side can link it; it exposes no
+    // `public` symbol of its own — the iOS shell below is its public face.
+    .library(name: "MomentTallyKit", targets: ["MomentTallyKit"]),
+    // The iOS shell as a package target, the peer of the Mac shell
+    // (Sources/MomentTally). The Xcode app target (ios/) stays outside the
+    // package and so cannot see `package`-access symbols — SwiftPM
+    // derives -package-name from the checkout directory, so Xcode's
+    // SWIFT_PACKAGE_NAME can't join it to the boundary portably. This
+    // target *is* inside the boundary, so the iOS surfaces use the kit's
+    // `package` API directly and only the root view and the font
+    // registration are `public`, for the ~20-line @main in ios/App.
+    .library(name: "MomentTallyIOS", targets: ["MomentTallyIOS"])
 ]
 let appleHostTargets: [Target] = [
     .executableTarget(
@@ -56,6 +61,16 @@ let appleHostTargets: [Target] = [
             .unsafeFlags(["-Xlinker", "-rpath",
                           "-Xlinker", "@executable_path/../Frameworks"])
         ]
+    ),
+    // The iOS shell: the TabView/split roots, the touch launcher home and
+    // the span editor sheet, every file whole-file `#if os(iOS)`. On a Mac
+    // host `swift build` compiles it to an empty module, which is what
+    // lets one manifest serve both apps. Resources stay in the kit.
+    .target(
+        name: "MomentTallyIOS",
+        dependencies: ["MomentTallyCore", "MomentTallyKit"],
+        path: "Sources/MomentTallyIOS",
+        exclude: ["README.md"]
     ),
     // The shared app layer above core (#123/#124): AppModel and its
     // sub-models, the brand, and the portable launcher/popover

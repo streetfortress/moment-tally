@@ -14,7 +14,8 @@ that capture batch reproducible instead of a per-session improvisation.
 
 ## Refreshing the batch
 
-1. On macbook-air, in a fresh moment-tally worktree branch off origin/main
+1. On a capture host (any Mac with the toolchain, on a 2x display), in a fresh
+   moment-tally worktree branch off origin/main
    (`git worktree add ~/worktrees/moment-tally/captures-<date> -b captures-<date>
    origin/main`): `swift build` and launch with `--demo` (quit the installed
    app first). Running the pipeline from that worktree keeps the README

@@ -1,17 +1,23 @@
 ---
 name: verify
-description: Build, launch, and verify Moment Tally changes — the Mac app AX-driven in demo mode, the iOS app in the simulator. Auto-invoke only on macbook-air; on any other machine (check `hostname`) run only when the user explicitly asks to verify.
+description: Build, launch, and verify Moment Tally changes — the Mac app AX-driven in demo mode, the iOS app in the simulator. Auto-invoke from a plain terminal session on any Mac with the toolchain; never beside a harness (Bitrig) that owns the build and simulator.
 ---
 
 # Verifying Moment Tally
 
-> **Machine gate:** only invoke this skill unprompted on macbook-air. Per the
-> machine split (2026-09-12), the air is the iteration machine — Mac verify
-> and iOS simulator work both live there — while macmini is Steven's main
-> workstation for other projects and the verification/publishing end: don't
-> start build/launch/drive cycles there unless he explicitly asks (device
-> loads and interactive checks on the mini are usually his call, via screen
-> sharing or a plugged-in device).
+> **Harness gate:** this skill describes the *plain-terminal* loop — Claude
+> Code in a shell or a herdr pane, where nothing else builds or drives the
+> app. When a harness owns the session (Bitrig: its app in the parent-process
+> chain, or its variables in `env`), the harness's build, simulator,
+> screenshot and tap facilities **are** the loop — use them, and do not start
+> `just build` / `just ios-run` cycles beside them. Field note (2026-12, a
+> Bitrig session on macmini): the agent read this skill and reproduced its
+> loop instead of using the harness's simulator; that is the failure this
+> gate names. Everything below the gate still applies as reference (demo
+> mode flags, the device matrix, the AX caveats) whichever loop runs.
+>
+> There is no machine gate: the loop runs on any Mac with the toolchain.
+> Device loads on a plugged-in iPhone stay Steven's call.
 
 ## Build & launch
 
@@ -92,8 +98,8 @@ asset batches); add new AX learnings there, not here.
 
 ## iOS (simulator)
 
-Simulator builds are unsigned — any machine with the iOS runtime works; the
-machine gate above still decides where this runs unprompted. Demo mode is the
+Simulator builds are unsigned — any machine with the iOS runtime works. Demo
+mode is the
 default verification target here too (`SIMCTL_CHILD_MOMENTTALLY_DEMO=1` keeps
 the sim build off the Keychain and the sync path). Needs full Xcode (27+):
 the Command Line Tools alone can't build the package any more (no SwiftUI

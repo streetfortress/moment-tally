@@ -1,7 +1,7 @@
 # Release-asset shot list — the single source of truth for what marketing
 # captures exist, what each must show, and which renditions ship where.
 #
-# The /capture skill drives the app (demo mode, macbook-air) through each
+# The /capture skill drives the app (demo mode, a 2x display) through each
 # shot's `scene`, landing raw captures in captures/raw/. Then:
 #
 #   just process-captures   raw → distributable renditions in captures/out/

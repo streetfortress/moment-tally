@@ -29,7 +29,8 @@ whole app before the split — and the name is load-bearing: it's the
 product/binary name inside `MomentTally.app` and the stem of the resource
 bundle (`MomentTally_MomentTally.bundle`) that `bundle-app.sh` and
 `Brand.resources` both key on. Renaming it to `MomentTallyMac` would be
-churn across the release pipeline for symmetry's sake. The iOS app needs
-no `Sources/` name at all — its shell lives outside the package (see
-[ios/README.md](../../ios/README.md)), and its real implementation lives
-in the kit.
+churn across the release pipeline for symmetry's sake. The iOS twin is
+[Sources/MomentTallyIOS](../MomentTallyIOS/README.md), a peer target over
+the same kit; its Xcode app target and project live in
+[ios/](../../ios/README.md), outside the package, because an iOS app
+bundle can't be a SwiftPM product.

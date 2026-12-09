@@ -9,25 +9,33 @@ demo:
 
 # --- iOS (#123) ---
 
-# Regenerate ios/MomentTally.xcodeproj from ios/project.yml (the project is
-# generated, never committed). Deps: brew install xcodegen; full Xcode.
-# Exports the version pair project.yml substitutes into MARKETING_VERSION /
-# CURRENT_PROJECT_VERSION, mirroring bundle-app.sh's derivation (VERSION env
-# var overrides, as there). Regenerate after pulling before an archive, or
-# the project keeps the stale numbers.
+# Regenerate ios/MomentTally.xcodeproj from ios/project.yml. The project is
+# committed and the build recipes below do not regenerate it, so run this
+# after editing the spec and commit the two together (xcodegen is
+# deterministic for an unchanged spec: a clean tree stays clean). Version
+# and build number are stamped at build time by the project's post-build
+# script, not here. Deps: xcodegen; full Xcode.
+#
+# Invoked through its real path, not the PATH symlink: xcodegen looks for its
+# SettingPresets at ../share/xcodegen relative to the binary it was *called
+# as*, and nix-darwin's system profile links /bin but not /share/xcodegen
+# (sfi/knowledge: nix-darwin-paths-to-link). Called via the symlink it prints
+# "No base settings found" and emits a project with no Debug defaults — no
+# ONLY_ACTIVE_ARCH, -O in Debug — whose x86_64 slice then fails to find the
+# arm64-only package modules.
 ios-project:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  MT_VERSION="${VERSION:-$(git describe --tags 2>/dev/null || echo 0.0.0)}"
-  export MT_VERSION="${MT_VERSION#v}"
-  export MT_BUILD="$(git rev-list --count HEAD)"
-  xcodegen generate --spec ios/project.yml --project ios
-  echo "Generated ios/MomentTally.xcodeproj ($MT_VERSION, build $MT_BUILD)"
+  "$(realpath "$(command -v xcodegen)")" generate --spec ios/project.yml --project ios --quiet
+
+# A warning, never a failure: the spec changed after the last regenerate.
+# mtime-based, so a fresh clone can't trip it and a stale one can't hide.
+_ios-project-check:
+  @if [ ios/project.yml -nt ios/MomentTally.xcodeproj/project.pbxproj ]; then \
+    echo "warning: ios/project.yml is newer than the generated project — run 'just ios-project' and commit both" >&2; fi
 
 # Build the iOS app for the simulator. Brand fonts inject from
 # ~/.sfi/brand-assets/fonts when present (see ios/project.yml).
-ios-build sim="iPhone 17 Pro": ios-project
-  xcodebuild -project ios/MomentTally.xcodeproj -scheme MomentTallyIOS \
+ios-build sim="iPhone 17 Pro": _ios-project-check
+  xcodebuild -project ios/MomentTally.xcodeproj -scheme MomentTallyIOSApp \
     -destination 'platform=iOS Simulator,name={{sim}}' \
     -derivedDataPath .build/ios-dd build
 
@@ -72,7 +80,7 @@ ios-matrix-demo:
 
 # The core suite (MomentTallyCoreTests — everything free of the Mac
 # executable) against an iOS simulator destination.
-ios-test sim="iPhone 17 Pro": ios-project
+ios-test sim="iPhone 17 Pro": _ios-project-check
   xcodebuild test -project ios/MomentTally.xcodeproj -scheme CoreTests \
     -destination 'platform=iOS Simulator,name={{sim}}' \
     -derivedDataPath .build/ios-dd
@@ -82,8 +90,8 @@ ios-test sim="iPhone 17 Pro": ios-project
 # device prep: unlock + Trust This Computer, then enable Settings › Privacy
 # & Security › Developer Mode. Automatic signing registers the device and
 # re-mints the profile on first build (needs the Xcode Apple ID session —
-# i.e. the mini, per the machine-roles split).
-ios-device device="": ios-project
+# whichever Mac holds it; see CLAUDE.md for the machine roles).
+ios-device device="": _ios-project-check
   #!/usr/bin/env bash
   set -euo pipefail
   id="{{device}}"
@@ -92,7 +100,7 @@ ios-device device="": ios-project
          | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)
     [[ -n "$id" ]] || { echo "error: no physical device attached" >&2; exit 1; }
   fi
-  xcodebuild -project ios/MomentTally.xcodeproj -scheme MomentTallyIOS \
+  xcodebuild -project ios/MomentTally.xcodeproj -scheme MomentTallyIOSApp \
     -destination "platform=iOS,id=$id" -derivedDataPath .build/ios-dd \
     -allowProvisioningUpdates -allowProvisioningDeviceRegistration build
   xcrun devicectl device install app --device "$id" \
@@ -103,15 +111,15 @@ ios-device device="": ios-project
 # Release-archive the iOS app for App Store Connect. Safe to run anywhere
 # signing certs exist (nothing uploads); the archive lands in .build/. The
 # scheme's archive action builds Release (xcodegen's default).
-ios-archive: ios-project
-  xcodebuild archive -project ios/MomentTally.xcodeproj -scheme MomentTallyIOS \
+ios-archive: _ios-project-check
+  xcodebuild archive -project ios/MomentTally.xcodeproj -scheme MomentTallyIOSApp \
     -destination 'generic/platform=iOS' -derivedDataPath .build/ios-dd \
-    -archivePath .build/MomentTallyIOS.xcarchive -allowProvisioningUpdates
+    -archivePath .build/MomentTallyIOSApp.xcarchive -allowProvisioningUpdates
 
 # Archive and upload to App Store Connect / TestFlight — the publish step,
 # and the iOS counterpart of package-mas.sh (ios/ExportOptions.plist carries
 # the store settings; destination=upload makes the export the upload). Needs
-# the Xcode Apple ID session, i.e. the mini. Refuses to ship a between-tags
+# the Xcode Apple ID session (whichever Mac holds it). Refuses to ship a between-tags
 # build: ASC rejects describe-suffixed marketing versions anyway, so tag
 # first (`just tag X.Y.Z`) — or VERSION=X.Y.Z to override, as in
 # bundle-app.sh.
@@ -123,7 +131,7 @@ ios-upload:
     exit 1
   fi
   just ios-archive
-  xcodebuild -exportArchive -archivePath .build/MomentTallyIOS.xcarchive \
+  xcodebuild -exportArchive -archivePath .build/MomentTallyIOSApp.xcarchive \
     -exportOptionsPlist ios/ExportOptions.plist -exportPath dist/ios \
     -allowProvisioningUpdates
 
@@ -131,7 +139,7 @@ ios-upload:
 
 # Process raw demo-mode captures (captures/raw/) into distributable
 # renditions in captures/out/, per captures/shots.yaml. Scene driving is the
-# /capture skill's job (macbook-air) — see captures/README.md.
+# /capture skill's job (a capture host, 2x display) — see captures/README.md.
 # Deps: brew install yq jq ffmpeg webp
 process-captures:
   scripts/process-captures.sh

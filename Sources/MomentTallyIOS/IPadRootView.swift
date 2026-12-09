@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import MomentTallyCore
+import MomentTallyKit
 
 /// What the regular-width canvas shows (#126, #286). Raw-string so the
 /// selection persists via @SceneStorage.

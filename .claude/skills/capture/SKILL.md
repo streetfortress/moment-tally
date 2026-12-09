@@ -1,13 +1,15 @@
 ---
 name: capture
-description: Produce the canonical demo-mode screenshot/recording batch for the README and website, per captures/shots.yaml. Run on macbook-air when asked to refresh release assets; on other machines only when the user explicitly insists.
+description: Produce the canonical demo-mode screenshot/recording batch for the README and website, per captures/shots.yaml. Run when asked to refresh release assets, from a plain terminal session on a Mac with a 2x display (not beside a Bitrig harness).
 ---
 
 # Capturing release assets
 
-> **Machine gate:** same as verify — this is a build/launch/AX-drive cycle,
-> so run it unprompted only on macbook-air (check `hostname`); macmini is the
-> main workstation for other projects, explicit ask only there.
+> **Host:** this is a build/launch/AX-drive cycle; run it when asked, on any
+> Mac with the toolchain — there is no machine gate. The display, not the
+> host, decides whether a capture is valid: `assert_2x` in `drivers/lib.zsh`
+> guards the 1x trap. **Harness
+> gate** as in verify: a Bitrig session does not run this batch.
 > `shots.yaml` is Mac-app-only so far — iOS captures (simulator, `simctl io`)
 > aren't part of the canonical batch yet.
 
