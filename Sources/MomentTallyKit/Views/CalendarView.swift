@@ -333,7 +333,7 @@ package struct CalendarView: View {
                 let seconds = model.history.totalSeconds(in: day)
                 // An empty day shows no total: "0s" under every future
                 // day read as data. The blank keeps the row's height.
-                // One line: "8hr,45min" overflows a phone's 50pt column,
+                // One line: "8hr 45min" overflows a phone's 50pt column,
                 // and a wrapped total pushed the row's height around.
                 let total = Text(seconds > 0 ? CalendarLayout.durationLabel(seconds) : " ")
                     .font(.caption2.monospacedDigit())
@@ -739,6 +739,7 @@ package struct CalendarView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(durationLabel(segment.span))
                                 .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
+                                .lineLimit(1)   // "1hr 45min" must not break at its space
                             // A tall block has the rows to wrap its chips;
                             // the block's clip takes whatever still
                             // doesn't fit.
@@ -1269,6 +1270,8 @@ private struct DayCard: View {
             if filled, side >= 56 {
                 Text(CalendarLayout.durationLabel(total))
                     .font(.system(size: max(8, side * 0.11), weight: .medium).monospacedDigit())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .padding(.trailing, side * 0.09)
                     .padding(.bottom, side * 0.07)
             }

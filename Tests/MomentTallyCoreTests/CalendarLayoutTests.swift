@@ -164,9 +164,9 @@ import Testing
         #expect(CalendarLayout.durationLabel(30) == "<1min")
         #expect(CalendarLayout.durationLabel(30 * 60) == "30min")
         #expect(CalendarLayout.durationLabel(3600) == "1hr")
-        #expect(CalendarLayout.durationLabel(105 * 60) == "1hr,45min")
-        #expect(CalendarLayout.durationLabel(105 * 60 + 59) == "1hr,45min")
-        #expect(CalendarLayout.durationLabel(8 * 3600 + 45 * 60) == "8hr,45min")
+        #expect(CalendarLayout.durationLabel(105 * 60) == "1hr 45min")
+        #expect(CalendarLayout.durationLabel(105 * 60 + 59) == "1hr 45min")
+        #expect(CalendarLayout.durationLabel(8 * 3600 + 45 * 60) == "8hr 45min")
     }
 
     @Test func cascadeDepthsIndentOnlyWhatOverlaps() {

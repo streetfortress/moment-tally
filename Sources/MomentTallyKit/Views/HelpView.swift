@@ -352,7 +352,16 @@ private struct HelpSection: Identifiable {
             Pick a second key **across** and the row counts in groups: one donut whose \
             slices are the pairings that actually occurred. Group by `type` across \
             `client` and the slices read type × client — swap either key to cut the \
-            same time by type × project or meeting × client.
+            same time by type × project or meeting × client. Each value keeps its \
+            color, and its pairings are shades of it.
+
+            Every donut adds up to the whole window. Time the breakdown can't place — \
+            moments without a `client` mark, say — is its last row, "no client".
+
+            Group by **tally** to see the window by Launcher card. A moment counts \
+            for the first card, in Launcher order, whose marks it carries (with or \
+            without one of its quick marks). A moment no card claims — marks edited \
+            by hand, or a blank timer with no marks at all — counts as "no tally".
             """),
         HelpSection(
             title: "Review and Correct your Marks",

@@ -112,7 +112,7 @@ package enum CalendarLayout {
     }
 
     /// A span's or a day's length as the Calendar spells it: "30min",
-    /// "1hr", "1hr,45min". Under a minute is "<1min", so a span just
+    /// "1hr", "1hr 45min". Under a minute is "<1min", so a span just
     /// started still reads as a span.
     package static func durationLabel(_ seconds: TimeInterval) -> String {
         let minutes = Int((seconds / 60).rounded(.down))
@@ -121,7 +121,7 @@ package enum CalendarLayout {
         switch (hours, rest) {
         case (0, _): return "\(rest)min"
         case (_, 0): return "\(hours)hr"
-        default: return "\(hours)hr,\(rest)min"
+        default: return "\(hours)hr \(rest)min"
         }
     }
 

@@ -5,12 +5,24 @@ import Observation
 /// One breakdown row on the History tab (#291): the window's time grouped
 /// by the values of one tag key, optionally split `across` a second key —
 /// the "in Groups" nesting of #151, now a per-row choice rather than a
-/// header mode. Keys only: tallies (tag sets) left the picker with #291, so
-/// adding dimensionality is always the explicit `across` action.
+/// header mode. Either side can be a label key or `tallyKey`: the tally a
+/// span reads as, by the Launcher's rule (see `HistoryModel.tallyName`).
 package struct ChartBreakdown: Hashable, Codable, Identifiable {
     package var id: UUID
     package var key: String
     package var across: String?
+
+    /// The pseudo-key that groups by tally (the Launcher card a span reads
+    /// as) rather than by a label's value. Capitalised on purpose: label
+    /// keys are always lower-case (`normalizeKey`), so no real key can
+    /// collide with it.
+    package static let tallyKey = "Tally"
+
+    /// How a key reads in the pickers and the legend: "tally" for the
+    /// pseudo-key, the key itself otherwise.
+    package static func displayName(_ key: String) -> String {
+        key == tallyKey ? "tally" : key
+    }
 
     package init(id: UUID = UUID(), key: String, across: String? = nil) {
         self.id = id
@@ -224,6 +236,10 @@ package final class HistoryModel {
     /// (the folded Other).
     package nonisolated static func labels(forSeries label: String,
                                            row: ChartBreakdown) -> [SpanLabel]? {
+        // A tally is a rule over labels, not a label: the Log has no chip
+        // for it. The remainder is an absence, which no chip can express.
+        guard label != remainderLabel, row.key != ChartBreakdown.tallyKey,
+              row.across != ChartBreakdown.tallyKey else { return nil }
         func value(_ text: String) -> String { text == "(no value)" ? "" : text }
         guard let across = row.across else {
             return [SpanLabel(key: row.key, value: value(label))]
@@ -756,15 +772,42 @@ package final class HistoryModel {
         return max(0, clippedEnd.timeIntervalSince(start))
     }
 
-    /// The series a span contributes to under a breakdown, or nil for none:
-    /// the span's value for the row's key, or — with `across` set — the
-    /// strict "outer · inner" pair of `pairLabel`.
-    private func seriesLabel(for span: TimeSpan, row: ChartBreakdown) -> String? {
-        if let across = row.across {
-            return Self.pairLabel(tags: span.labels, outer: row.key, inner: across)
+    /// The series every span lands in under a breakdown, its remainder
+    /// included: the span's value for the row's key — or, with `across`
+    /// set, the strict "outer · inner" pair — and `remainderLabel` when the
+    /// span has no value there. So a donut always adds up to the window,
+    /// as `sum by (key)` keeps the series that lack the label.
+    private func seriesResolver(for row: ChartBreakdown) -> (TimeSpan) -> String {
+        let sets = app.tagSets
+        let quicks = sets.map { app.quickLabels(for: $0) }
+        return { span in
+            Self.series(for: span.labels, row: row) {
+                Self.tallyName(for: $0, sets: sets, quicks: quicks)
+            }
         }
-        return Self.seriesLabel(tags: span.labels, key: row.key)
     }
+
+    /// The pure rule behind `seriesResolver`: the value for the row's key,
+    /// the "outer · inner" pair under `across`, or `remainderLabel` when
+    /// either side has no value. Strict: a span lands in one cell or in the
+    /// remainder, never in two cells. `tally` reads a span's tally for
+    /// `tallyKey`.
+    package nonisolated static func series(for labels: [SpanLabel], row: ChartBreakdown,
+                                           tally: ([SpanLabel]) -> String?) -> String {
+        func value(_ key: String) -> String? {
+            key == ChartBreakdown.tallyKey ? tally(labels) : seriesLabel(tags: labels, key: key)
+        }
+        guard let outer = value(row.key) else { return remainderLabel }
+        guard let across = row.across else { return outer }
+        guard let inner = value(across) else { return remainderLabel }
+        return "\(outer)\(pairSeparator)\(inner)"
+    }
+
+    /// The series of the time a breakdown cannot place: spans without the
+    /// row's key (or, under `across`, without either key). A control
+    /// character, so no label value can collide with it; the view names it
+    /// ("no client").
+    package nonisolated static let remainderLabel = "\u{1F}remainder"
 
     /// The series label for a key: the span's value for it, "(no value)"
     /// for an empty value, nil when the span lacks the key. Pure, shared
@@ -773,37 +816,42 @@ package final class HistoryModel {
         tags.first(where: { $0.key == key }).map { $0.value.isEmpty ? "(no value)" : $0.value }
     }
 
+    /// The tally a span reads as: the first set, in Launcher order, that
+    /// claims its labels (`TagSet.matches`, the rule that dims a running
+    /// card). Nil for a span no set claims — hand-edited labels, a deleted
+    /// card — and for a span with no labels at all: a blank timer's span
+    /// matches every set without preset marks, so claiming it for the
+    /// first of them would be a guess.
+    package nonisolated static func tallyName(for labels: [SpanLabel], sets: [TagSet],
+                                              quicks: [[TagRow]]) -> String? {
+        guard !labels.isEmpty else { return nil }
+        return sets.indices.first {
+            sets[$0].matches(spanLabels: labels, quicks: quicks[$0])
+        }.map { sets[$0].name }
+    }
+
     /// Separator inside an "outer · inner" pair label. `HistoryChartsView`
     /// splits on its first occurrence to regroup pairs by outer value.
     package nonisolated static let pairSeparator = " · "
 
-    /// The single "outer · inner" pair series a span contributes to under an
-    /// `across` breakdown, or nil to exclude it. Strict semantics — every
-    /// span lands in exactly one cell or none: a span missing either key is
-    /// excluded entirely, so an `across` donut's total can undershoot the
-    /// plain donut of the same key.
-    package nonisolated static func pairLabel(tags: [SpanLabel],
-                                              outer: String, inner: String) -> String? {
-        guard let outerLabel = seriesLabel(tags: tags, key: outer),
-              let innerLabel = seriesLabel(tags: tags, key: inner)
-        else { return nil }
-        return "\(outerLabel)\(pairSeparator)\(innerLabel)"
-    }
-
-    /// Chart-window totals per series of a breakdown, largest first; ties
-    /// break alphabetically, so equal series keep one order across renders
-    /// (an unstable tie flipped which of two 3h 45m values folded into Other
-    /// on every legend toggle).
+    /// Chart-window totals per series of a breakdown, largest first, the
+    /// remainder (if any) last whatever its size; ties break alphabetically,
+    /// so equal series keep one order across renders (an unstable tie
+    /// flipped which of two 3h 45m values folded into Other on every legend
+    /// toggle). The seconds add up to `chartTotalSeconds`.
     package func totals(for row: ChartBreakdown) -> [SeriesTotal] {
         var sums: [String: TimeInterval] = [:]
         let interval = chartInterval
+        let series = seriesResolver(for: row)
         for span in chartSpans {
             let seconds = clippedSeconds(of: span, in: interval)
-            guard seconds > 0, let label = seriesLabel(for: span, row: row) else { continue }
-            sums[label, default: 0] += seconds
+            guard seconds > 0 else { continue }
+            sums[series(span), default: 0] += seconds
         }
+        let remainder = sums.removeValue(forKey: Self.remainderLabel)
         return sums.map { SeriesTotal(label: $0.key, seconds: $0.value) }
             .sorted { $0.seconds != $1.seconds ? $0.seconds > $1.seconds : $0.label < $1.label }
+            + (remainder.map { [SeriesTotal(label: Self.remainderLabel, seconds: $0)] } ?? [])
     }
 
     /// Per-bucket, per-series totals of a breakdown across the chart window,
@@ -811,12 +859,13 @@ package final class HistoryModel {
     /// ranges).
     package func dailyTotals(for row: ChartBreakdown) -> [DailyTotal] {
         var result: [DailyTotal] = []
+        let series = seriesResolver(for: row)
         for day in chartBuckets {
             var sums: [String: TimeInterval] = [:]
             for span in chartSpans {
                 let seconds = clippedSeconds(of: span, in: day)
-                guard seconds > 0, let label = seriesLabel(for: span, row: row) else { continue }
-                sums[label, default: 0] += seconds
+                guard seconds > 0 else { continue }
+                sums[series(span), default: 0] += seconds
             }
             for (label, seconds) in sums {
                 result.append(DailyTotal(day: day.start, label: label, seconds: seconds))
@@ -853,14 +902,15 @@ package final class HistoryModel {
         return nil
     }
 
-    /// Tag keys offered by the row pickers: every key seen in the chart
-    /// window plus every defined key, deduplicated, alphabetical.
+    /// Keys offered by the row pickers: `tallyKey` first while any tally
+    /// exists, then every label key seen in the chart window plus every
+    /// defined key, deduplicated, alphabetical.
     package var groupableKeys: [String] {
         var keys = Set(app.tagDefinitions.map(\.key))
         for span in chartSpans {
             for tag in span.labels { keys.insert(tag.key) }
         }
-        return keys.sorted()
+        return (app.tagSets.isEmpty ? [] : [ChartBreakdown.tallyKey]) + keys.sorted()
     }
 }
 

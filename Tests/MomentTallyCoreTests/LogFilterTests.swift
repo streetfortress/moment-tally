@@ -270,14 +270,26 @@ import Testing
 
     @Test func pairLabelBecomesBothKeysChips() {
         let row = ChartBreakdown(key: "type", across: "project")
-        let pair = HistoryModel.pairLabel(tags: [SpanLabel(key: "type", value: "editing"),
-                                                 SpanLabel(key: "project", value: "menu-shoot")],
-                                          outer: "type", inner: "project")!
+        let pair = HistoryModel.series(for: [SpanLabel(key: "type", value: "editing"),
+                                             SpanLabel(key: "project", value: "menu-shoot")],
+                                       row: row, tally: { _ in nil })
         #expect(HistoryModel.labels(forSeries: pair, row: row)
             == [SpanLabel(key: "type", value: "editing"),
                 SpanLabel(key: "project", value: "menu-shoot")])
         // A label with no separator isn't a pair series.
         #expect(HistoryModel.labels(forSeries: "editing", row: row) == nil)
+    }
+
+    @Test func tallyAndRemainderSeriesHaveNoChips() {
+        // A tally is a rule over labels, and the remainder is an absence:
+        // neither is a chip the Log can filter by.
+        #expect(HistoryModel.labels(forSeries: "Cooking",
+                                    row: ChartBreakdown(key: ChartBreakdown.tallyKey)) == nil)
+        #expect(HistoryModel.labels(forSeries: "Cooking · acme",
+                                    row: ChartBreakdown(key: ChartBreakdown.tallyKey,
+                                                        across: "client")) == nil)
+        #expect(HistoryModel.labels(forSeries: HistoryModel.remainderLabel,
+                                    row: ChartBreakdown(key: "client")) == nil)
     }
 }
 #endif

@@ -14,6 +14,13 @@ import Charts
 /// "outer · inner" pairs (#151), the old header-wide "in Groups" mode made
 /// per row. The setup persists with the range (`HistorySetup`).
 ///
+/// Every donut adds up to the window, as `sum by (key)` would: time the
+/// row cannot place closes it as a quiet "no client" remainder, last in the
+/// legend and atop the bars. Either key can be the tally pseudo-key
+/// (`ChartBreakdown.tallyKey`), which groups by Launcher card. On a phone
+/// the header takes the Calendar's shape and a short legend sits beside
+/// the donut.
+///
 /// Density follows the canvas (#292): the measured row width picks the
 /// donut size, the bar strip height and how many series show before the
 /// tail folds into "Other" — never past the palette's eight hues, since a
@@ -67,7 +74,7 @@ package struct HistoryChartsView: View {
     package var body: some View {
         let history = model.history
         VStack(spacing: 0) {
-            header
+            if isCompact { compactHeader } else { header }
             Divider()
 
             if let error = history.errorMessage {
@@ -113,6 +120,38 @@ package struct HistoryChartsView: View {
             refreshCluster
         }
         .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    /// The phone's header, the Calendar's shape (#336): the range as a
+    /// full-width segmented control, then the window's dates large with
+    /// `‹ Today ›` trailing while it is a week. Refresh moves to pull to
+    /// refresh on the scroll.
+    private var compactHeader: some View {
+        @Bindable var history = model.history
+        return VStack(alignment: .leading, spacing: 10) {
+            Picker("Range", selection: $history.chartRange) {
+                Text("Week").tag(TrailingRange?.none)
+                ForEach(TrailingRange.allCases) { range in
+                    Text(range.shortLabel).tag(TrailingRange?.some(range))
+                }
+            }
+            .pickerStyle(.segmented)
+            HStack(spacing: 8) {
+                Text(history.chartRange == nil ? history.weekLabel : history.chartRangeLabel)
+                    .font(.title3.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if history.isLoading || history.isLoadingRange {
+                    ProgressView().controlSize(.small)
+                }
+                Spacer(minLength: 0)
+                if history.chartRange == nil {
+                    WeekControlsView()
+                }
+            }
+        }
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
 
@@ -194,6 +233,9 @@ package struct HistoryChartsView: View {
             .frame(maxWidth: 1100, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        #if os(iOS)
+        .refreshable { await history.reloadChartWindow() }
+        #endif
     }
 
     // MARK: Breakdown row
@@ -210,19 +252,22 @@ package struct HistoryChartsView: View {
         let selected = seriesFilter[breakdown]
         VStack(alignment: .leading, spacing: 10) {
             rowHeader(row)
-            let all = model.history.totals(for: breakdown)
+            let everything = model.history.totals(for: breakdown)
+            // The remainder — time the row's key can't place — stays out of
+            // the fold and the drill: it is not a value, it closes the sum.
+            let all = everything.filter { $0.label != HistoryModel.remainderLabel }
+            let remainder = skip > 0 ? nil
+                : everything.last.flatMap { $0.label == HistoryModel.remainderLabel ? $0 : nil }
             // Drilled: the parent levels' series leave entirely, and the
             // tail folds again at the same cap (a deep tail drills further).
             let fold = folded(Array(all.dropFirst(skip)), cap: metrics.cap)
-            let totals = fold.kept
+            let totals = fold.kept + (remainder.map { [$0] } ?? [])
             if !levels.isEmpty {
                 breadcrumb(for: breakdown, levels: levels.count)
             }
-            if totals.isEmpty {
-                // Strict pairing under `across`: only spans carrying BOTH
-                // keys count.
+            if all.isEmpty {
                 placeholderDonut(breakdown.across == nil
-                                 ? "No marked time" : "No time marked with both keys",
+                                 ? "No time with this key" : "No time with both keys",
                                  size: metrics.donut)
             } else {
                 let colors = colorMap(for: totals, row: breakdown)
@@ -236,9 +281,11 @@ package struct HistoryChartsView: View {
                 // One handler for slice and legend taps: Other drills, a
                 // series toggles the strip filter.
                 let select: (String) -> Void = { label in
+                    // The remainder has no bars of its own to filter to.
+                    guard label != HistoryModel.remainderLabel else { return }
                     withAnimation(.snappy) {
                         if label == Self.otherLabel {
-                            drill[breakdown, default: []].append(totals.count - 1)
+                            drill[breakdown, default: []].append(fold.kept.count - 1)
                             seriesFilter[breakdown] = nil
                         } else {
                             seriesFilter[breakdown] = selected == label ? nil : label
@@ -253,40 +300,62 @@ package struct HistoryChartsView: View {
                     model.history.requestLog(filter: LogFilter(labels: labels))
                     openAppSection(.log)
                 }
-                let pairLayout = isCompact
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                    : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-                pairLayout {
-                    // Strict pairing excludes spans missing either key, so
-                    // an across total can undershoot the window's — "matched"
-                    // keeps it from contradicting the caption's "Total".
-                    donut(totals: totals, colors: colors, grand: grand,
-                          caption: skip > 0 ? "in Other"
-                                   : breakdown.across == nil ? "tracked" : "matched",
-                          size: metrics.donut, selected: selected, select: select)
-                        .frame(maxWidth: isCompact ? .infinity : nil)
+                // The remainder closes the sum, so the centre is the window's
+                // total on every row; a drill shows its Other's share.
+                let donutView = donut(totals: totals, colors: colors, grand: grand,
+                                      caption: skip > 0 ? "in Other" : windowCaption,
+                                      size: metrics.donut, selected: selected, select: select)
+                let legend = Group {
                     if breakdown.across == nil {
                         breakdownList(totals: totals, tail: fold.tail, colors: colors,
-                                      grand: grand, expanded: expanded,
+                                      grand: grand, expanded: expanded, row: breakdown,
                                       selected: selected, select: select, open: open)
                     } else {
                         combinedBreakdownList(totals: totals, tail: fold.tail, colors: colors,
-                                              grand: grand, expanded: expanded,
+                                              grand: grand, expanded: expanded, row: breakdown,
                                               selected: selected, select: select, open: open)
+                    }
+                }
+                if isCompact && (breakdown.across != nil || expanded.wrappedValue) {
+                    // A phone with a long legend (an across row's headings
+                    // and shades, an open Other): a larger donut over the
+                    // legend, the legend across the full width with its
+                    // figures at the trailing edge. The strip can scroll
+                    // below the fold.
+                    VStack(alignment: .leading, spacing: 14) {
+                        donut(totals: totals, colors: colors, grand: grand,
+                              caption: skip > 0 ? "in Other" : windowCaption,
+                              size: stackedDonutSize, selected: selected, select: select)
+                            .frame(maxWidth: .infinity)
+                        legend
+                            .environment(\.legendFillsWidth, true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else if isCompact {
+                    // A phone with a short legend (the cap keeps it at
+                    // seven rows at most): beside the donut, names
+                    // truncating before the figures do.
+                    HStack(alignment: .center, spacing: 14) {
+                        donutView
+                        legend.layoutPriority(1)
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 16) {
+                        donutView
+                        legend
                     }
                 }
 
                 HStack {
-                    Text(selected.map { "\(bucketHeaderLabel) · \($0)" } ?? bucketHeaderLabel)
+                    Text(selected.map { "\(bucketHeaderLabel) · \(seriesTitle($0, row: breakdown))" }
+                         ?? bucketHeaderLabel)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                     Spacer()
-                    Text(stripTotalLabel(for: breakdown, matched: grand))
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
                 }
                 dailyChart(marks(for: breakdown, totals: totals, colors: colors,
-                                 excluding: Set(all.prefix(skip).map(\.label)),
+                                 excluding: Set(all.prefix(skip).map(\.label)
+                                                + (skip > 0 ? [HistoryModel.remainderLabel] : [])),
                                  selected: selected),
                            height: metrics.strip)
             }
@@ -305,13 +374,19 @@ package struct HistoryChartsView: View {
         let cap: Int
     }
 
+    /// A phone's donut over a full-width legend: about two thirds of the
+    /// row, 200–260pt — it has the width to itself.
+    private var stackedDonutSize: CGFloat {
+        min(260, max(200, rowWidth * 0.62))
+    }
+
     /// Steps by the measured row width. Compact widths stack the legend
     /// under the donut, so their cap is about the column's length, not the
     /// donut's height; regular widths fit the legend beside the donut — a
     /// 160pt ring carries seven callout rows, 180 and up the full eight.
     /// Eight is the palette, and the ceiling everywhere (see the type doc).
     private var rowMetrics: RowMetrics {
-        if isCompact { return RowMetrics(donut: 160, strip: 120, cap: 6) }
+        if isCompact { return RowMetrics(donut: 140, strip: 120, cap: 6) }
         switch rowWidth {
         case 700...: return RowMetrics(donut: 220, strip: 160, cap: 8)
         case 520...: return RowMetrics(donut: 180, strip: 140, cap: 8)
@@ -376,7 +451,8 @@ package struct HistoryChartsView: View {
 
     /// "type", or "type × project" for an across row.
     private func rowTitle(_ breakdown: ChartBreakdown) -> String {
-        breakdown.across.map { "\(breakdown.key) × \($0)" } ?? breakdown.key
+        let key = ChartBreakdown.displayName(breakdown.key)
+        return breakdown.across.map { "\(key) × \(ChartBreakdown.displayName($0))" } ?? key
     }
 
     /// The row's grouping key. A persisted key the window no longer carries
@@ -389,7 +465,7 @@ package struct HistoryChartsView: View {
         }
         return Picker(label, selection: selection) {
             ForEach(keys, id: \.self) { key in
-                Text(key).tag(key)
+                Text(ChartBreakdown.displayName(key)).tag(key)
             }
         }
         .fixedSize()
@@ -405,7 +481,7 @@ package struct HistoryChartsView: View {
         return Picker(label, selection: selection) {
             Text("None").tag(String?.none)
             ForEach(keys, id: \.self) { key in
-                Text(key).tag(String?.some(key))
+                Text(ChartBreakdown.displayName(key)).tag(String?.some(key))
             }
         }
         .fixedSize()
@@ -427,13 +503,30 @@ package struct HistoryChartsView: View {
             }
     }
 
-    /// "Total 25h 20m" for the chart window — except under `across`, where
-    /// the bars only chart pair-matched time, so the caption echoes the
-    /// donut's "matched" figure instead of contradicting it.
-    private func stripTotalLabel(for row: ChartBreakdown, matched: TimeInterval) -> String {
-        row.across == nil
-            ? "Total \(formatDuration(model.history.chartTotalSeconds))"
-            : "Matched \(formatDuration(matched))"
+    /// Under the donut's total: which window it adds up — "this week",
+    /// "that week", or the trailing range.
+    private var windowCaption: String {
+        guard let range = model.history.chartRange else {
+            return model.history.isCurrentWeek ? "this week" : "that week"
+        }
+        return range.label.lowercased()
+    }
+
+    /// What a legend row or the strip caption calls a series: the value
+    /// (or "outer · inner" pair) as it is, and the remainder by what it
+    /// lacks — "no client", "no client or type".
+    private func seriesTitle(_ label: String, row: ChartBreakdown) -> String {
+        guard label == HistoryModel.remainderLabel else { return label }
+        let key = ChartBreakdown.displayName(row.key)
+        guard let across = row.across else { return "no \(key)" }
+        return "no \(key) or \(ChartBreakdown.displayName(across))"
+    }
+
+    /// The remainder's color: a quiet neutral, apart from Other's gray —
+    /// it is time, not a value, and it should not compete with the values.
+    /// Lighter on dark, where the light-mode step nearly vanishes.
+    private var remainderColor: Color {
+        Color.secondary.opacity(colorScheme == .dark ? 0.4 : 0.22)
     }
 
     /// "Per day" / "Per week" / "Per month", following the bar width the
@@ -464,9 +557,10 @@ package struct HistoryChartsView: View {
         .overlay {
             VStack(spacing: 0) {
                 Text(formatDuration(grand))
-                    .font(.headline.monospacedDigit())
+                    .font(size >= 200 ? .title2.bold().monospacedDigit()
+                                      : .headline.monospacedDigit())
                 Text(caption)
-                    .font(.caption2)
+                    .font(size >= 200 ? .footnote : .caption2)
                     .foregroundStyle(.secondary)
             }
         }
@@ -512,12 +606,15 @@ package struct HistoryChartsView: View {
     /// buttons: the strip filter (#293).
     private func breakdownList(totals: [SeriesTotal], tail: [SeriesTotal],
                                colors: [String: Color], grand: TimeInterval,
-                               expanded: Binding<Bool>,
+                               expanded: Binding<Bool>, row: ChartBreakdown,
                                selected: String?, select: @escaping (String) -> Void,
                                open: @escaping (String) -> Void) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 5) {
             ForEach(totals) { item in
-                if item.label == Self.otherLabel {
+                if item.label == HistoryModel.remainderLabel {
+                    remainderRow(seconds: item.seconds, grand: grand, row: row,
+                                 selected: selected)
+                } else if item.label == Self.otherLabel {
                     otherRow(seconds: item.seconds, count: tail.count, grand: grand,
                              expanded: expanded, font: .callout,
                              selected: selected, select: select)
@@ -582,6 +679,7 @@ package struct HistoryChartsView: View {
                     .help("Show these moments in the Log")
                 }
             }
+            .modifier(LegendNameCell())
             Text(formatDuration(seconds))
                 .monospacedDigit()
                 .gridColumnAlignment(.trailing)
@@ -639,6 +737,7 @@ package struct HistoryChartsView: View {
                 .accessibilityLabel("Chart only the Other values")
                 .help("Chart only these values")
             }
+            .modifier(LegendNameCell())
             Text(formatDuration(seconds))
                 .monospacedDigit()
                 .gridColumnAlignment(.trailing)
@@ -646,6 +745,36 @@ package struct HistoryChartsView: View {
         }
         .font(font)
         .opacity(selected == nil ? 1 : 0.45)   // Other is never the filter
+    }
+
+    /// The remainder's legend row, last and set apart: a hollow dot, the
+    /// name of what the time lacks, its duration and share. Not a button —
+    /// it has no bars to filter to and no label for the Log to show.
+    @ViewBuilder
+    private func remainderRow(seconds: TimeInterval, grand: TimeInterval,
+                              row: ChartBreakdown, selected: String?) -> some View {
+        Divider()
+            .gridCellUnsizedAxes(.horizontal)
+        GridRow {
+            HStack(spacing: 6) {
+                Circle()
+                    .strokeBorder(Color.secondary, lineWidth: 1)
+                    .frame(width: 8, height: 8)
+                Text(seriesTitle(HistoryModel.remainderLabel, row: row))
+                    .italic()
+                    .lineLimit(1)
+            }
+            .modifier(LegendNameCell())
+            Text(formatDuration(seconds))
+                .monospacedDigit()
+                .gridColumnAlignment(.trailing)
+            shareText(seconds, of: grand)
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .opacity(selected == nil ? 1 : 0.45)
+        .accessibilityElement(children: .combine)
+        .help("Time in this window that the breakdown cannot place")
     }
 
     /// The folded values under an open Other row: indented, a hollow dot in
@@ -670,6 +799,7 @@ package struct HistoryChartsView: View {
                         open(item.label)
                     }
                 }
+                .modifier(LegendNameCell())
                 Text(formatDuration(item.seconds))
                     .monospacedDigit()
                     .gridColumnAlignment(.trailing)
@@ -736,11 +866,13 @@ package struct HistoryChartsView: View {
     /// inner rows whose dots match the donut's pair slices.
     private func combinedBreakdownList(totals: [SeriesTotal], tail: [SeriesTotal],
                                        colors: [String: Color], grand: TimeInterval,
-                                       expanded: Binding<Bool>,
+                                       expanded: Binding<Bool>, row: ChartBreakdown,
                                        selected: String?, select: @escaping (String) -> Void,
                                        open: @escaping (String) -> Void) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 5) {
-            ForEach(combinedSections(from: totals)) { section in
+        let remainder = totals.first { $0.label == HistoryModel.remainderLabel }
+        let values = totals.filter { $0.label != HistoryModel.remainderLabel }
+        return Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 5) {
+            ForEach(combinedSections(from: values)) { section in
                 if section.rows.isEmpty {
                     // The folded "Other" is itself a slice (so it keeps a
                     // dot; real headings aren't slices) and discloses the
@@ -754,9 +886,17 @@ package struct HistoryChartsView: View {
                 } else {
                     // Headings aren't series, so they don't select; they
                     // dim with their rows unless one of those is the filter.
+                    // The heading carries the outer value's color: its
+                    // rows are shades of it (`colorMap`).
                     GridRow {
-                        Text(section.label)
-                            .lineLimit(1)
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(colors[section.label] ?? .gray)
+                                .frame(width: 8, height: 8)
+                            Text(section.label)
+                                .lineLimit(1)
+                        }
+                        .modifier(LegendNameCell())
                         Text(formatDuration(section.seconds))
                             .monospacedDigit()
                             .gridColumnAlignment(.trailing)
@@ -765,12 +905,16 @@ package struct HistoryChartsView: View {
                     .font(.callout.weight(.medium))
                     .opacity(selected == nil || section.rows.contains { $0.pair == selected } ? 1 : 0.45)
                 }
-                ForEach(section.rows) { row in
-                    seriesRow(label: row.pair, title: row.inner,
-                              color: colors[row.pair] ?? .gray,
-                              seconds: row.seconds, grand: grand, font: .callout, indent: 14,
+                ForEach(section.rows) { inner in
+                    seriesRow(label: inner.pair, title: inner.inner,
+                              color: colors[inner.pair] ?? .gray,
+                              seconds: inner.seconds, grand: grand, font: .callout, indent: 14,
                               selected: selected, select: select, open: open)
                 }
+            }
+            if let remainder {
+                remainderRow(seconds: remainder.seconds, grand: grand, row: row,
+                             selected: selected)
             }
         }
     }
@@ -888,30 +1032,53 @@ package struct HistoryChartsView: View {
         return hexes.compactMap { Color(hex: $0) }
     }
 
-    /// Palette slots by alphabetical label order (plus the gray "Other") —
-    /// the base assignment, and the whole map for an `across` row's pair
-    /// series: per-value override colors never apply to a pair, since it
-    /// spans two values and neither one's color can claim it.
-    private func paletteSlots(for totals: [SeriesTotal]) -> [String: Color] {
-        let labels = totals.map(\.label).filter { $0 != Self.otherLabel }.sorted()
-        var map: [String: Color] = [Self.otherLabel: .gray]
-        for (index, label) in labels.enumerated() {
-            map[label] = palette[index % palette.count]
+    /// Opacity of an `across` row's inner series, by rank within its outer
+    /// value: the largest at full strength, the rest stepping lighter.
+    private static let shadeSteps: [Double] = [1, 0.7, 0.5, 0.35]
+
+    /// A row's colors. Color follows the row's *key* value, so a client
+    /// is the same color on a plain row and on an `across` row of it:
+    ///
+    /// - Each outer value takes a palette slot by alphabetical order, then
+    ///   the tally's card color (`tallyKey`) or, with "color by value" on,
+    ///   the user's override for that value — the pills elsewhere agree.
+    /// - Under `across`, the pair series are shades of their outer value
+    ///   (`shadeSteps`), and the map also holds the outer value itself for
+    ///   the legend's heading dot.
+    /// - Other is gray; the remainder is the quiet `remainderColor`.
+    private func colorMap(for totals: [SeriesTotal], row: ChartBreakdown) -> [String: Color] {
+        let series = totals.map(\.label)
+            .filter { $0 != Self.otherLabel && $0 != HistoryModel.remainderLabel }
+        func outer(_ label: String) -> String {
+            guard row.across != nil,
+                  let separator = label.range(of: HistoryModel.pairSeparator) else { return label }
+            return String(label[..<separator.lowerBound])
+        }
+        var map: [String: Color] = [Self.otherLabel: .gray,
+                                    HistoryModel.remainderLabel: remainderColor]
+        let outers = Array(Set(series.map(outer))).sorted()
+        for (index, value) in outers.enumerated() {
+            map[value] = baseColor(value, key: row.key) ?? palette[index % palette.count]
+        }
+        guard row.across != nil else { return map }
+        var rank: [String: Int] = [:]
+        for label in series {   // `totals` order: largest first within an outer
+            let value = outer(label)
+            let step = rank[value, default: 0]
+            rank[value] = step + 1
+            map[label] = map[value]?.opacity(Self.shadeSteps[min(step, Self.shadeSteps.count - 1)])
         }
         return map
     }
 
-    private func colorMap(for totals: [SeriesTotal], row: ChartBreakdown) -> [String: Color] {
-        var map = paletteSlots(for: totals)
-        // With "color by value" on, user-picked overrides beat palette slots
-        // so the charts match the tag pills elsewhere in the app.
-        guard row.across == nil, model.colorTagsByValue else { return map }
-        for label in totals.map(\.label) where label != Self.otherLabel {
-            if let override = model.valueColor(key: row.key, value: label) {
-                map[label] = override
-            }
+    /// The color a value brings with it, if any: a tally's card color, or
+    /// the user's override for `key: value` while "color by value" is on.
+    private func baseColor(_ value: String, key: String) -> Color? {
+        if key == ChartBreakdown.tallyKey {
+            return model.tagSets.first { $0.name == value }.map { model.cardTint(for: $0) }
         }
-        return map
+        guard model.colorTagsByValue else { return nil }
+        return model.valueColor(key: key, value: value)
     }
 
     // MARK: Folding (cap series count, never cycle hues)
@@ -953,4 +1120,24 @@ package struct HistoryChartsView: View {
         }
         return result + folded.values.sorted { $0.day < $1.day }
     }
+}
+
+/// The name column of a legend row: its natural width beside a donut, or,
+/// with `legendFillsWidth`, every spare point of a full-width legend — so the
+/// figures line up at the trailing edge.
+private struct LegendNameCell: ViewModifier {
+    @Environment(\.legendFillsWidth) private var fills
+
+    func body(content: Content) -> some View {
+        if fills {
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            content
+        }
+    }
+}
+
+private extension EnvironmentValues {
+    /// Set on a legend that spans its row (a phone's across legend).
+    @Entry var legendFillsWidth = false
 }

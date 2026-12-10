@@ -18,6 +18,17 @@ package enum TrailingRange: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// The label in a phone's segmented range picker, where five segments
+    /// share one row.
+    package var shortLabel: String {
+        switch self {
+        case .days30: "30 days"
+        case .days90: "90 days"
+        case .year: "Year"
+        case .all: "All"
+        }
+    }
+
     /// Lower bound of the window. "All" uses 1970 — traggo needs a concrete
     /// bound, and nothing predates the epoch.
     package var start: Date { start(from: Date()) }
