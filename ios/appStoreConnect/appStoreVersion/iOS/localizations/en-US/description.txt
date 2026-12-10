@@ -1,0 +1,28 @@
+Moment Tally is a time tracker for the moments that make up your life. Mark any span of time — any color, any symbol, any scheme — then look back with calendars, charts, and stats that answer how the days actually went.
+
+No account. No subscription. Everything lives on your device, and iCloud sync is built in for when you want your history on your iPhone, iPad, and Mac.
+
+Mark Time Exactly How You Want:
+• Marks are simple key: value pairs — client: acme, recipe: sourdough, course: linear-algebra, instrument: piano. Your time becomes queryable across any axis you invent, not filed into one rigid hierarchy of categories.
+• Save the schemes you use every day as Tallies — one-tap timers on the Launch screen, with their own colors and quick marks.
+
+Real Days Overlap:
+• Run several timers at once, edit freely after the fact, and attach notes — because moments interrupt each other and need correcting.
+• The Log keeps an honest, editable record: days, entries, notes, and running totals. Adjust start and end times, marks, and notes whenever you like.
+
+See Where the Effort Goes:
+• Calendars, charts, and stats built from your own marks answer how the days actually went.
+• Group History by any mark you invent — then add a second grouping to compare, so time by client and time by project sit side by side.
+
+Keep Your Scheme Honest:
+• Vocabulary drifts — one week says project:, a stray day says proj:. Marks review shows every key and value with usage counts, and cleans up drift with a swipe or a rename before it muddies your charts.
+
+Made for iPhone and iPad:
+• On iPhone, Launch, Log, Calendar, and History are a tab away. On iPad, your Tallies sit beside the Log, Calendar, or History, in portrait and landscape.
+
+Your Data Is Yours:
+• Local first: a database on your device, fully functional offline.
+• iCloud sync keeps your moments, mark colors, tallies, and settings the same on every iPhone, iPad, and Mac — end-to-end encrypted, so neither Apple nor the developer can read your data.
+• Export your complete, schema-versioned history to JSON whenever you want it.
+
+One purchase covers Moment Tally on iPhone, iPad, and Mac.

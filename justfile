@@ -147,15 +147,16 @@ ios-archive: _ios-project-check
 # Archive and upload to App Store Connect / TestFlight — the publish step,
 # and the iOS counterpart of package-mas.sh (ios/ExportOptions.plist carries
 # the store settings; destination=upload makes the export the upload). Needs
-# the Xcode Apple ID session (whichever Mac holds it). Refuses to ship a between-tags
-# build: ASC rejects describe-suffixed marketing versions anyway, so tag
-# first (`just tag X.Y.Z`) — or VERSION=X.Y.Z to override, as in
-# bundle-app.sh.
+# the Xcode Apple ID session (whichever Mac holds it). Refuses to ship a
+# describe-suffixed marketing version, which ASC rejects anyway: tag first
+# (`just tag X.Y.Z`), draft the next release's notes (releases/X.Y.Z.md),
+# or set VERSION=X.Y.Z — see scripts/marketing-version.sh.
 ios-upload:
   #!/usr/bin/env bash
   set -euo pipefail
-  if [[ -z "${VERSION:-}" ]] && ! git describe --tags --exact-match >/dev/null 2>&1; then
-    echo "error: HEAD isn't tagged — tag first (just tag X.Y.Z) or set VERSION=X.Y.Z" >&2
+  v="$(scripts/marketing-version.sh)"
+  if [[ ! "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "error: version '$v' isn't X.Y.Z — tag first (just tag X.Y.Z), add releases/X.Y.Z.md, or set VERSION=X.Y.Z" >&2
     exit 1
   fi
   just ios-archive

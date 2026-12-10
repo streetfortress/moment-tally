@@ -1,0 +1,1950 @@
+{
+  "appId": "6806442736",
+  "derived": {
+    "appAssetLibraryAssets": {
+      "33800019-5b21-82f0-800d-36d73159bddc": {
+        "renditionChecksum": "f60bc5c18f45aee6fb5acf93ef4f0d9d"
+      },
+      "3e000019-5b21-82f0-802f-265ea50621d4": {
+        "renditionChecksum": "126696a1e074426d94c807cc9b5debd5"
+      },
+      "66400019-5b21-82f0-8030-4e5e10b71f21": {
+        "renditionChecksum": "444ecbfc1c29e27a31c9be13d077286a"
+      },
+      "68c00019-5b21-82f0-8009-8a149f06f04c": {
+        "renditionChecksum": "62d064492972fe65273e067bd6c4e422"
+      },
+      "9fc00019-5b21-82f0-803e-224a1275cfa4": {
+        "renditionChecksum": "eef39cbc283d80f5632a2cdea164ef18"
+      }
+    },
+    "pricing": {
+      "automaticPrices": [
+        {
+          "customerPrice": "5.99",
+          "territory": "AFG"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "AGO"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "AIA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ALB"
+        },
+        {
+          "customerPrice": "22.99",
+          "territory": "ARE"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "ARG"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ARM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "ATG"
+        },
+        {
+          "customerPrice": "9.99",
+          "territory": "AUS"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "AUT"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "AZE"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BEL"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BEN"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BFA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BGR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BHR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BHS"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BIH"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BLR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BLZ"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BMU"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BOL"
+        },
+        {
+          "customerPrice": "39.9",
+          "territory": "BRA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BRB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BRN"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "BTN"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "BWA"
+        },
+        {
+          "customerPrice": "7.99",
+          "territory": "CAN"
+        },
+        {
+          "customerPrice": "5",
+          "territory": "CHE"
+        },
+        {
+          "customerPrice": "6990",
+          "territory": "CHL"
+        },
+        {
+          "customerPrice": "38",
+          "territory": "CHN"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "CIV"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "CMR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "COD"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "COG"
+        },
+        {
+          "customerPrice": "24900",
+          "territory": "COL"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "CPV"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "CRI"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "CYM"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "CYP"
+        },
+        {
+          "customerPrice": "149",
+          "territory": "CZE"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "DEU"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "DMA"
+        },
+        {
+          "customerPrice": "49",
+          "territory": "DNK"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "DOM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "DZA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "ECU"
+        },
+        {
+          "customerPrice": "399.99",
+          "territory": "EGY"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ESP"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "EST"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "FIN"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "FJI"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "FRA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "FSM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GAB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GBR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "GEO"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "GHA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GMB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GNB"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "GRC"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GRD"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GTM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "GUY"
+        },
+        {
+          "customerPrice": "48",
+          "territory": "HKG"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "HND"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "HRV"
+        },
+        {
+          "customerPrice": "2490",
+          "territory": "HUN"
+        },
+        {
+          "customerPrice": "119000",
+          "territory": "IDN"
+        },
+        {
+          "customerPrice": "599",
+          "territory": "IND"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "IRL"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "IRQ"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ISL"
+        },
+        {
+          "customerPrice": "19.9",
+          "territory": "ISR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ITA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "JAM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "JOR"
+        },
+        {
+          "customerPrice": "1000",
+          "territory": "JPN"
+        },
+        {
+          "customerPrice": "3490",
+          "territory": "KAZ"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "KEN"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "KGZ"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "KHM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "KNA"
+        },
+        {
+          "customerPrice": "9900",
+          "territory": "KOR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "KWT"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "LAO"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "LBN"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "LBR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "LBY"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "LCA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "LKA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "LTU"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "LUX"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "LVA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MAC"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "MAR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "MDA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MDG"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MDV"
+        },
+        {
+          "customerPrice": "129",
+          "territory": "MEX"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MKD"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MLI"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "MLT"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MMR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MNE"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MNG"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MOZ"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MRT"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MSR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "MUS"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "MWI"
+        },
+        {
+          "customerPrice": "29.9",
+          "territory": "MYS"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "NAM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "NER"
+        },
+        {
+          "customerPrice": "9900",
+          "territory": "NGA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "NIC"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "NLD"
+        },
+        {
+          "customerPrice": "79",
+          "territory": "NOR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "NPL"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "NRU"
+        },
+        {
+          "customerPrice": "9.99",
+          "territory": "NZL"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "OMN"
+        },
+        {
+          "customerPrice": "1700",
+          "territory": "PAK"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "PAN"
+        },
+        {
+          "customerPrice": "24.9",
+          "territory": "PER"
+        },
+        {
+          "customerPrice": "399",
+          "territory": "PHL"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "PLW"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "PNG"
+        },
+        {
+          "customerPrice": "29.99",
+          "territory": "POL"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "PRT"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "PRY"
+        },
+        {
+          "customerPrice": "19.99",
+          "territory": "QAT"
+        },
+        {
+          "customerPrice": "29.99",
+          "territory": "ROU"
+        },
+        {
+          "customerPrice": "499",
+          "territory": "RUS"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "RWA"
+        },
+        {
+          "customerPrice": "24.99",
+          "territory": "SAU"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "SEN"
+        },
+        {
+          "customerPrice": "8.98",
+          "territory": "SGP"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "SLB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "SLE"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "SLV"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "SRB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "STP"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "SUR"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "SVK"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "SVN"
+        },
+        {
+          "customerPrice": "79",
+          "territory": "SWE"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "SWZ"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "SYC"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TCA"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TCD"
+        },
+        {
+          "customerPrice": "199",
+          "territory": "THA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "TJK"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TKM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TON"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TTO"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "TUN"
+        },
+        {
+          "customerPrice": "399.99",
+          "territory": "TUR"
+        },
+        {
+          "customerPrice": "190",
+          "territory": "TWN"
+        },
+        {
+          "customerPrice": "17900",
+          "territory": "TZA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "UGA"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "UKR"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "URY"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "UZB"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "VCT"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "VEN"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "VGB"
+        },
+        {
+          "customerPrice": "199000",
+          "territory": "VNM"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "VUT"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "XKS"
+        },
+        {
+          "customerPrice": "5.99",
+          "territory": "YEM"
+        },
+        {
+          "customerPrice": "119.99",
+          "territory": "ZAF"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ZMB"
+        },
+        {
+          "customerPrice": "6.99",
+          "territory": "ZWE"
+        }
+      ]
+    }
+  },
+  "formatVersion": 2,
+  "gitignore": "created",
+  "resources": {
+    "ageRatingDeclaration": {
+      "fields": {
+        "advertising": false,
+        "ageAssurance": false,
+        "ageRatingOverrideV2": "NONE",
+        "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+        "contests": "NONE",
+        "gambling": false,
+        "gamblingSimulated": "NONE",
+        "gunsOrOtherWeapons": "NONE",
+        "healthOrWellnessTopics": false,
+        "horrorOrFearThemes": "NONE",
+        "koreaAgeRatingOverride": "NONE",
+        "lootBox": false,
+        "matureOrSuggestiveThemes": "NONE",
+        "medicalOrTreatmentInformation": "NONE",
+        "messagingAndChat": false,
+        "parentalControls": false,
+        "profanityOrCrudeHumor": "NONE",
+        "sexualContentGraphicAndNudity": "NONE",
+        "sexualContentOrNudity": "NONE",
+        "socialMedia": false,
+        "socialMediaAgeRestricted": false,
+        "unrestrictedWebAccess": false,
+        "userGeneratedContent": false,
+        "violenceCartoonOrFantasy": "NONE",
+        "violenceRealistic": "NONE",
+        "violenceRealisticProlongedGraphicOrSadistic": "NONE"
+      },
+      "id": "533a6cb8-bda5-4a55-9e42-9449f19e1b8c",
+      "type": "ageRatingDeclarations"
+    },
+    "app": {
+      "fields": {
+        "contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT",
+        "primaryLocale": "en-US"
+      },
+      "id": "6806442736",
+      "type": "apps"
+    },
+    "appInfo": {
+      "fields": {
+        "primaryCategory": "PRODUCTIVITY",
+        "secondaryCategory": "UTILITIES"
+      },
+      "id": "533a6cb8-bda5-4a55-9e42-9449f19e1b8c",
+      "type": "appInfos"
+    },
+    "appInfoLocalization:en-US": {
+      "fields": {
+        "name": "Moment Tally",
+        "privacyPolicyUrl": "https://moment-tally.com/privacy",
+        "subtitle": "Mark the Moments of Your Day"
+      },
+      "id": "4d9ea5c8-ea53-4ae4-ae08-e36136445c72",
+      "type": "appInfoLocalizations"
+    },
+    "appStoreReviewDetail:IOS:1.0": {
+      "fields": {
+        "contactEmail": "steven@fitz.gg",
+        "contactFirstName": "Steven",
+        "contactLastName": "Fitzpatrick",
+        "contactPhone": "5012069080",
+        "demoAccountRequired": false,
+        "notes": "Thanks for reviewing Moment Tally — the first App Store submission from this account, but an evolving project: publicly distributed for macOS as open source (AGPL-3.0) via Homebrew and notarized GitHub releases (github.com/sf1tzp/moment-tally), with a product site at moment-tally.com.\n\nWHERE THE APP LIVES: Moment Tally is a menu-bar-only app. After launch there is no Dock icon or window — look for the timer icon on the right side of the macOS menu bar. Click it to start and stop timers; choose \"Open Moment Tally\" in that menu to open the full window (Log, Calendar, History, and the Tally launcher).\n\nACCESS: No account or sign-in exists — no registration, login, or account-deletion flows, and no demo credentials are needed. Every feature works immediately, offline, with local data. On first launch the app offers an interactive Tour that walks through the whole app with realistic sample data — the fastest way to see each feature in action.\n\nPURPOSE & AUDIENCE: A time tracker for individuals — freelancers tracking billable hours, and anyone who wants an honest record of where their time goes. Instead of one rigid hierarchy of projects and categories, every span of time carries simple key: value marks (client: acme, recipe: sourdough), so users can slice their history along any axis they invent, run overlapping timers the way real days overlap, and review their days with calendars, charts, and stats built from what actually happened.\n\nUSER CONTENT: All data is private time entries stored on the user's own device (optionally in their own iCloud private database). Nothing is shared with or visible to other users, so content reporting and blocking mechanisms do not apply.\n\nEXTERNAL SERVICES: None beyond Apple's own CloudKit. iCloud sync (new in 1.2.0) is optional and off by default: Settings → Sync → \"Use iCloud\" uses the Mac's signed-in iCloud account (private CloudKit database, end-to-end encrypted). There are no third-party data providers, authentication services, payment processors, analytics, or AI services, and the app never connects to any server we operate — we run no backend at all. For completeness, two Settings screens accept a user-supplied address: a sync server the user hosts on their own hardware, and a one-time history importer for the open-source Traggo tracker. These are advanced options for self-hosting enthusiasts — no hosted instance of either exists, no credentials are needed from us, and the app is fully functional with both left unconfigured.\n\nREGIONAL: The app functions identically in all regions — no regional content, no region-gated features, no server-side variation; only App Store pricing tiers differ by region.\n\nREGULATED INDUSTRIES / THIRD-PARTY MATERIAL: Not applicable. The app operates in no regulated industry and contains no protected third-party material; all code and assets are our own or properly licensed open source.\n\nA screen recording demonstrating the typical user flow from first launch, captured on a physical Mac running the latest macOS, was provided with the September 2026 review reply and is attached here for reference."
+      },
+      "id": "1cfd5c16-1442-4c05-8b57-20484088bad6",
+      "type": "appStoreReviewDetails"
+    },
+    "appStoreReviewDetail:MAC_OS:1.2.0": {
+      "fields": {
+        "contactEmail": "steven@fitz.gg",
+        "contactFirstName": "Steven",
+        "contactLastName": "Fitzpatrick",
+        "contactPhone": "5012069080",
+        "demoAccountRequired": false,
+        "notes": "Thanks for reviewing Moment Tally — the first App Store submission from this account, but an evolving project: publicly distributed for macOS as open source (AGPL-3.0) via Homebrew and notarized GitHub releases (github.com/sf1tzp/moment-tally), with a product site at moment-tally.com.\n\nWHERE THE APP LIVES: Moment Tally is a menu-bar-only app. After launch there is no Dock icon or window — look for the timer icon on the right side of the macOS menu bar. Click it to start and stop timers; choose \"Open Moment Tally\" in that menu to open the full window (Log, Calendar, History, and the Tally launcher).\n\nACCESS: No account or sign-in exists — no registration, login, or account-deletion flows, and no demo credentials are needed. Every feature works immediately, offline, with local data. On first launch the app offers an interactive Tour that walks through the whole app with realistic sample data — the fastest way to see each feature in action.\n\nPURPOSE & AUDIENCE: A time tracker for individuals — freelancers tracking billable hours, and anyone who wants an honest record of where their time goes. Instead of one rigid hierarchy of projects and categories, every span of time carries simple key: value marks (client: acme, recipe: sourdough), so users can slice their history along any axis they invent, run overlapping timers the way real days overlap, and review their days with calendars, charts, and stats built from what actually happened.\n\nUSER CONTENT: All data is private time entries stored on the user's own device (optionally in their own iCloud private database). Nothing is shared with or visible to other users, so content reporting and blocking mechanisms do not apply.\n\nEXTERNAL SERVICES: None beyond Apple's own CloudKit. iCloud sync (new in 1.2.0) is optional and off by default: Settings → Sync → \"Use iCloud\" uses the Mac's signed-in iCloud account (private CloudKit database, end-to-end encrypted). There are no third-party data providers, authentication services, payment processors, analytics, or AI services, and the app never connects to any server we operate — we run no backend at all. For completeness, two Settings screens accept a user-supplied address: a sync server the user hosts on their own hardware, and a one-time history importer for the open-source Traggo tracker. These are advanced options for self-hosting enthusiasts — no hosted instance of either exists, no credentials are needed from us, and the app is fully functional with both left unconfigured.\n\nREGIONAL: The app functions identically in all regions — no regional content, no region-gated features, no server-side variation; only App Store pricing tiers differ by region.\n\nREGULATED INDUSTRIES / THIRD-PARTY MATERIAL: Not applicable. The app operates in no regulated industry and contains no protected third-party material; all code and assets are our own or properly licensed open source.\n\nA screen recording demonstrating the typical user flow from first launch, captured on a physical Mac running the latest macOS, was provided with the September 2026 review reply and is attached here for reference."
+      },
+      "id": "3f204f59-e55a-4b13-89ec-a6f4cd5d5eac",
+      "type": "appStoreReviewDetails"
+    },
+    "appStoreVersion:IOS:1.0": {
+      "fields": {
+        "copyright": "2026 Steven Fitzpatrick",
+        "releaseType": "AFTER_APPROVAL",
+        "versionString": "1.0"
+      },
+      "id": "3c528240-840c-4d7e-bf53-87c56dfdc12b",
+      "type": "appStoreVersions"
+    },
+    "appStoreVersion:MAC_OS:1.2.0": {
+      "fields": {
+        "copyright": "2026 Steven Fitzpatrick",
+        "releaseType": "AFTER_APPROVAL",
+        "versionString": "1.2.0"
+      },
+      "id": "6f8a03c6-a918-405c-82a1-74338ae7298c",
+      "type": "appStoreVersions"
+    },
+    "appStoreVersionLocalization:IOS:1.0:en-US": {
+      "fields": {
+        "keywords": "time tracker,timer,timesheet,productivity,habit,journal,billable,freelance,hours,offline,private",
+        "marketingUrl": "https://moment-tally.com",
+        "promotionalText": "Mark the moments of your day and see where the effort goes. New in 1.2:\niCloud sync — your moments, marks, and tallies on every Mac, end-to-end\nencrypted.",
+        "supportUrl": "https://moment-tally.com/help"
+      },
+      "id": "0ff20263-460a-434a-a07e-94e61cb72bbe",
+      "type": "appStoreVersionLocalizations"
+    },
+    "appStoreVersionLocalization:MAC_OS:1.2.0:en-US": {
+      "fields": {
+        "description": "Moment Tally is a menu-bar time tracker for the moments that make up\nyour life. Mark any span of time — any color, any symbol, any scheme —\nthen look back with calendars, charts, and stats that answer how the\ndays actually went.\n\nNo account. No subscription. Everything lives on your Mac, and iCloud\nsync is built in for when you want your history everywhere.\n\nMark Time Exactly How You Want:\n• Marks are simple key: value pairs — client: acme, recipe: sourdough,\ncourse: linear-algebra, instrument: piano. Your time becomes queryable\nacross any axis you invent, not filed into one rigid hierarchy of\ncategories.\n• Save the schemes you use every day as Tallies — one-click timers with\ntheir own colors and quick marks.\n\nReal Days Overlap:\n• Run several timers at once, edit freely after the fact, and attach\nnotes — because moments interrupt each other and need correcting.\n• The Log keeps an honest, editable record: days, entries, notes, and\nrunning totals. Adjust start and end times, marks, and notes whenever\nyou like.\n\nSee Where the Effort Goes:\n• Calendars, charts, and stats built from your own marks answer how the\ndays actually went.\n• Group History by any mark you invent — then add a second grouping to\ncompare, so time by client and time by project sit side by side.\n\nKeep Your Scheme Honest:\n• Vocabulary drifts — one week says project:, a stray day says proj:.\nMark Review shows every key and value with usage counts and cleans up\ndrift with a drag or a rename, before it muddies your charts.\n\nQuiet in the Menu Bar:\n• Moment Tally lives entirely in your menu bar — no Dock icon, no window\nclutter. Click the timer icon to start, stop, and switch; open the full\nwindow when you want to explore. An interactive Tour teaches the mark\nmodel with realistic sample data.\n\nYour Data Is Yours:\n• Local first: a database on your Mac, fully functional offline.\n• iCloud sync keeps your moments, mark colors, tallies, and settings the\nsame on every Mac — end-to-end encrypted, so neither Apple nor the \nDeveloper can read your data. Prefer your own hardware? A self-hosted\nMoment Tally Server works too.\n• When it's time for the books, export your complete, schema-versioned\nhistory to JSON whenever you want it. Coming from Traggo? A built-in\nimporter copies your full history, keys, and colors.",
+        "keywords": "time tracker,timer,timesheet,productivity,habit,journal,billable,freelance,hours,offline,private",
+        "marketingUrl": "https://moment-tally.com",
+        "promotionalText": "Mark the moments of your day and see where the effort goes. New in 1.2:\niCloud sync — your moments, marks, and tallies on every Mac, end-to-end\nencrypted.",
+        "supportUrl": "https://moment-tally.com/help"
+      },
+      "id": "bf21bab4-66b9-40c7-876b-c1aa9c0a5e2a",
+      "type": "appStoreVersionLocalizations"
+    },
+    "appStoreVersionPlacementGroup:MAC_OS:1.2.0:en-US:APP_SCREENSHOT:MAC_PROFILE": {
+      "fields": {
+        "appScreenshot": [
+          {
+            "checksum": "asset:9fc00019-5b21-82f0-803e-224a1275cfa4",
+            "fileName": "Welcome to Moment Tally.png",
+            "fileSize": 4167485
+          },
+          {
+            "checksum": "asset:3e000019-5b21-82f0-802f-265ea50621d4",
+            "fileName": "02 Log.png",
+            "fileSize": 639356
+          },
+          {
+            "checksum": "asset:68c00019-5b21-82f0-8009-8a149f06f04c",
+            "fileName": "03 Calendar.png",
+            "fileSize": 1094954
+          },
+          {
+            "checksum": "asset:33800019-5b21-82f0-800d-36d73159bddc",
+            "fileName": "03 History.png",
+            "fileSize": 687701
+          },
+          {
+            "checksum": "asset:66400019-5b21-82f0-8030-4e5e10b71f21",
+            "fileName": "05 Label Sets.png",
+            "fileSize": 664169
+          }
+        ]
+      },
+      "id": "bf21bab4-66b9-40c7-876b-c1aa9c0a5e2a",
+      "type": "appAssetLibraryPlacements"
+    },
+    "availability": {
+      "fields": {
+        "territories": [
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AFG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AGO"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AIA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ALB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ARE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ARG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ARM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ATG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AUS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AUT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "AZE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BEL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BEN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BFA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BGR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BHR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BHS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BIH"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BLR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BLZ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BMU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BOL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BRA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BRB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BRN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BTN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "BWA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CAN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CHE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CHL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CHN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CIV"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CMR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "COD"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "COG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "COL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CPV"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CRI"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CYM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CYP"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "CZE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "DEU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "DMA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "DNK"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "DOM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "DZA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ECU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "EGY"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ESP"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "EST"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "FIN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "FJI"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "FRA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "FSM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GAB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GBR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GEO"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GHA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GMB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GNB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GRC"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GRD"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GTM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "GUY"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "HKG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "HND"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "HRV"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "HUN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "IDN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "IND"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "IRL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "IRQ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ISL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ISR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ITA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "JAM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "JOR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "JPN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KAZ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KEN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KGZ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KHM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KNA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KOR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "KWT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LAO"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LBN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LBR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LBY"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LCA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LKA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LTU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LUX"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "LVA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MAC"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MAR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MDA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MDG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MDV"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MEX"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MKD"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MLI"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MLT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MMR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MNE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MNG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MOZ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MRT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MSR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MUS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MWI"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "MYS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NAM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NER"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NGA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NIC"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NLD"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NOR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NPL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NRU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "NZL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "OMN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PAK"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PAN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PER"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PHL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PLW"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PNG"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "POL"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PRT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "PRY"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "QAT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ROU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "RUS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "RWA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SAU"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SEN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SGP"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SLB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SLE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SLV"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SRB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "STP"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SUR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SVK"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SVN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SWE"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SWZ"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "SYC"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TCA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TCD"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "THA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TJK"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TKM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TON"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TTO"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TUN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TUR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TWN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "TZA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "UGA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "UKR"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "URY"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "USA"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "UZB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "VCT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "VEN"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "VGB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "VNM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "VUT"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "XKS"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "YEM"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ZAF"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ZMB"
+          },
+          {
+            "available": true,
+            "preOrderEnabled": false,
+            "releaseDate": "2026-09-10",
+            "territory": "ZWE"
+          }
+        ]
+      },
+      "id": "6806442736",
+      "type": "appAvailabilities"
+    },
+    "pricing": {
+      "fields": {
+        "baseTerritory": "USA",
+        "manualPrices": [
+          {
+            "customerPrice": "5.99",
+            "territory": "USA"
+          }
+        ]
+      },
+      "id": "6806442736",
+      "type": "appPriceSchedules"
+    }
+  }
+}

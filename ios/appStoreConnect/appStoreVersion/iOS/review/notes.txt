@@ -1,0 +1,15 @@
+Thanks for reviewing Moment Tally for iPhone and iPad. This is the first iOS version of an app already on the Mac App Store under the same record (universal purchase). It is also distributed for macOS as open source (AGPL-3.0) via Homebrew and notarized GitHub releases (github.com/sf1tzp/moment-tally), with a product site at moment-tally.com.
+
+WHERE THINGS ARE: On iPhone the app opens on the Launch tab: tap a Tally card or the blank-timer row to start a timer, and tap a running timer to add marks or a note. The other tabs are Log, Calendar, and History; Tallies, Marks review, Settings, and Help are in the menu at the top right of the Launch screen. On iPad the Launch grid sits beside (landscape) or above (portrait) the selected Log, Calendar, or History pane.
+
+ACCESS: No account or sign-in exists — no registration, login, or account-deletion flows, and no demo credentials are needed. Every feature works immediately, offline, with local data.
+
+PURPOSE & AUDIENCE: A time tracker for individuals — freelancers tracking billable hours, and anyone who wants an honest record of where their time goes. Every span of time carries simple key: value marks (client: acme, recipe: sourdough), so users can slice their history along any axis they invent, run overlapping timers the way real days overlap, and review their days with calendars, charts, and stats.
+
+USER CONTENT: All data is private time entries stored on the user's own device (optionally in their own iCloud private database). Nothing is shared with or visible to other users, so content reporting and blocking mechanisms do not apply.
+
+EXTERNAL SERVICES: None beyond Apple's own CloudKit. iCloud sync is optional and off by default: Settings → Sync → "Use iCloud" uses the device's signed-in iCloud account (private CloudKit database, end-to-end encrypted). There are no third-party data providers, authentication services, payment processors, analytics, or AI services, and the app never connects to any server we operate — we run no backend at all.
+
+REGIONAL: The app functions identically in all regions — no regional content, no region-gated features, no server-side variation.
+
+REGULATED INDUSTRIES / THIRD-PARTY MATERIAL: Not applicable. The app operates in no regulated industry and contains no protected third-party material; all code and assets are our own or properly licensed open source.

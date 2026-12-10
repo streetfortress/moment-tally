@@ -16,7 +16,8 @@
 # signing time — containment never diverges between channels.
 #
 # Env:
-#   VERSION      marketing version (default: git describe, 0.0.0 before any tag)
+#   VERSION      marketing version (default: scripts/marketing-version.sh —
+#                the tag on HEAD, else the next release, else git describe)
 #   ARCHS        slices to build, space-separated (default: arm64 x86_64).
 #                Set ARCHS=arm64 for a faster native-only dev bundle.
 #   VARIANT      "direct" (default) or "mas".
@@ -33,8 +34,7 @@ case "$VARIANT" in
     *) echo "error: VARIANT='$VARIANT' (supported: direct, mas)" >&2; exit 2 ;;
 esac
 
-VERSION="${VERSION:-$(git -C "$ROOT" describe --tags 2>/dev/null || echo 0.0.0)}"
-VERSION="${VERSION#v}"
+VERSION="$("$ROOT/scripts/marketing-version.sh" "$ROOT")"
 BUILD="$(git -C "$ROOT" rev-list --count HEAD)"
 
 # The MAS variant builds with MOMENTTALLY_MAS=1 (Package.swift drops the

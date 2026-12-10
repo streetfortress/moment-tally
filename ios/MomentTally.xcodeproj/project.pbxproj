@@ -161,7 +161,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "set -euo pipefail\nROOT=\"${SRCROOT}/..\"\nVERSION=\"${VERSION:-$(git -C \"$ROOT\" describe --tags 2>/dev/null || echo 0.0.0)}\"\nVERSION=\"${VERSION#v}\"\nBUILD=\"$(git -C \"$ROOT\" rev-list --count HEAD)\"\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$PLIST\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD\" \"$PLIST\"\necho \"Stamped $VERSION (build $BUILD) into $(basename \"$PLIST\")\"\n";
+			shellScript = "set -euo pipefail\nROOT=\"${SRCROOT}/..\"\nVERSION=\"$(\"$ROOT/scripts/marketing-version.sh\" \"$ROOT\")\"\nBUILD=\"$(git -C \"$ROOT\" rev-list --count HEAD)\"\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$PLIST\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD\" \"$PLIST\"\necho \"Stamped $VERSION (build $BUILD) into $(basename \"$PLIST\")\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

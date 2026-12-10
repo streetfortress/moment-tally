@@ -1,0 +1,49 @@
+Moment Tally is a menu-bar time tracker for the moments that make up
+your life. Mark any span of time — any color, any symbol, any scheme —
+then look back with calendars, charts, and stats that answer how the
+days actually went.
+
+No account. No subscription. Everything lives on your Mac, and iCloud
+sync is built in for when you want your history everywhere.
+
+Mark Time Exactly How You Want:
+• Marks are simple key: value pairs — client: acme, recipe: sourdough,
+course: linear-algebra, instrument: piano. Your time becomes queryable
+across any axis you invent, not filed into one rigid hierarchy of
+categories.
+• Save the schemes you use every day as Tallies — one-click timers with
+their own colors and quick marks.
+
+Real Days Overlap:
+• Run several timers at once, edit freely after the fact, and attach
+notes — because moments interrupt each other and need correcting.
+• The Log keeps an honest, editable record: days, entries, notes, and
+running totals. Adjust start and end times, marks, and notes whenever
+you like.
+
+See Where the Effort Goes:
+• Calendars, charts, and stats built from your own marks answer how the
+days actually went.
+• Group History by any mark you invent — then add a second grouping to
+compare, so time by client and time by project sit side by side.
+
+Keep Your Scheme Honest:
+• Vocabulary drifts — one week says project:, a stray day says proj:.
+Mark Review shows every key and value with usage counts and cleans up
+drift with a drag or a rename, before it muddies your charts.
+
+Quiet in the Menu Bar:
+• Moment Tally lives entirely in your menu bar — no Dock icon, no window
+clutter. Click the timer icon to start, stop, and switch; open the full
+window when you want to explore. An interactive Tour teaches the mark
+model with realistic sample data.
+
+Your Data Is Yours:
+• Local first: a database on your Mac, fully functional offline.
+• iCloud sync keeps your moments, mark colors, tallies, and settings the
+same on every Mac — end-to-end encrypted, so neither Apple nor the 
+Developer can read your data. Prefer your own hardware? A self-hosted
+Moment Tally Server works too.
+• When it's time for the books, export your complete, schema-versioned
+history to JSON whenever you want it. Coming from Traggo? A built-in
+importer copies your full history, keys, and colors.

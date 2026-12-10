@@ -161,9 +161,11 @@ targets:
               echo "Injected brand fonts from $FONTS_DIR"
           fi
     postBuildScripts:
-      # Version and build number from git, mirroring bundle-app.sh:
-      # VERSION env var overrides, else `git describe --tags` (v stripped,
-      # 0.0.0 before any tag); build = `git rev-list --count HEAD`. Same
+      # Version and build number from git, shared with bundle-app.sh:
+      # scripts/marketing-version.sh picks the version (VERSION env var,
+      # else the tag on HEAD, else the next release named by the newest
+      # releases/X.Y.Z.md, else `git describe --tags`); build =
+      # `git rev-list --count HEAD`. Same
       # tag → same numbers as the Mac artifacts; ASC tracks build numbers
       # per platform, so the shared counter never collides. Written into
       # the built product's Info.plist before code signing, so simulator,
@@ -184,8 +186,7 @@ targets:
         script: |
           set -euo pipefail
           ROOT="${SRCROOT}/.."
-          VERSION="${VERSION:-$(git -C "$ROOT" describe --tags 2>/dev/null || echo 0.0.0)}"
-          VERSION="${VERSION#v}"
+          VERSION="$("$ROOT/scripts/marketing-version.sh" "$ROOT")"
           BUILD="$(git -C "$ROOT" rev-list --count HEAD)"
           PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
