@@ -95,6 +95,36 @@ package enum CalendarLayout {
         return sets[best]
     }
 
+    /// How deep each block sits in an overlap cascade: 0 for a block that
+    /// starts with nothing else running, else one deeper than the deepest
+    /// block still running at its start, up to `maxDepth`. `intervals`
+    /// come in drawing order — by start, the longer first on a tie — so a
+    /// later block draws over the one it overlaps, indented by its depth.
+    /// Time stays to scale; nothing is squeezed into a side-by-side lane.
+    package static func cascadeDepths(_ intervals: [DateInterval], maxDepth: Int = 3) -> [Int] {
+        var running: [(end: Date, depth: Int)] = []
+        return intervals.map { interval in
+            running.removeAll { $0.end <= interval.start }
+            let depth = min(maxDepth, (running.map(\.depth).max() ?? -1) + 1)
+            running.append((interval.end, depth))
+            return depth
+        }
+    }
+
+    /// A span's or a day's length as the Calendar spells it: "30min",
+    /// "1hr", "1hr,45min". Under a minute is "<1min", so a span just
+    /// started still reads as a span.
+    package static func durationLabel(_ seconds: TimeInterval) -> String {
+        let minutes = Int((seconds / 60).rounded(.down))
+        guard minutes > 0 else { return "<1min" }
+        let hours = minutes / 60, rest = minutes % 60
+        switch (hours, rest) {
+        case (0, _): return "\(rest)min"
+        case (_, 0): return "\(hours)hr"
+        default: return "\(hours)hr,\(rest)min"
+        }
+    }
+
     /// One slice of a day's colour distribution: the first label of the
     /// spans behind it (the block colour's rule) and their clipped seconds.
     package struct DayGroup: Equatable {

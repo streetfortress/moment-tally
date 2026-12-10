@@ -159,5 +159,31 @@ import Testing
             from: JSONEncoder().encode(CalendarSetup(showDayIcons: false)))
         #expect(roundTrip.showDayIcons == false)
     }
+
+    @Test func durationLabelSpellsHoursAndMinutes() {
+        #expect(CalendarLayout.durationLabel(30) == "<1min")
+        #expect(CalendarLayout.durationLabel(30 * 60) == "30min")
+        #expect(CalendarLayout.durationLabel(3600) == "1hr")
+        #expect(CalendarLayout.durationLabel(105 * 60) == "1hr,45min")
+        #expect(CalendarLayout.durationLabel(105 * 60 + 59) == "1hr,45min")
+        #expect(CalendarLayout.durationLabel(8 * 3600 + 45 * 60) == "8hr,45min")
+    }
+
+    @Test func cascadeDepthsIndentOnlyWhatOverlaps() {
+        let base = Date(timeIntervalSinceReferenceDate: 0)
+        func span(_ from: Double, _ to: Double) -> DateInterval {
+            DateInterval(start: base.addingTimeInterval(from * 3600),
+                         end: base.addingTimeInterval(to * 3600))
+        }
+        // Back to back: no cascade. A span inside a running one: one level.
+        // After the inner one ends, a third inside the outer is level 1 again.
+        #expect(CalendarLayout.cascadeDepths([span(10, 11), span(11, 13), span(12.25, 12.75),
+                                              span(12.8, 12.9), span(14, 16)])
+                == [0, 0, 1, 1, 0])
+        // Each starts inside the last: the depth grows, up to the cap.
+        #expect(CalendarLayout.cascadeDepths([span(0, 9), span(1, 9), span(2, 9), span(3, 9),
+                                              span(4, 9)], maxDepth: 3)
+                == [0, 1, 2, 3, 3])
+    }
 }
 #endif

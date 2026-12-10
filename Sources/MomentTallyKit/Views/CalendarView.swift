@@ -18,9 +18,10 @@ import MomentTallyCore
 /// floor: the visible hours always fill the grid's viewport (#303), so a
 /// portrait iPad or a tall window never ends in a blank band.
 ///
-/// Blocks carry the tally set's tile and the labels as chips on a glass
-/// surface over a wash of the day's colours (#302). Overlapping spans
-/// share the column width via lane packing; tapping a
+/// Blocks carry the tally set's tile and the labels as chips on a
+/// tinted surface. Overlapping spans cascade: the later one draws over
+/// the earlier, indented, so both keep their width and time stays to
+/// scale; tapping a
 /// block jumps to the Log tab with that span open for editing (#130 — the
 /// grid is too dense for a popover); a long-press / right-click shows the
 /// block's details. Spans crossing midnight render one segment per day
@@ -124,6 +125,22 @@ package struct CalendarView: View {
         .onChange(of: setup.mode) { _, mode in
             if mode == .month { history.alignMonthToDisplayedDay() }
         }
+        #if os(iOS)
+        // A phone has no room for the Mac's control row: zoom (pinch is
+        // the primary path), the 24h switch and refresh share one menu in
+        // the navigation bar, and a pull refreshes too.
+        .toolbar {
+            if isCompact {
+                ToolbarItem(placement: .topBarTrailing) { viewOptionsMenu }
+            }
+        }
+        #endif
+    }
+
+    /// Reload whatever the mode shows.
+    private func refresh() async {
+        if setup.mode == .month { await model.history.reloadMonth() }
+        else { await model.history.reload() }
     }
 
     // MARK: Header
@@ -131,19 +148,21 @@ package struct CalendarView: View {
     /// The Calendar's own row, the History tabs' one shape (#163): the mode
     /// picker leads, then the stepping cluster and the window's label; the
     /// trailing side carries the zoom, the 24h toggle, progress and refresh.
-    /// Compact widths split it in two so the label keeps its room.
+    /// Compact widths (the phone) take two rows: the picker across the
+    /// width, then the window's label leading and `‹ Today ›` trailing —
+    /// the rest lives in the toolbar's `viewOptionsMenu`.
     private var header: some View {
         Group {
             if isCompact {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        modePicker
-                        Spacer()
-                        trailingCluster
-                    }
-                    HStack(spacing: 8) {
-                        steppingCluster
+                VStack(spacing: 6) {
+                    modePicker
+                    HStack(spacing: 4) {
                         windowLabel
+                        if model.history.isLoading || model.history.isLoadingMonth {
+                            ProgressView().controlSize(.small)
+                        }
+                        Spacer(minLength: 4)
+                        steppingCluster
                     }
                 }
             } else {
@@ -169,7 +188,7 @@ package struct CalendarView: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .fixedSize()
+        .fixedSize(horizontal: !isCompact, vertical: false)
     }
 
     /// `‹ Today ›`, stepping by the mode's unit.
@@ -217,9 +236,32 @@ package struct CalendarView: View {
         case .month: history.monthLabel
         }
         return Text(text)
-            .font(.headline)
+            .font(isCompact ? .title3.bold() : .headline)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
+    }
+
+    /// The compact header's overflow: the zoom steps, the 24h switch and
+    /// refresh — the trailing cluster's controls, as menu items.
+    private var viewOptionsMenu: some View {
+        @Bindable var history = model.history
+        return Menu {
+            if setup.mode != .month {
+                ControlGroup {
+                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { zoom(by: 1 / 1.25) }
+                        .disabled(setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound,
+                                                          fillHourHeight))
+                    Button("Zoom In", systemImage: "plus.magnifyingglass") { zoom(by: 1.25) }
+                        .disabled(setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound)
+                }
+                Toggle("Show All 24 Hours", systemImage: "clock", isOn: $history.calendarSetup.fullDay)
+            }
+            Button("Refresh", systemImage: "arrow.clockwise") {
+                Task { await refresh() }
+            }
+        } label: {
+            Label("View Options", systemImage: "slider.horizontal.3")
+        }
     }
 
     @ViewBuilder
@@ -256,10 +298,7 @@ package struct CalendarView: View {
             ProgressView().controlSize(.small)
         }
         Button {
-            Task {
-                if setup.mode == .month { await history.reloadMonth() }
-                else { await history.reload() }
-            }
+            Task { await refresh() }
         } label: {
             Image(systemName: "arrow.clockwise")
         }
@@ -291,17 +330,48 @@ package struct CalendarView: View {
             Color.clear.frame(width: gutterWidth, height: 1)
             ForEach(days, id: \.start) { day in
                 let isToday = day.contains(Date())
-                let label = VStack(spacing: 1) {
-                    Text(day.start.formatted(.dateTime.weekday(.abbreviated).day()))
-                        .font(.caption.weight(isToday ? .bold : .regular))
-                        .foregroundStyle(isToday ? Color.accentColor : .primary)
-                    Text(formatDuration(model.history.totalSeconds(in: day)))
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                let seconds = model.history.totalSeconds(in: day)
+                // An empty day shows no total: "0s" under every future
+                // day read as data. The blank keeps the row's height.
+                // One line: "8hr,45min" overflows a phone's 50pt column,
+                // and a wrapped total pushed the row's height around.
+                let total = Text(seconds > 0 ? CalendarLayout.durationLabel(seconds) : " ")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                let label = Group {
+                    if isCompact && tappable {
+                        // The phone's week: seven 50pt columns, so the
+                        // weekday and the date stack, the date the size
+                        // a thumb aims at, today a filled disc.
+                        VStack(spacing: 2) {
+                            Text(day.start.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                                .font(.caption2.weight(isToday ? .semibold : .medium))
+                                .foregroundStyle(isToday ? Color.accentColor : .secondary)
+                            Text(day.start.formatted(.dateTime.day()))
+                                .font(.body.weight(isToday ? .bold : .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(isToday ? Color.white : .primary)
+                                .frame(width: 28, height: 28)
+                                .background {
+                                    if isToday { Circle().fill(Color.accentColor) }
+                                }
+                            total
+                        }
+                    } else {
+                        VStack(spacing: 1) {
+                            Text(day.start.formatted(.dateTime.weekday(.abbreviated).day()))
+                                .font(.caption.weight(isToday ? .bold : .regular))
+                                .foregroundStyle(isToday ? Color.accentColor : .primary)
+                            total
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 3)
                 .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
                 Button {
                     if tappable {
                         model.history.showDay(day.start, switchingMode: true)
@@ -394,6 +464,9 @@ package struct CalendarView: View {
                             }
                     }
                     .coordinateSpace(name: "calendarScroll")
+                    #if os(iOS)
+                    .refreshable { await refresh() }
+                    #endif
                     // The fill floor follows the viewport: a window resize
                     // or a rotation re-stretches the grid.
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
@@ -443,6 +516,50 @@ package struct CalendarView: View {
             let cell = hourHeight / 4
             let fraction = Self.labelClearance / max(1, viewportHeight - cell)
             proxy.scrollTo(Self.quarterMarkerID(clamped), anchor: UnitPoint(x: 0, y: fraction))
+        }
+    }
+
+    /// The narrowest lane a block writes text in; below it, colour and
+    /// symbol only. "11:00 – 13:00" at the week's 9pt beside a tile needs
+    /// about 80 — an iPad's overlap lane at 68 wrapped it to shreds.
+    private static let textLaneWidth: CGFloat = 80
+    /// How far each level of an overlap cascade steps in.
+    private static let cascadeIndent: CGFloat = 24
+    /// Below this a block lays out as one line (tile, time, chips).
+    private static let oneLineHeight: CGFloat = 40
+    /// From this height a block wraps its chips instead of fading them:
+    /// room for the time and two rows of chips.
+    private static let wrapChipsHeight: CGFloat = 60
+
+    /// A block's marks as chips on one line: whole when they fit, else
+    /// clipped at the block's edge under a short fade — never wrapped or
+    /// swapped for plain text, which read as the note.
+    @ViewBuilder
+    private func chipRow(_ span: TimeSpan, fontSize: CGFloat) -> some View {
+        if !span.labels.isEmpty {
+            let chips = HStack(spacing: 3) {
+                ForEach(span.labels, id: \.self) { label in
+                    BlockChip(label: label, fontSize: fontSize,
+                              color: model.tagColor(for: label.key, value: label.value))
+                }
+            }
+            .fixedSize()
+            ViewThatFits(in: .horizontal) {
+                chips
+                // minWidth 0: without it the frame reports the chips'
+                // full width and the block overflows its lane.
+                chips
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    .clipped()
+                    .mask {
+                        HStack(spacing: 0) {
+                            Rectangle()
+                            LinearGradient(colors: [.black, .clear],
+                                           startPoint: .leading, endPoint: .trailing)
+                                .frame(width: 18)
+                        }
+                    }
+            }
         }
     }
 
@@ -503,7 +620,6 @@ package struct CalendarView: View {
     private func dayColumn(_ day: DateInterval, hours: Range<Int>) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
-                columnWash(day)
                 // Hour lines + left border.
                 ForEach(Array(hours), id: \.self) { hour in
                     Rectangle()
@@ -515,11 +631,9 @@ package struct CalendarView: View {
                     .fill(separatorColor)
                     .frame(width: 1)
 
-                glassContainer {
-                    ZStack(alignment: .topLeading) {
-                        ForEach(segments(for: day)) { segment in
-                            block(segment, day: day, hours: hours, columnWidth: geo.size.width)
-                        }
+                ZStack(alignment: .topLeading) {
+                    ForEach(segments(for: day)) { segment in
+                        block(segment, day: day, hours: hours, columnWidth: geo.size.width)
                     }
                 }
 
@@ -551,26 +665,40 @@ package struct CalendarView: View {
     /// A block reads as the object the Launcher shows (#302): the matched
     /// tally set's tile (`LauncherTileIcon`) — or a placeholder tile in the
     /// first label's colour when no set claims the span — beside the time,
-    /// then the labels as chips (`TagPill`) where the block is wide and
-    /// tall enough, plain text otherwise, and (day mode) the note. The
-    /// surface is liquid glass tinted with the block colour on OS 26,
-    /// the flat fill before it. Everything re-flows with the zoom instead
-    /// of clipping: a sliver is just its colour.
+    /// then the labels as chips (`BlockChip`), always chips — on one line
+    /// that fades out at the edge — and (day mode) the note in secondary
+    /// text. A short span is one line: tile, time, chips. The surface is a
+    /// light wash of the block colour (`BlockSurface`), so the chips carry
+    /// the colour. A narrow lane is the wash and the tally's symbol.
     @ViewBuilder
     private func block(_ segment: CalendarSegment, day: DateInterval, hours: Range<Int>,
                        columnWidth: CGFloat) -> some View {
         let top = y(of: segment.interval.start, in: day, hours: hours)
-        let height = max(9, CGFloat(segment.interval.duration / 3600) * hourHeight)
-        let laneWidth = (columnWidth - 5) / CGFloat(segment.laneCount)
-        let x = 3 + CGFloat(segment.lane) * laneWidth
-        let color = blockColor(segment.span)
         let single = setup.mode == .day
+        // A cascaded block steps in from the column's leading edge by its
+        // depth, so the edge of the one under it shows.
+        let inner = columnWidth - 5
+        let indent = min(Self.cascadeIndent, inner * 0.25)
+        let x = 3 + CGFloat(segment.depth) * indent
+        let blockWidth = inner - CGFloat(segment.depth) * indent
+        let color = blockColor(segment.span)
         let fontSize: CGFloat = single ? 11 : 9
         let set = model.tagSet(for: segment.span)
         let tileSize: CGFloat = single ? 22 : 16
-        let showsTile = height >= tileSize + 6 && laneWidth >= 64
-        let showsChips = height >= 44 && laneWidth >= (single ? 120 : 108)
-        let ink = color.contrastingTextColor
+        // Below a text width (a phone's week column) any text wraps to
+        // shreds; the block is its colour and the tally's symbol, and the
+        // accessibility label carries the rest.
+        let narrow = blockWidth < Self.textLaneWidth
+        // A block with text is at least one line tall, so a short span
+        // keeps its tile and length at any zoom; where that runs into the
+        // next block, the next one draws over its foot.
+        let height = max(narrow ? 9 : (single ? 17 : 14),
+                         CGFloat(segment.interval.duration / 3600) * hourHeight)
+        // Under one text block's height the block is a single line: tile,
+        // time, then the chips, fading out where they run past the edge.
+        let oneLine = height < Self.oneLineHeight
+        let showsTile = !narrow && (oneLine ? height >= 14 : height >= tileSize + 6)
+        let rowTile = max(10, min(tileSize, height - 6))
 
         Button {
             // Hand the span to the Log tab and switch over — it scrolls to
@@ -578,51 +706,78 @@ package struct CalendarView: View {
             model.history.requestLog(editing: segment.span)
             openAppSection(.log)
         } label: {
-            HStack(alignment: .top, spacing: 5) {
-                if showsTile {
-                    blockTile(set: set, color: color, size: tileSize)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    if height >= 26 {
-                        Text(segment.span.timeRangeLabel)
-                            .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
-                    }
-                    if showsChips {
-                        // Chips only when the row of them fits — a squeezed
-                        // chip truncates to nothing — else the text.
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 3) {
-                                ForEach(segment.span.labels, id: \.self) { label in
-                                    TagPill(key: label.key, value: label.value,
-                                            color: model.tagColor(for: label.key, value: label.value))
-                                }
-                            }
-                            Text(tagText(segment.span))
-                                .font(.system(size: fontSize))
-                                .lineLimit(2)
+            Group {
+                if narrow {
+                    // Color.clear keeps a block with no symbol from
+                    // collapsing to nothing — the surface needs a frame.
+                    ZStack(alignment: .top) {
+                        Color.clear
+                        if let set, height >= 20, blockWidth >= 18 {
+                            TagSetIcon(set: set, size: 11, weight: .semibold)
+                                .foregroundStyle(color)
+                                .padding(.top, 2)
                         }
-                    } else if height >= 14 {
-                        Text(tagText(segment.span))
-                            .font(.system(size: fontSize))
-                            .lineLimit(height >= 40 ? 2 : 1)
                     }
-                    if single, height >= (showsChips ? 68 : 52), !segment.span.note.isEmpty {
-                        Text(segment.span.note)
-                            .font(.system(size: fontSize))
-                            .foregroundStyle(ink.opacity(0.8))
-                            .lineLimit(2)
+                } else if oneLine {
+                    HStack(spacing: 5) {
+                        if showsTile {
+                            blockTile(set: set, color: color, size: rowTile)
+                        }
+                        if height >= 12 {
+                            Text(durationLabel(segment.span))
+                                .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
+                                .fixedSize()
+                        }
+                        chipRow(segment.span, fontSize: fontSize)
+                    }
+                    .frame(maxHeight: .infinity)
+                } else {
+                    HStack(alignment: .top, spacing: 6) {
+                        if showsTile {
+                            blockTile(set: set, color: color, size: tileSize)
+                        }
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(durationLabel(segment.span))
+                                .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
+                            // A tall block has the rows to wrap its chips;
+                            // the block's clip takes whatever still
+                            // doesn't fit.
+                            if height >= Self.wrapChipsHeight {
+                                FlowLayout(spacing: 3) {
+                                    ForEach(segment.span.labels, id: \.self) { label in
+                                        BlockChip(label: label, fontSize: fontSize,
+                                                  color: model.tagColor(for: label.key, value: label.value))
+                                    }
+                                }
+                            } else {
+                                chipRow(segment.span, fontSize: fontSize)
+                            }
+                            // The note is plain secondary text: the marks
+                            // are always chips, so the two never read alike.
+                            if single, height >= 62, !segment.span.note.isEmpty {
+                                Text(segment.span.note)
+                                    .font(.system(size: fontSize))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                        }
                     }
                 }
             }
-            .foregroundStyle(ink)
-            .padding(showsTile ? 4 : 3)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .modifier(BlockSurface(color: color, running: segment.span.isRunning))
+            .foregroundStyle(.primary)
+            .padding(.vertical, oneLine ? 1 : 4)
+            .padding(.leading, narrow ? 3 : 7)
+            .padding(.trailing, 3)
+            .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .modifier(BlockSurface(color: color, running: segment.span.isRunning,
+                                    raised: segment.depth > 0))
             .clipped()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(width: max(laneWidth - 1.5, 6), height: height)
+        .accessibilityLabel("\(durationLabel(segment.span)), \(segment.span.timeRangeLabel), \(tagText(segment.span))")
+        .accessibilityHint("Edits the moment in the Log")
+        .frame(width: max(blockWidth - 1.5, 6), height: height)
         .padding(.leading, x)
         .padding(.top, top)
         .help("\(segment.span.timeRangeLabel)  \(tagText(segment.span))"
@@ -671,30 +826,10 @@ package struct CalendarView: View {
         }
     }
 
-    /// Glass wants something behind it to bend: a wash of the day's top
-    /// colours, faint, diagonal like the launcher tiles' gradient, and a
-    /// light from the top-leading corner. Empty days get the light alone.
-    private func columnWash(_ day: DateInterval) -> some View {
-        let groups = CalendarLayout.dayGroups(spans: model.history.spans, day: day).prefix(3)
-        let colors = groups.map { color(for: $0.label).opacity(0.14) } + [Color.clear]
-        return ZStack {
-            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [Color.white.opacity(0.07), .clear],
-                           center: .topLeading, startRadius: 0, endRadius: 600)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    /// One glass container per column, so neighbouring blocks' glass
-    /// resolves together (and cheaper than one effect per block).
-    @ViewBuilder
-    private func glassContainer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        if #available(macOS 26, iOS 26, *) {
-            GlassEffectContainer(spacing: 4) { content() }
-        } else {
-            content()
-        }
+    /// The whole span's length, not this day's slice of it — a block is
+    /// the moment, wherever midnight cuts it. A running span counts to now.
+    private func durationLabel(_ span: TimeSpan) -> String {
+        CalendarLayout.durationLabel((span.end ?? Date()).timeIntervalSince(span.start))
     }
 
     private func tagText(_ span: TimeSpan) -> String {
@@ -772,6 +907,9 @@ package struct CalendarView: View {
                             }
                         }
                         .coordinateSpace(name: "monthScroll")
+                        #if os(iOS)
+                        .refreshable { await refresh() }
+                        #endif
                         .defaultScrollAnchor(monthAnchor(for: model.history.calendarMonth, months: months,
                                                          side: side, viewportHeight: geo.size.height))
                         // Tracking starts once the first layout has
@@ -974,12 +1112,13 @@ package struct CalendarView: View {
             history.showDay(dayStart, switchingMode: true)
         } label: {
             DayCard(dayStart: dayStart, side: side, inMonth: inMonth,
-                    isToday: day.contains(Date()), groups: groups, total: total,
+                    isToday: day.contains(Date()), isFuture: dayStart > Date(),
+                    groups: groups, total: total,
                     topSet: topSet, color: { color(for: $0) })
         }
         .buttonStyle(.plain)
         .accessibilityLabel(dayStart.formatted(.dateTime.weekday(.wide).month().day()))
-        .accessibilityValue(total > 0 ? formatDuration(total) : "nothing marked")
+        .accessibilityValue(total > 0 ? CalendarLayout.durationLabel(total) : "nothing marked")
         .help("Show this day")
         .contextMenu {
             Button("Show in Log", systemImage: "list.bullet.rectangle") {
@@ -988,12 +1127,12 @@ package struct CalendarView: View {
         }
     }
 
-    // MARK: Segment layout (lane packing)
+    // MARK: Segment layout (overlap cascade)
 
-    /// This day's slice of every span, with overlapping segments assigned
-    /// side-by-side lanes: segments are grouped into clusters of transitive
-    /// overlap; within a cluster each takes the first free lane, and all
-    /// share the cluster's lane count so widths line up.
+    /// This day's slice of every span, in drawing order — by start, the
+    /// longer first on a tie — each with its depth in the overlap cascade
+    /// (`CalendarLayout.cascadeDepths`): a block that starts while another
+    /// runs draws over it, indented, instead of both halving their width.
     private func segments(for day: DateInterval) -> [CalendarSegment] {
         let now = Date()
         let clipped: [(TimeSpan, DateInterval)] = model.history.spans
@@ -1003,72 +1142,72 @@ package struct CalendarView: View {
                 guard end > start else { return nil }
                 return (span, DateInterval(start: start, end: end))
             }
-            .sorted { $0.1.start < $1.1.start }
-
-        var result: [CalendarSegment] = []
-        var cluster: [(span: TimeSpan, interval: DateInterval, lane: Int)] = []
-        var laneEnds: [Date] = []
-        var clusterEnd = Date.distantPast
-
-        func closeCluster() {
-            let count = max(1, laneEnds.count)
-            result += cluster.map {
-                CalendarSegment(span: $0.span, interval: $0.interval,
-                                lane: $0.lane, laneCount: count)
+            .sorted {
+                $0.1.start != $1.1.start ? $0.1.start < $1.1.start : $0.1.duration > $1.1.duration
             }
-            cluster = []
-            laneEnds = []
+        let depths = CalendarLayout.cascadeDepths(clipped.map(\.1))
+        return zip(clipped, depths).map {
+            CalendarSegment(span: $0.0, interval: $0.1, depth: $1)
         }
-
-        for (span, interval) in clipped {
-            if !cluster.isEmpty, interval.start >= clusterEnd {
-                closeCluster()
-            }
-            let lane: Int
-            if let free = laneEnds.firstIndex(where: { $0 <= interval.start }) {
-                lane = free
-                laneEnds[free] = interval.end
-            } else {
-                lane = laneEnds.count
-                laneEnds.append(interval.end)
-            }
-            cluster.append((span, interval, lane))
-            clusterEnd = max(clusterEnd, interval.end)
-        }
-        closeCluster()
-        return result
     }
 }
 
 private struct CalendarSegment: Identifiable {
     let span: TimeSpan
     let interval: DateInterval
-    let lane: Int
-    let laneCount: Int
+    /// 0 for a block with nothing under it; each level indents it.
+    let depth: Int
     var id: String { "\(span.id)-\(Int(interval.start.timeIntervalSince1970))" }
 }
 
 
-/// The block's surface (#302): liquid glass tinted with the block colour
-/// where the OS has it, the flat tinted fill before that. A running span
-/// keeps its accent border on either.
+/// The block's surface: a light wash of the block colour over the grid,
+/// with a solid bar of it down the leading edge — the region says when,
+/// and the chips, at full colour on top, are what the eye lands on. A
+/// running span wears the accent border.
 private struct BlockSurface: ViewModifier {
     let color: Color
     let running: Bool
+    /// Drawn over another block (an overlap cascade): a ring of the
+    /// background parts the two.
+    var raised = false
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        if #available(macOS 26, iOS 26, *) {
-            content
-                .glassEffect(.regular.tint(color.opacity(0.82)), in: shape)
-                .overlay(shape.strokeBorder(running ? Color.accentColor : color.contrastingTextColor.opacity(0.18),
-                                            lineWidth: running ? 1.5 : 0.5))
-        } else {
-            content
-                .background(shape.fill(color.opacity(0.9)))
-                .overlay(shape.strokeBorder(running ? Color.accentColor : color.opacity(0.4),
-                                            lineWidth: running ? 1.5 : 0.5))
-        }
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        content
+            .background {
+                // An opaque base under the wash: a cascaded block must hide
+                // the one beneath it, not mix with it.
+                ZStack(alignment: .leading) {
+                    shape.fill(.background)
+                    shape.fill(color.opacity(0.2))
+                    Rectangle().fill(color).frame(width: 3)
+                }
+                .clipShape(shape)
+            }
+            .overlay(shape.strokeBorder(running ? Color.accentColor : color.opacity(0.45),
+                                        lineWidth: running ? 1.5 : 0.5))
+            .background {
+                if raised { shape.inset(by: -1.5).fill(.background) }
+            }
+    }
+}
+
+/// A mark on a block: the `TagPill` capsule at the block's type size, so
+/// a half-hour row still has room for it.
+private struct BlockChip: View {
+    let label: SpanLabel
+    let fontSize: CGFloat
+    let color: Color
+
+    var body: some View {
+        Text(label.value.isEmpty ? label.key : "\(label.key): \(label.value)")
+            .font(.system(size: fontSize, weight: .medium))
+            .lineLimit(1)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1.5)
+            .background(Capsule().fill(color))
+            .foregroundStyle(color.contrastingTextColor)
     }
 }
 
@@ -1076,14 +1215,16 @@ private struct BlockSurface: ViewModifier {
 /// distribution — the pie's sectors, clockwise from twelve, largest first
 /// (the History donut's convention), clipped to the card — with the day
 /// number top-leading, the total bottom-trailing, and the top tally set's
-/// icon on a glass disc in the middle. A day with nothing marked is the
-/// same card unfilled, so the grid stays regular; today wears an accent
-/// ring; days of the neighbouring months fade.
+/// icon on a glass disc in the middle. A past day with nothing marked is
+/// the same card unfilled, so the grid stays regular; a future day is its
+/// number alone — an empty card there read as a gap in the record. Today
+/// wears an accent ring; days of the neighbouring months fade.
 private struct DayCard: View {
     let dayStart: Date
     let side: CGFloat
     let inMonth: Bool
     let isToday: Bool
+    let isFuture: Bool
     let groups: [CalendarLayout.DayGroup]
     let total: TimeInterval
     let topSet: TagSet?
@@ -1100,6 +1241,8 @@ private struct DayCard: View {
         ZStack {
             if filled {
                 pie.clipShape(shape)
+            } else if isFuture {
+                Color.clear
             } else {
                 shape.fill(.quaternary.opacity(0.6))
                 shape.strokeBorder(.quaternary, lineWidth: 1)
@@ -1124,7 +1267,7 @@ private struct DayCard: View {
         }
         .overlay(alignment: .bottomTrailing) {
             if filled, side >= 56 {
-                Text(formatDuration(total))
+                Text(CalendarLayout.durationLabel(total))
                     .font(.system(size: max(8, side * 0.11), weight: .medium).monospacedDigit())
                     .padding(.trailing, side * 0.09)
                     .padding(.bottom, side * 0.07)
