@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
 		26F584A73ECBA549D6028D22 /* MomentTallyIOS in Frameworks */ = {isa = PBXBuildFile; productRef = 48110345D466BB57EA660FDF /* MomentTallyIOS */; };
 		5E31A0A67C42845B4E01C10A /* MomentTallyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */; };
+		6681BC9E57081FE2ABF7F225 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		3B9A4018A4C0771A28253C37 /* Package */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Package; path = Package; sourceTree = SOURCE_ROOT; };
 		52820224ADB3C49191ACEAA8 /* MomentTallyIOSApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MomentTallyIOSApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentTallyApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -40,6 +42,7 @@
 		3A6784DBC616947A5036E602 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */,
 				FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */,
 			);
 			path = App;
@@ -71,6 +74,7 @@
 			buildPhases = (
 				5A21F528CE473BBC2B16C2B9 /* Inject brand fonts */,
 				C99AC354C571FD7ABCF0A545 /* Sources */,
+				BCB585F7FEBA174736945958 /* Resources */,
 				E3C8AF87659B1CA8D0BF68C6 /* Frameworks */,
 				92250C9451CD86C95B142DED /* Stamp version from git */,
 			);
@@ -122,6 +126,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BCB585F7FEBA174736945958 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6681BC9E57081FE2ABF7F225 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
 		5A21F528CE473BBC2B16C2B9 /* Inject brand fonts */ = {

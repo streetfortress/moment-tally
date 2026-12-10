@@ -136,6 +136,15 @@ ios-device device="": _ios-project-check
   xcrun devicectl device process launch --device "$id" \
     com.streetfortress.MomentTally
 
+# Render the iOS app icon (one opaque 1024px PNG; actool derives the rest)
+# from Resources/AppIcon-iOS.svg, the full-bleed twin of the Mac's
+# AppIcon.svg. Commit the PNG: the build has no renderer. Alpha is stripped
+# because App Store Connect rejects a transparent icon.
+ios-icon:
+  nix shell nixpkgs#librsvg nixpkgs#imagemagick -c sh -c \
+    "rsvg-convert -w 1024 -h 1024 -b '#17151a' Resources/AppIcon-iOS.svg \
+     | magick png:- -alpha off -strip ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+
 # Release-archive the iOS app for App Store Connect. Safe to run anywhere
 # signing certs exist (nothing uploads); the archive lands in .build/. The
 # scheme's archive action builds Release (xcodegen's default).
