@@ -60,7 +60,7 @@ action: the seeded demo data set, past the onboarding tour. It exists for
 Xcode's Run, which reads schemes and takes no flags of its own; `just
 ios-run` passes the variables through simctl itself. Bitrig (v0.36) lists
 one scheme per app target, so it never offers this one — a Bitrig session
-sets the variables with `launchctl setenv` in its simulator instead (see
+sets the variables in its simulators with `just bitrig-demo` instead (see
 the repo `CLAUDE.md`, harness gate).
 
 ## Commands

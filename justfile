@@ -78,6 +78,34 @@ ios-matrix-run: ios-matrix ios-build
 ios-matrix-demo:
   SIMCTL_CHILD_MOMENTTALLY_DEMO=1 SIMCTL_CHILD_MOMENTTALLY_DEMO_ONBOARDED=1 just ios-matrix-run
 
+# Demo mode for a Bitrig session. Bitrig launches with no environment and
+# never offers the Demo scheme, so set the variables in the launchd of every
+# booted Bitrig simulator: each app launched after this inherits them, until
+# that simulator reboots. Run it after the simulator boots, before
+# `bitrig preview`; `off` clears them.
+bitrig-demo mode="on":
+  #!/usr/bin/env bash
+  set -euo pipefail
+  set_="$HOME/Library/Bitrig/Simulators"
+  udids=$(xcrun simctl --set "$set_" list devices booted -j | python3 -I -c '
+  import json, sys
+  for devs in json.load(sys.stdin)["devices"].values():
+      for d in devs: print(d["udid"], d["name"].replace(" ", "_"))')
+  if [ -z "$udids" ]; then
+    echo "No booted Bitrig simulator. Open the app's preview in Bitrig first." >&2
+    exit 1
+  fi
+  while read -r udid name; do
+    for var in MOMENTTALLY_DEMO MOMENTTALLY_DEMO_ONBOARDED; do
+      if [ "{{mode}}" = off ]; then
+        xcrun simctl --set "$set_" spawn "$udid" launchctl unsetenv "$var"
+      else
+        xcrun simctl --set "$set_" spawn "$udid" launchctl setenv "$var" 1
+      fi
+    done
+    echo "demo {{mode}}: ${name//_/ } ($udid)"
+  done <<< "$udids"
+
 # The core suite (MomentTallyCoreTests — everything free of the Mac
 # executable) against an iOS simulator destination.
 ios-test sim="iPhone 17 Pro": _ios-project-check

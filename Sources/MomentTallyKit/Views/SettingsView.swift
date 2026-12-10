@@ -460,21 +460,176 @@ package struct TagSetDetailView: View {
     }
 
     package var body: some View {
+        #if os(iOS)
+        touchForm
+        #else
         VStack(spacing: 0) {
             // The preview leads (#179): what the edits below add up to,
             // floating over the window background above the scrolling form.
             TagSetPreview(tagSet: $tagSet) {
                 // The bare preview's "+" chip (#260): start the first
                 // mark right here — new row, cursor in its key field.
-                let row = TagRow()
-                tagSet.tags.append(row)
-                // Next runloop turn, once the row's field exists to take it.
-                Task { @MainActor in focusedKeyRow = row.id }
+                appendRow(to: $tagSet.tags)
             }
             editorForm
         }
+        #endif
     }
 
+    /// Append an empty mark row and put the cursor in its key field — the
+    /// next keystroke types the key.
+    private func appendRow(to rows: Binding<[TagRow]>) {
+        let row = TagRow()
+        rows.wrappedValue.append(row)
+        // Next runloop turn, once the row's field exists to take it.
+        Task { @MainActor in focusedKeyRow = row.id }
+    }
+
+    #if os(iOS)
+    /// The phone and tablet form (Paper "iOS tally form", revised frame).
+    /// The Mac's pinned preview took a third of a phone screen, and with
+    /// the keyboard up it left one form row in view, so here the preview
+    /// is the form's first row and scrolls away. It is the real Launcher
+    /// card, opened (#255) when the tally has quick marks — the popover row
+    /// beside it on the Mac previews a surface the phone does not have.
+    /// Fields are plain in their rows, as in the span editor sheet; the
+    /// card's look gathers in one section at the end.
+    private var touchForm: some View {
+        Form {
+            Section {
+                touchPreview
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+
+            Section {
+                HStack(spacing: 16) {
+                    Text("Name")
+                    TextField("Name", text: $tagSet.name, prompt: Text("Untitled"))
+                        .labelsHidden()
+                        .focused($nameFocused)
+                }
+            }
+
+            Section {
+                ForEach($tagSet.tags) { $tag in
+                    touchMarkRow($tag)
+                }
+                .onDelete { tagSet.tags.remove(atOffsets: $0) }
+                .onMove { tagSet.tags.move(fromOffsets: $0, toOffset: $1) }
+                Button("Add Mark", systemImage: "plus") {
+                    appendRow(to: $tagSet.tags)
+                }
+            } header: {
+                Text("Marks")
+            } footer: {
+                Text("Keys are lower-cased, and spaces become “-”. A new key is created the first time you use it. \(colorCaption)")
+            }
+
+            Section {
+                ForEach(quickRows) { $tag in
+                    touchMarkRow($tag)
+                }
+                .onDelete { quickRows.wrappedValue.remove(atOffsets: $0) }
+                .onMove { quickRows.wrappedValue.move(fromOffsets: $0, toOffset: $1) }
+                Button("Add Quick Mark", systemImage: "plus") {
+                    appendRow(to: quickRows)
+                }
+            } header: {
+                HStack {
+                    Text("Quick marks")
+                    Spacer()
+                    quickMarksClipboardButtons
+                }
+            } footer: {
+                Text("Tap this tally’s card in the Launcher to show its quick marks as chips. A chip starts the tally with that mark. If the tally has the same key, the quick mark’s value is used.")
+            }
+
+            Section {
+                Toggle("Gradient", isOn: Binding(
+                    get: { tagSet.gradient ?? true },
+                    set: { tagSet.gradient = $0 }))
+                // A tally with no marks has no tag color to borrow: the card
+                // takes its own color, picked here.
+                if tagSet.labels.isEmpty {
+                    LabeledContent("Color") {
+                        CardColorPicker(colorHex: $tagSet.colorHex)
+                    }
+                }
+                SymbolPicker(selection: $tagSet.symbolName)
+            } header: {
+                Text("Card")
+            } footer: {
+                if tagSet.labels.isEmpty {
+                    Text("With no marks, the card uses this color. Card colors stay on this device.")
+                }
+            }
+        }
+        // A freshly created set lands here unnamed: the cursor goes to the
+        // empty Name field so typing the name is the next keystroke (#134).
+        .onAppear { if tagSet.name.isEmpty { nameFocused = true } }
+        .navigationTitle(tagSet.name.isEmpty ? "Untitled" : tagSet.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { EditButton() }
+        }
+    }
+
+    /// The card as the Launcher draws it: opened across two slots with its
+    /// chips when there are quick marks, a single slot's width otherwise —
+    /// so adding the first quick mark grows it the way the grid will.
+    /// Inert: `isPreview` drops the card tap and the chips start nothing.
+    @ViewBuilder
+    private var touchPreview: some View {
+        let opened = !model.quickLabels(for: tagSet).isEmpty
+        TagSetCard(set: tagSet, isPreview: true, expansion: opened
+                   ? CardExpansion(isExpanded: true, expand: {}, collapse: {},
+                                   start: { _ in })
+                   : nil)
+            .frame(maxWidth: opened ? .infinity : 180)
+            .frame(maxWidth: .infinity)
+            .animation(.snappy, value: opened)
+            .padding(.vertical, 8)
+    }
+
+    /// One key: value row, the span editor sheet's anatomy: swatch, plain
+    /// key field in a fixed lane, colon, value field taking the rest.
+    private func touchMarkRow(_ tag: Binding<TagRow>) -> some View {
+        HStack(spacing: 8) {
+            TagColorPicker(key: tag.wrappedValue.key, value: tag.wrappedValue.value)
+            TextField("key", text: tag.key)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .frame(width: LabelEditorStyle.keyFieldWidth)
+                .focused($focusedKeyRow, equals: tag.wrappedValue.id)
+                // The separator starts under the key, not under whichever
+                // text the list picks (it took the value field).
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            Text(":").foregroundStyle(.secondary)
+            TextField("value", text: tag.value)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+        }
+    }
+    #endif
+
+    private var quickMarksClipboardButtons: some View {
+        HStack {
+            Button("Copy") {
+                model.quickLabelsClipboard = quickRows.wrappedValue
+            }
+            .disabled(quickRows.wrappedValue.isEmpty)
+            Button("Paste") {
+                if let rows = model.quickLabelsClipboard {
+                    quickRows.wrappedValue = rows
+                }
+            }
+            .disabled(model.quickLabelsClipboard == nil)
+        }
+        .buttonStyle(.borderless)
+    }
+
+    #if !os(iOS)
     private var editorForm: some View {
         Form {
             Section("Tally") {
@@ -544,10 +699,6 @@ package struct TagSetDetailView: View {
                     .rowReorderDrop(tag, rows: $tagSet.tags, dragged: $dragged)
                     #endif
                 }
-                #if os(iOS)
-                .onDelete { tagSet.tags.remove(atOffsets: $0) }
-                .onMove { tagSet.tags.move(fromOffsets: $0, toOffset: $1) }
-                #endif
                 HStack(spacing: 6) {
                     // A set with no rows at all (quick labels do the work)
                     // still needs somewhere to pick its card color — the
@@ -593,13 +744,6 @@ package struct TagSetDetailView: View {
         // sidebar selection moves, so onAppear alone misses set switches.
         .onAppear { if tagSet.name.isEmpty { nameFocused = true } }
         .onChange(of: tagSet.id) { if tagSet.name.isEmpty { nameFocused = true } }
-        #if os(iOS)
-        .navigationTitle(tagSet.name.isEmpty ? "Untitled" : tagSet.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { EditButton() }
-        }
-        #endif
     }
 
     /// This set's quick labels (#61): hovering the set in the popover or
@@ -643,10 +787,6 @@ package struct TagSetDetailView: View {
                 .rowReorderDrop(tag, rows: quickRows, dragged: $dragged)
                 #endif
             }
-            #if os(iOS)
-            .onDelete { quickRows.wrappedValue.remove(atOffsets: $0) }
-            .onMove { quickRows.wrappedValue.move(fromOffsets: $0, toOffset: $1) }
-            #endif
             Button {
                 quickRows.wrappedValue.append(TagRow())
             } label: {
@@ -660,20 +800,11 @@ package struct TagSetDetailView: View {
             HStack {
                 Text("Quick marks")
                 Spacer()
-                Button("Copy") {
-                    model.quickLabelsClipboard = quickRows.wrappedValue
-                }
-                .disabled(quickRows.wrappedValue.isEmpty)
-                Button("Paste") {
-                    if let rows = model.quickLabelsClipboard {
-                        quickRows.wrappedValue = rows
-                    }
-                }
-                .disabled(model.quickLabelsClipboard == nil)
+                quickMarksClipboardButtons
             }
-            .buttonStyle(.borderless)
         }
     }
+    #endif
 
     /// The editable rows behind this set's quick labels — a binding into the
     /// model's per-set dictionary, so edits persist through its observer.
@@ -687,9 +818,15 @@ package struct TagSetDetailView: View {
     /// user across devices once iCloud sync is on), so the story is just
     /// "per pair" vs "per key".
     private var colorCaption: String {
+        #if os(iOS)
+        model.colorTagsByValue
+            ? "Colors belong to the key: value pair and override the key’s color. Touch and hold a swatch to go back to the key color."
+            : "Colors belong to the key, so a new color here shows in every tally that uses it."
+        #else
         model.colorTagsByValue
             ? "Colors are saved per key: value pair and override the key’s color. Right-click a swatch to go back to the key color."
             : "Colors are saved per mark key, so recoloring a key here also changes it in every other tally that uses it."
+        #endif
     }
 }
 
@@ -732,38 +869,91 @@ private struct SymbolPicker: View {
         "gamecontroller", "music.note", "paintbrush", "camera", "shippingbox",
     ]
 
+    /// A pointer can hit 28 pt; a finger needs the 44 pt touch target. The
+    /// tighter phone gap keeps seven tiles across an iPhone form row.
+    #if os(iOS)
+    private static let tile: CGFloat = 44
+    private static let column: CGFloat = 44
+    private static let gap: CGFloat = 2
+    private static let glyph: CGFloat = 20
+    private static let corner: CGFloat = 10
+    #else
+    private static let tile: CGFloat = 28
+    private static let column: CGFloat = 32
+    private static let gap: CGFloat = 4
+    private static let glyph: CGFloat = 15
+    private static let corner: CGFloat = 6
+    #endif
+
+    /// On the phone the grid and the name field are two form rows (the
+    /// Form splits a multi-view body into rows); the Mac keeps one block.
+    @ViewBuilder
     var body: some View {
+        #if os(iOS)
+        grid
+            .padding(.vertical, 4)
+        nameField
+        #else
         VStack(alignment: .leading, spacing: 6) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 32), spacing: 4)],
-                      spacing: 4) {
-                ForEach(Self.choices, id: \.self) { symbol in
-                    let selected = symbol == (selection ?? TagSet.markSymbol)
-                    Button {
-                        selection = symbol
-                    } label: {
-                        Group {
-                            if symbol == TagSet.markSymbol {
-                                TallyMarkIcon(size: 15, inset: Brand.symbolInset)
-                            } else {
-                                Image(systemName: symbol)
-                            }
+            grid
+            nameField
+        }
+        .padding(.vertical, 2)
+        #endif
+    }
+
+    private var grid: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.column),
+                                     spacing: Self.gap)],
+                  spacing: Self.gap) {
+            ForEach(Self.choices, id: \.self) { symbol in
+                let selected = symbol == (selection ?? TagSet.markSymbol)
+                Button {
+                    selection = symbol
+                } label: {
+                    Group {
+                        if symbol == TagSet.markSymbol {
+                            // Not a real symbol: VoiceOver would otherwise
+                            // read its reserved name.
+                            TallyMarkIcon(size: Self.glyph, inset: Brand.symbolInset)
+                                .accessibilityLabel("Tally mark")
+                        } else {
+                            Image(systemName: symbol)
+                                #if os(iOS)
+                                .font(.system(size: Self.glyph))
+                                #endif
                         }
-                            .frame(width: 28, height: 28)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(selected ? Color.accentColor.opacity(0.25) : .clear))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .strokeBorder(selected ? Color.accentColor : .clear))
                     }
-                    .buttonStyle(.borderless)
-                    .help(symbol)
+                        .frame(width: Self.tile, height: Self.tile)
+                        .background(
+                            RoundedRectangle(cornerRadius: Self.corner)
+                                .fill(selected ? Color.accentColor.opacity(0.25) : .clear))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Self.corner)
+                                .strokeBorder(selected ? Color.accentColor : .clear))
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .help(symbol)
             }
+        }
+    }
+
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
+                #if os(iOS)
+                Text("Other")
+                    .padding(.trailing, 12)
+                TextField("Symbol name", text: typedName, prompt: Text("SF Symbol name"))
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                #else
                 TextField("Symbol name", text: typedName, prompt: Text("SF Symbol name"))
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
+                #endif
                 if !selectionResolves {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.yellow)
@@ -776,7 +966,6 @@ private struct SymbolPicker: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
     }
 
     /// Mirrors `selection` so a click on a grid tile fills the field and a

@@ -45,14 +45,11 @@ the project's post-build script for iOS); never hand-edit one.
     chain, or its variables in `env`), Bitrig's build, simulator and
     screenshot facilities are the loop. Do not run the skills' cycles
     beside it. To see the seeded demo data (the quick-start grid with
-    cards), set the demo variables in the Bitrig simulator's launchd
-    before `bitrig preview` — every app it launches inherits them:
-
-        xcrun simctl --set ~/Library/Bitrig/Simulators spawn <udid> \
-          launchctl setenv MOMENTTALLY_DEMO 1   # and MOMENTTALLY_DEMO_ONBOARDED 1
-
-    (`xcrun simctl --set ~/Library/Bitrig/Simulators list devices booted`
-    names the udid; the setting lasts until that simulator reboots.) The
+    cards), run `just bitrig-demo` after the simulator boots and before
+    `bitrig preview`. It sets the demo variables in the launchd of every
+    booted Bitrig simulator, and every app launched after that inherits
+    them, until that simulator reboots. A simulator booted later (the iPad
+    after the iPhone) needs another run; `just bitrig-demo off` clears. The
     `MomentTallyIOSApp Demo` scheme does not help here: Bitrig lists one
     scheme per app target and never offers it. Bitrig's branch-and-PR flow
     is GitHub-only; see below.

@@ -103,8 +103,8 @@ mode is the default verification target here too
 (`SIMCTL_CHILD_MOMENTTALLY_DEMO=1` keeps the sim build off the Keychain and
 the sync path). Xcode's Run gets the same from the `MomentTallyIOSApp Demo`
 scheme, whose launch action carries the demo variables; Bitrig never offers
-that scheme, so a Bitrig session sets the variables with `launchctl setenv`
-in its simulator instead (the repo `CLAUDE.md`, harness gate). Needs full
+that scheme, so a Bitrig session sets the variables in its simulators with
+`just bitrig-demo` instead (the repo `CLAUDE.md`, harness gate). Needs full
 Xcode (27+):
 the Command Line Tools alone can't build the package any more (no SwiftUI
 macro plugin for `@Entry`), so `xcode-select -p` must point at Xcode.app.
