@@ -94,9 +94,10 @@ package struct CalendarSetup: Codable, Equatable {
     }
 
     package static let defaultsKey = "calendarSetup"
-    /// Zoom bounds: 20pt/h shows a whole day in a short window, 200pt/h
-    /// gives quarter-hour moments a readable block.
-    package static let hourHeightRange: ClosedRange<Double> = 20...200
+    /// Zoom bounds: 20pt/h shows a whole day in a short window, 1440pt/h
+    /// (24pt a minute) lets one hour fill an iPad's height, so a cluster
+    /// of minute-long moments reads as separate blocks (#340).
+    package static let hourHeightRange: ClosedRange<Double> = 20...1440
 }
 
 /// One aggregated series slice: a label ("infra", "proj: infra") and a duration.

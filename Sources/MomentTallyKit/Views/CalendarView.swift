@@ -54,8 +54,17 @@ package struct CalendarView: View {
     /// offset, so a zoom, the 24h toggle or a day ⇄ week switch can put
     /// it back where it was instead of keeping the point offset.
     @State private var topHour: Double = 8
-    /// Set when a pinch ends: the hour at the top when it began.
+    /// Set when a pinch ends: the hour to put back at the top.
     @State private var pinchAnchor: Double?
+    /// The hour under the fingers when the pinch began, and how far below
+    /// the viewport's top it sat: the pinch scales the day around that
+    /// point (#340), so pinching on 12:00 opens 12:00, not the hour above.
+    @State private var pinchFocus: (hour: Double, screenY: CGFloat)?
+    /// The grid's scroll offset, from the same preference as `topHour`.
+    @State private var scrollOffset: CGFloat = 0
+    /// Where a live pinch wants the scroll (the OS 18 path,
+    /// `PinchFocusScroll`); nil when no pinch runs.
+    @State private var pinchScrollTarget: CGFloat?
     /// The grid's viewport height (#303): the visible hours stretch to fill
     /// it when the zoom alone would leave the page short — a working day
     /// at 40pt/h is 600pt, and a portrait iPad has 1000 to give.
@@ -453,13 +462,34 @@ package struct CalendarView: View {
         .gesture(
             MagnifyGesture()
                 .onChanged { value in
+                    if pinchBase == nil {
+                        // The gesture's locations are in the grid's space.
+                        pinchFocus = (hour: Double(hours.lowerBound) + Double(value.startLocation.y / hourHeight),
+                                      screenY: value.startLocation.y - scrollOffset)
+                    }
                     let base = pinchBase ?? Double(hourHeight)
                     pinchBase = base
                     setHourHeight(base * value.magnification)
+                    if let focus = pinchFocus, outerScroll == nil {
+                        pinchScrollTarget = max(0, CGFloat(focus.hour - Double(hours.lowerBound)) * hourHeight
+                                                   - focus.screenY)
+                    }
                 }
                 .onEnded { _ in
-                    if pinchBase != nil { pinchAnchor = topHour }
+                    if pinchBase != nil {
+                        if pinchScrollTarget != nil, PinchFocusScroll.isAvailable {
+                            // The live scroll already holds the focus.
+                        } else if let focus = pinchFocus {
+                            // Without the live scroll (OS 17) the grid
+                            // grew from its top; put the focus back now.
+                            pinchAnchor = focus.hour - Double(focus.screenY - Self.labelClearance) / Double(hourHeight)
+                        } else {
+                            pinchAnchor = topHour
+                        }
+                    }
                     pinchBase = nil
+                    pinchFocus = nil
+                    pinchScrollTarget = nil
                 }
         )
 
@@ -479,6 +509,7 @@ package struct CalendarView: View {
                             }
                     }
                     .coordinateSpace(name: "calendarScroll")
+                    .pinchFocusScroll(to: pinchScrollTarget)
                     #if os(iOS)
                     .refreshable { await refresh() }
                     #endif
@@ -488,6 +519,7 @@ package struct CalendarView: View {
                         viewportHeight = height
                     }
                     .onPreferenceChange(ScrollOffsetKey.self) { offset in
+                        scrollOffset = offset
                         topHour = Double(hours.lowerBound) + Double(offset + Self.labelClearance) / hourHeight
                     }
                     // Open on the working day, not the first visible hour.
@@ -585,6 +617,11 @@ package struct CalendarView: View {
         static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
     }
 
+    /// From these zooms the grid draws quarter-hour lines, then labels
+    /// them in the gutter.
+    private static let quarterLinesHourHeight: CGFloat = 120
+    private static let quarterLabelsHourHeight: CGFloat = 240
+
     /// Points above an hour line the viewport's top edge sits, so the
     /// hour's label isn't clipped by the edge.
     private static let labelClearance: CGFloat = 8
@@ -609,6 +646,17 @@ package struct CalendarView: View {
                     .foregroundStyle(.secondary)
                     .padding(.trailing, 4)
                     .padding(.top, CGFloat(hour - hours.lowerBound) * hourHeight - 6)
+            }
+            if hourHeight >= Self.quarterLabelsHourHeight {
+                ForEach(0..<(hours.count * 4), id: \.self) { quarter in
+                    if !quarter.isMultiple(of: 4) {
+                        Text(String(format: ":%02d", (quarter % 4) * 15))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.tertiary)
+                            .padding(.trailing, 4)
+                            .padding(.top, CGFloat(quarter) * hourHeight / 4 - 6)
+                    }
+                }
             }
         }
         .frame(width: gutterWidth, height: gridHeight)
@@ -641,6 +689,18 @@ package struct CalendarView: View {
                         .fill(separatorColor.opacity(0.5))
                         .frame(height: 1)
                         .padding(.top, CGFloat(hour - hours.lowerBound) * hourHeight)
+                }
+                // Zoomed in far enough that an hour is a screenful (#340),
+                // faint quarter-hour lines keep short spans readable.
+                if hourHeight >= Self.quarterLinesHourHeight {
+                    ForEach(0..<(hours.count * 4), id: \.self) { quarter in
+                        if !quarter.isMultiple(of: 4) {
+                            Rectangle()
+                                .fill(separatorColor.opacity(0.2))
+                                .frame(height: 1)
+                                .padding(.top, CGFloat(quarter) * hourHeight / 4)
+                        }
+                    }
                 }
                 Rectangle()
                     .fill(separatorColor)
@@ -1325,5 +1385,45 @@ private struct DayCard: View {
                 angle += sweep
             }
         }
+    }
+}
+
+/// Holds a pinch's focus on screen while it scales the grid (#340): each
+/// tick scrolls to the offset that keeps the hour under the fingers where
+/// it was. `ScrollPosition` is OS 18; on 17 the view is unchanged and the
+/// pinch's end puts the focus back instead.
+private struct PinchFocusScroll: ViewModifier {
+    var target: CGFloat?
+
+    static var isAvailable: Bool {
+        if #available(iOS 18.0, macOS 15.0, *) { true } else { false }
+    }
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            content.modifier(Live(target: target))
+        } else {
+            content
+        }
+    }
+
+    @available(iOS 18.0, macOS 15.0, *)
+    private struct Live: ViewModifier {
+        var target: CGFloat?
+        @State private var position = ScrollPosition()
+
+        func body(content: Content) -> some View {
+            content
+                .scrollPosition($position)
+                .onChange(of: target) { _, target in
+                    if let target { position.scrollTo(y: target) }
+                }
+        }
+    }
+}
+
+private extension View {
+    func pinchFocusScroll(to target: CGFloat?) -> some View {
+        modifier(PinchFocusScroll(target: target))
     }
 }

@@ -7,7 +7,7 @@ import MomentTallyKit
 /// key with the cardinality of its values, one screen per level instead of
 /// the Mac's one nested list — keys, then a key's values, then a value's
 /// moments. The Mac edits by drag and shift-click; here a value swipes to
-/// Rename or Move, and a value's moments select with the standard checks
+/// Move (which covers a respelling, #340), and a value's moments select with the standard checks
 /// and move from the bottom bar. Every edit stages; the staged bar under
 /// each screen opens the sheet that approves the batch (`TagReviewModel`,
 /// shared with the Mac).

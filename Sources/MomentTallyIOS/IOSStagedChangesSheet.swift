@@ -39,7 +39,7 @@ struct IOSStagedChangesSheet: View {
             .overlay {
                 if review.staged.isEmpty && !review.isApplying {
                     ContentUnavailableView("Nothing Staged", systemImage: "tray",
-                                           description: Text("Rename or move a value to stage a change."))
+                                           description: Text("Move a value or rename a key to stage a change."))
                 }
             }
             .safeAreaInset(edge: .bottom) {
