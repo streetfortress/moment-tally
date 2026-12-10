@@ -11,6 +11,9 @@ enum RegularCanvas: String {
     /// Full-canvas sections: the surfaces that read a whole window's worth
     /// of time and want the width — a 7-column week, a row of donuts.
     case calendar, history
+    /// The mark review (#69 on iOS): keys → values → moments, pushed in
+    /// the canvas's own stack. Reached from History and the section row.
+    case marks
 }
 
 /// The regular-width root (#126, per the settled #116 shape): the launcher
@@ -53,7 +56,20 @@ struct IPadSplitRoot: View {
             switch canvas {
             case .launcher: splitView
             case .calendar: canvasView("Calendar") { CalendarView() }
-            case .history: canvasView("History") { HistoryChartsView() }
+            case .history:
+                canvasView("History") {
+                    HistoryChartsView()
+                        .toolbar {
+                            ToolbarItem(placement: .primaryAction) {
+                                Button("Marks", systemImage: "pencil.line") { canvas = .marks }
+                            }
+                        }
+                }
+            case .marks:
+                canvasView("Marks") {
+                    IOSMarksView()
+                        .marksDestinations()
+                }
             }
         }
         .sheet(isPresented: $showReorder) {
@@ -208,7 +224,7 @@ struct IPadSplitRoot: View {
             sectionButton("Calendar", icon: "calendar") { canvas = .calendar }
             sectionButton("History", icon: "chart.pie") { canvas = .history }
             sectionButton("Tallies", icon: "square.grid.2x2") { openAppSection(.tagSets) }
-            sectionButton("Review", icon: "checklist") { openAppSection(.review) }
+            sectionButton("Marks", icon: "pencil.line") { canvas = .marks }
             sectionButton("Reorder", icon: "arrow.up.arrow.down") { showReorder = true }
                 .disabled(model.tagSets.count < 2)
             sectionButton("Help", icon: "questionmark.circle") { openAppSection(.help) }

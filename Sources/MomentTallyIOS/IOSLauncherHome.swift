@@ -400,7 +400,7 @@ package struct IOSLauncherHome: View {
                             Button {
                                 openAppSection(.review)
                             } label: {
-                                Label("Review", systemImage: "checklist")
+                                Label("Marks", systemImage: "pencil.line")
                             }
                             Button {
                                 openAppSection(.help)

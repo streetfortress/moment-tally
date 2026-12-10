@@ -15,6 +15,9 @@ public struct MomentTallyRootView: View {
     @State private var model = AppModel()
     @State private var selection: Pane = .launcher
     @State private var sheet: SheetRoute?
+    /// The History tab's stack: Marks (the review) pushes onto it (#69 on
+    /// iOS), so ⋯ → Marks can land there from anywhere.
+    @State private var historyPath: [MarksRoute] = []
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("regular.paneCollapsed") private var paneCollapsed = false
@@ -27,13 +30,12 @@ public struct MomentTallyRootView: View {
     /// Sections with no tab of their own: they present as sheets over
     /// whichever tab is up (#125).
     private enum SheetRoute: String, Identifiable {
-        case tagSets, review, help, settings
+        case tagSets, help, settings
         var id: String { rawValue }
 
         var title: String {
             switch self {
             case .tagSets: "Tallies"
-            case .review: "Review"
             case .help: "Help"
             case .settings: "Settings"
             }
@@ -94,10 +96,18 @@ public struct MomentTallyRootView: View {
             }
             .tabItem { Label("Calendar", systemImage: "calendar") }
             .tag(Pane.calendar)
-            NavigationStack {
+            NavigationStack(path: $historyPath) {
                 HistoryChartsView()
                     .navigationTitle("History")
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .primaryAction) {
+                            NavigationLink(value: MarksRoute.keys) {
+                                Label("Marks", systemImage: "pencil.line")
+                            }
+                        }
+                    }
+                    .marksDestinations()
             }
             .tabItem { Label("History", systemImage: "chart.pie") }
             .tag(Pane.history)
@@ -112,17 +122,6 @@ public struct MomentTallyRootView: View {
         switch route {
         case .tagSets:
             TagSetsSettingsView()
-        case .review:
-            NavigationStack {
-                TagReviewView()
-                    .navigationTitle("Review")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { sheet = nil }
-                        }
-                    }
-            }
         case .help:
             NavigationStack {
                 HelpView()
@@ -163,7 +162,7 @@ public struct MomentTallyRootView: View {
             case .history:
                 canvas = .history
             case .tagSets: sheet = .tagSets
-            case .review: sheet = .review
+            case .review: canvas = .marks
             case .help: sheet = .help
             case .settings: sheet = .settings
             }
@@ -174,7 +173,10 @@ public struct MomentTallyRootView: View {
             case .calendar: selection = .calendar
             case .history: selection = .history
             case .tagSets: sheet = .tagSets
-            case .review: sheet = .review
+            case .review:
+                // Marks lives under History: the tab, then the screen.
+                selection = .history
+                historyPath = [.keys]
             case .help: sheet = .help
             case .settings: sheet = .settings
             }

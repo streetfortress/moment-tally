@@ -19,6 +19,11 @@ What lives here:
 - `IOSLauncherHome.swift` — the touch launcher: running timers, the
   blank-timer row, the quick-start card grid (#255).
 - `IOSSpanEditor.swift` — the span editor as a sheet.
+- `IOSMarksView.swift`, `IOSMarkKeyView.swift`, `IOSMarkValueView.swift`,
+  `IOSMarkMoveSheet.swift`, `IOSStagedChangesSheet.swift` — the touch
+  mark review: keys, then a key's values, then a value's moments, one
+  screen each, under History. Swipe and select stand in for the Mac's
+  drag and shift-click; every edit stages on the shared `TagReviewModel`.
 - `BrandFonts.swift` — the `public` face of the brand typography for the
   Xcode shell, which cannot see `Brand` (`package` access).
 
