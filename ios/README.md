@@ -57,8 +57,11 @@ app target of the same name shadows it — Xcode then cannot resolve the
 A second scheme, `MomentTallyIOSApp Demo`, runs the same target with
 `MOMENTTALLY_DEMO=1` and `MOMENTTALLY_DEMO_ONBOARDED=1` in its launch
 action: the seeded demo data set, past the onboarding tour. It exists for
-the launchers that read schemes and take no flags of their own (Xcode's
-Run, Bitrig); `just ios-run` passes the variables through simctl itself.
+Xcode's Run, which reads schemes and takes no flags of its own; `just
+ios-run` passes the variables through simctl itself. Bitrig (v0.36) lists
+one scheme per app target, so it never offers this one — a Bitrig session
+sets the variables with `launchctl setenv` in its simulator instead (see
+the repo `CLAUDE.md`, harness gate).
 
 ## Commands
 

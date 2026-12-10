@@ -224,6 +224,13 @@ package struct LogView: View {
                 .help("Clear filter")
             }
         }
+        #if os(iOS)
+        // A filled field on touch, as a search field is, so it reads as
+        // something to tap rather than loose placeholder text.
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(.fill.tertiary, in: .rect(cornerRadius: 10))
+        #endif
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
     }

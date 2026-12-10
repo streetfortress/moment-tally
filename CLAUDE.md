@@ -45,9 +45,17 @@ the project's post-build script for iOS); never hand-edit one.
     chain, or its variables in `env`), Bitrig's build, simulator and
     screenshot facilities are the loop. Do not run the skills' cycles
     beside it. To see the seeded demo data (the quick-start grid with
-    cards), run the **`MomentTallyIOSApp Demo`** scheme: its launch
-    action carries `MOMENTTALLY_DEMO=1`, which a harness cannot pass by
-    hand. Bitrig's branch-and-PR flow is GitHub-only; see below.
+    cards), set the demo variables in the Bitrig simulator's launchd
+    before `bitrig preview` — every app it launches inherits them:
+
+        xcrun simctl --set ~/Library/Bitrig/Simulators spawn <udid> \
+          launchctl setenv MOMENTTALLY_DEMO 1   # and MOMENTTALLY_DEMO_ONBOARDED 1
+
+    (`xcrun simctl --set ~/Library/Bitrig/Simulators list devices booted`
+    names the udid; the setting lasts until that simulator reboots.) The
+    `MomentTallyIOSApp Demo` scheme does not help here: Bitrig lists one
+    scheme per app target and never offers it. Bitrig's branch-and-PR flow
+    is GitHub-only; see below.
 - A UI change is verified when it has been seen on the Mac popover and on
   the iOS device matrix (phone, both tablets, both orientations) — the
   verify skill explains why.

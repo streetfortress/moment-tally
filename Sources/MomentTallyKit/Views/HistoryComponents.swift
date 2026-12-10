@@ -206,37 +206,25 @@ package struct TimeSpanEditorView: View {
 
     private var finishedBody: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                MinuteSteppingDatePicker(label: "Start", date: $start)
-                MinuteSteppingDatePicker(label: "End", date: $end)
-                Spacer(minLength: 0)
-                // The finished-span actions (#60), next to the fields they
-                // act on. Re-Open writes what the panel shows minus the end
-                // — drafts ride along — and the panel stays open, switched
-                // to the running regime. New Timer starts a fresh span with
-                // the drafted labels; this span stays put, any dirty drafts
-                // on it landing via the teardown autosave (#224).
-                Button("Re-Open") { reopen() }
-                    .help("Clear the end — this moment becomes the running timer again, absorbing the gap since it stopped")
-                Button("New Timer") {
-                    Task {
-                        isSaving = true
-                        if let created = await model.start(tags: tagRows.labels) {
-                            // Editing moves to the new timer: claim the
-                            // session, then let the parent re-anchor its
-                            // panel onto the new span (or just close, where
-                            // it can't). A failed start keeps this editor.
-                            if let onOpen {
-                                await model.beginEditing(created)
-                                onOpen(created)
-                            } else {
-                                onDone()
-                            }
-                        }
-                        isSaving = false
-                    }
+            // One row where it fits — the Mac popover, a wide iPad pane — and
+            // stacked where it doesn't: on an iPhone the single row ran past
+            // the screen edge, clipping End and wrapping the action buttons
+            // a letter per line.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    MinuteSteppingDatePicker(label: "Start", date: $start)
+                    MinuteSteppingDatePicker(label: "End", date: $end)
+                    Spacer(minLength: 0)
+                    lifecycleButtons(withSymbols: false)
                 }
-                .help("Start a new timer with these marks")
+                VStack(alignment: .leading, spacing: 8) {
+                    EditorTimeGrid(start: $start, end: $end)
+                    HStack(spacing: 8) {
+                        lifecycleButtons(withSymbols: true)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
             }
             .disabled(isSaving)
 
@@ -273,6 +261,41 @@ package struct TimeSpanEditorView: View {
             .disabled(isSaving)
         }
         .padding(10)
+    }
+
+    /// The finished-span actions (#60), next to the fields they act on.
+    /// Re-Open writes what the panel shows minus the end — drafts ride
+    /// along — and the panel stays open, switched to the running regime.
+    /// New Timer starts a fresh span with the drafted labels; this span
+    /// stays put, any dirty drafts on it landing via the teardown autosave
+    /// (#224). The stacked layout gives them symbols, as small bordered
+    /// buttons on a line of their own.
+    @ViewBuilder
+    private func lifecycleButtons(withSymbols: Bool) -> some View {
+        Button("Re-Open", systemImage: "arrow.uturn.backward") { reopen() }
+            .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
+            .help("Clear the end — this moment becomes the running timer again, absorbing the gap since it stopped")
+        Button("New Timer", systemImage: "play.fill") { startNewTimer() }
+            .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
+            .help("Start a new timer with these marks")
+    }
+
+    private func startNewTimer() {
+        Task {
+            isSaving = true
+            if let created = await model.start(tags: tagRows.labels) {
+                // Editing moves to the new timer: claim the session, then let
+                // the parent re-anchor its panel onto the new span (or just
+                // close, where it can't). A failed start keeps this editor.
+                if let onOpen {
+                    await model.beginEditing(created)
+                    onOpen(created)
+                } else {
+                    onDone()
+                }
+            }
+            isSaving = false
+        }
     }
 
     private func save() {
@@ -327,19 +350,17 @@ private struct RunningSessionEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                MinuteSteppingDatePicker(label: "Start", date: $session.startDraft)
-                // The running badge doubles as the Stop button (#60), sitting
-                // where the finished editor's End picker is — the end field
-                // and the action that sets it share a slot.
-                Button {
-                    stop()
-                } label: {
-                    Label("Running", systemImage: "stop.circle")
+            // The finished editor's fallback, for the same reason: Start and
+            // the badge overflow an iPhone's width on one line.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    MinuteSteppingDatePicker(label: "Start", date: $session.startDraft)
+                    stopBadge
                 }
-                .buttonStyle(HoverIconButtonStyle())
-                .font(.callout)
-                .help("Stop this timer")
+                VStack(alignment: .leading, spacing: 8) {
+                    EditorTimeGrid(start: $session.startDraft, end: nil)
+                    stopBadge
+                }
             }
 
             LabelRowsEditor(rows: $session.tagDrafts)
@@ -374,6 +395,20 @@ private struct RunningSessionEditor: View {
             .disabled(isSaving)
         }
         .padding(10)
+    }
+
+    /// The running badge doubles as the Stop button (#60), sitting where the
+    /// finished editor's End picker is — the end field and the action that
+    /// sets it share a slot.
+    private var stopBadge: some View {
+        Button {
+            stop()
+        } label: {
+            Label("Running", systemImage: "stop.circle")
+        }
+        .buttonStyle(HoverIconButtonStyle())
+        .font(.callout)
+        .help("Stop this timer")
     }
 
     private func save() {
@@ -461,6 +496,45 @@ private struct LabelRowsEditor: View {
                     && $0.value.trimmingCharacters(in: .whitespaces).isEmpty
             }) else { return }
             DispatchQueue.main.async { focusedValueRow = target.id }
+        }
+    }
+}
+
+/// Start and End stacked for a narrow editor: the labels in a column of
+/// their own, so the pickers start on one line whatever the label widths.
+/// `end` is nil for a running span, which has only a start.
+private struct EditorTimeGrid: View {
+    @Binding var start: Date
+    var end: Binding<Date>?
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
+            GridRow {
+                Text("Start")
+                MinuteSteppingDatePicker(label: "Start", date: $start)
+                    .labelsHidden()
+            }
+            if let end {
+                GridRow {
+                    Text("End")
+                    MinuteSteppingDatePicker(label: "End", date: end)
+                        .labelsHidden()
+                }
+            }
+        }
+    }
+}
+
+/// Title only, or symbol and title — the editor's lifecycle buttons drop
+/// their symbols in the one-row layout, where the Mac has always shown text.
+private struct EditorActionLabelStyle: LabelStyle {
+    var showsSymbol: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if showsSymbol {
+            Label(configuration)
+        } else {
+            configuration.title
         }
     }
 }
