@@ -6,12 +6,14 @@ import MomentTallyKit
 /// One value's moments in the Marks flow, newest first: the date and
 /// duration on one line, then the moment's *other* marks (what tells the
 /// moments of a widely shared value apart, #223) and its note. A tap opens
-/// the moment in the Log; Select turns on the standard checks and a
+/// the moment's editor as a sheet (a long-press offers the Log); Select
+/// turns on the standard checks and a
 /// bottom bar that moves the picked moments. Running moments can't move
 /// (`TagReviewModel.movableMatches`) and never select.
 struct IOSMarkValueView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
+    @Environment(\.editSpan) private var editSpan
     let key: String
     let value: String
 
@@ -43,6 +45,15 @@ struct IOSMarkValueView: View {
                     .textCase(nil)
             }
         }
+        .overlay {
+            // Every moment moved or edited away from this value — what an
+            // edit in the moment sheet or another tab can leave behind.
+            if moments.isEmpty && !model.review.isScanning {
+                ContentUnavailableView("No Moments",
+                                       systemImage: "tag.slash",
+                                       description: Text("No moment in this range carries “\(key): \(value)” now."))
+            }
+        }
         .environment(\.editMode, $editMode)
         .navigationTitle(value.isEmpty ? "(no value)" : value)
         .navigationBarTitleDisplayMode(.large)
@@ -71,6 +82,7 @@ struct IOSMarkValueView: View {
             }
             .environment(model)
         }
+        .rescansMarksWhenStale()
         .stagedChangesBar(hidden: isSelecting)
     }
 
@@ -86,8 +98,11 @@ struct IOSMarkValueView: View {
         let others = span.labels.filter { $0.key != key || $0.value != value }
         return Button {
             guard !isSelecting else { return }
-            model.history.requestLog(editing: span)
-            openAppSection(.log)
+            if let editSpan {
+                editSpan(span)
+            } else {
+                showInLog(span)
+            }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
@@ -117,8 +132,18 @@ struct IOSMarkValueView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(span.isRunning ? "Still running; edits in the Log"
-                           : isSelecting ? "" : "Edits the moment in the Log")
+        .accessibilityHint(isSelecting ? "" : "Edits the moment")
+        // The Log shows the moment among its neighbours; the sheet doesn't.
+        .contextMenu {
+            Button("Edit in Log", systemImage: "list.bullet.rectangle") {
+                showInLog(span)
+            }
+        }
+    }
+
+    private func showInLog(_ span: TimeSpan) {
+        model.history.requestLog(editing: span)
+        openAppSection(.log)
     }
 
     private func selectionBar(_ moments: [TimeSpan]) -> some View {

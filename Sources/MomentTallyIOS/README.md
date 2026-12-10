@@ -18,7 +18,12 @@ What lives here:
   (#280).
 - `IOSLauncherHome.swift` — the touch launcher: running timers, the
   blank-timer row, the quick-start card grid (#255).
-- `IOSSpanEditor.swift` — the span editor as a sheet.
+- `IOSSpanEditor.swift` — the launcher's editor for a running span, as a
+  sheet: marks and note.
+- `IOSMomentEditorSheet.swift` — the full moment editor (the Log row's
+  `TimeSpanEditorView`) as a sheet over any tab. The root injects it as
+  the `editSpan` action: Calendar blocks and Marks moments open it
+  instead of a hop to the Log.
 - `IOSMarksView.swift`, `IOSMarkKeyView.swift`, `IOSMarkValueView.swift`,
   `IOSMarkMoveSheet.swift`, `IOSStagedChangesSheet.swift` — the touch
   mark review: keys, then a key's values, then a value's moments, one

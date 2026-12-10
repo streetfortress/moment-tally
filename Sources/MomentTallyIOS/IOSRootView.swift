@@ -18,6 +18,9 @@ public struct MomentTallyRootView: View {
     /// The History tab's stack: Marks (the review) pushes onto it (#69 on
     /// iOS), so ⋯ → Marks can land there from anywhere.
     @State private var historyPath: [MarksRoute] = []
+    /// The moment `editSpan` asked for, edited in a sheet over any tab or
+    /// pane.
+    @State private var momentEdit: MomentEditRequest?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("regular.paneCollapsed") private var paneCollapsed = false
@@ -56,6 +59,20 @@ public struct MomentTallyRootView: View {
         .environment(\.openAppSection, OpenAppSectionAction { tab in
             open(tab)
         })
+        .environment(\.editSpan, EditSpanAction { span in
+            // A running editor needs the shared session in place before it
+            // renders, or it collapses itself — the same synchronous claim
+            // the Log hand-off makes.
+            if span.isRunning { model.claimEditingNow(span) }
+            momentEdit = MomentEditRequest(span: span)
+        })
+        // `item:`, not a flag beside a stored span: a sheet closure that
+        // reads state the body doesn't gets a stale capture — the first
+        // try presented an empty sheet.
+        .sheet(item: $momentEdit) { request in
+            IOSMomentEditorSheet(span: request.span)
+                .environment(model)
+        }
         // iOS has no long-lived background process (#317): the only sync
         // triggers are the launch kick and the 60 s loop while
         // foregrounded, so an edit made on the Mac while the phone slept

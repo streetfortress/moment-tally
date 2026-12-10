@@ -67,14 +67,11 @@ struct IOSMarksView: View {
             Task { await review.scan() }
         }
         .task {
-            // As on the Mac (#225): the first visit scans, later ones only
-            // when an edit elsewhere made the snapshot stale.
+            // As on the Mac (#225): the first visit scans; later ones
+            // rescan when an edit elsewhere made the snapshot stale.
             if !review.hasScanned { await review.scan() }
-            else { await review.rescanIfStale() }
         }
-        .onChange(of: model.spanDataVersion) {
-            Task { await review.rescanIfStale() }
-        }
+        .rescansMarksWhenStale()
         .stagedChangesBar()
     }
 
@@ -113,7 +110,30 @@ enum MarksRoute: Hashable {
     case value(key: String, value: String)
 }
 
+/// The #225 freshness check, on every Marks screen rather than the first
+/// alone. A screen deeper in the stack is the one that appears when the
+/// user comes back from another tab — the keys screen under it never
+/// re-appears, so a Log or Calendar edit made in between left the value
+/// list showing the moment under its old mark. The moment sheet edits from
+/// the value screen itself, so that screen must also follow
+/// `spanDataVersion` while it's up.
+private struct RescanMarksWhenStale: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        content
+            .task { await model.review.rescanIfStale() }
+            .onChange(of: model.spanDataVersion) {
+                Task { await model.review.rescanIfStale() }
+            }
+    }
+}
+
 extension View {
+    func rescansMarksWhenStale() -> some View {
+        modifier(RescanMarksWhenStale())
+    }
+
     /// The Marks flow's destinations, for the stack that hosts it.
     func marksDestinations() -> some View {
         navigationDestination(for: MarksRoute.self) { route in

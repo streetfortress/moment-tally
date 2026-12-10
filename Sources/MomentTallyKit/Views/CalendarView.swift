@@ -38,6 +38,9 @@ private var separatorColor: Color {
 package struct CalendarView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
+    /// A tapped block's editor: a sheet on iOS, the Log hand-off (#130)
+    /// where the shell injects nothing.
+    @Environment(\.editSpan) private var editSpan
     /// Inside a screen-long outer scroll (#280) the grid shows its whole
     /// height and the outer scroll moves through the day; there is no
     /// viewport of its own to anchor at 08:00.
@@ -408,6 +411,18 @@ package struct CalendarView: View {
     /// Hand a day to the Log (#298): its rows under a "Tue 22" chip, the
     /// week moved over first when the day is outside the loaded one (a
     /// month card can be).
+    /// A block's tap: the shell's editor when it injects one (the iOS
+    /// sheet), else the #130 hand-off — the Log scrolls to the row and
+    /// expands it.
+    private func edit(_ span: TimeSpan) {
+        if let editSpan {
+            editSpan(span)
+        } else {
+            model.history.requestLog(editing: span)
+            openAppSection(.log)
+        }
+    }
+
     private func showInLog(_ day: DateInterval) {
         model.history.requestLog(filter: LogFilter(window: day))
         openAppSection(.log)
@@ -701,10 +716,7 @@ package struct CalendarView: View {
         let rowTile = max(10, min(tileSize, height - 6))
 
         Button {
-            // Hand the span to the Log tab and switch over — it scrolls to
-            // the row and expands it.
-            model.history.requestLog(editing: segment.span)
-            openAppSection(.log)
+            edit(segment.span)
         } label: {
             Group {
                 if narrow {
@@ -777,13 +789,13 @@ package struct CalendarView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(durationLabel(segment.span)), \(segment.span.timeRangeLabel), \(tagText(segment.span))")
-        .accessibilityHint("Edits the moment in the Log")
+        .accessibilityHint(editSpan == nil ? "Edits the moment in the Log" : "Edits the moment")
         .frame(width: max(blockWidth - 1.5, 6), height: height)
         .padding(.leading, x)
         .padding(.top, top)
         .help("\(segment.span.timeRangeLabel)  \(tagText(segment.span))"
               + (segment.span.note.isEmpty ? "" : "\n\(segment.span.note)")
-              + "\nClick to edit in the Log")
+              + (editSpan == nil ? "\nClick to edit in the Log" : ""))
         // The tooltip's content on touch (long-press) — and a right-click
         // on the Mac — with the same action the tap performs.
         .contextMenu {
@@ -793,6 +805,13 @@ package struct CalendarView: View {
                 Text(segment.span.note)
             }
             Divider()
+            if editSpan != nil {
+                Button("Edit", systemImage: "pencil") {
+                    edit(segment.span)
+                }
+            }
+            // Kept beside the sheet: the Log shows the moment among its
+            // neighbours, which the sheet doesn't.
             Button("Edit in Log") {
                 model.history.requestLog(editing: segment.span)
                 openAppSection(.log)

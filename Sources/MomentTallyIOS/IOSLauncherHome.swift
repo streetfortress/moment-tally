@@ -17,9 +17,9 @@ struct LauncherSurface: View {
     @State private var expandedID: TagSet.ID?
     /// The running span whose editor this surface presented as a sheet.
     /// The sheet shows only for sessions opened *here* (a running row, the
-    /// blank timer): the Log's expanded row claims the same shared session,
-    /// and a value-less start (#255) hands off to that editor on purpose —
-    /// a sheet popping over it would defeat the hand-off.
+    /// blank timer, a value-less start): the Log's expanded row and the
+    /// root's moment sheet claim the same shared session, and a sheet
+    /// popping over them would fight their editor.
     @State private var sheetSpanID: TimeSpan.ID?
 
     private static let minCardWidth: CGFloat = 150
@@ -81,6 +81,9 @@ struct LauncherSurface: View {
         )) {
             IOSSpanEditorSheet()
                 .presentationDetents([.medium, .large])
+                // Glass at the medium detent let the cards show through
+                // the form; the grouped backing keeps its text legible.
+                .presentationBackground(Color(.systemGroupedBackground))
         }
         .task { await model.refresh() }
     }
@@ -109,18 +112,19 @@ struct LauncherSurface: View {
     }
 
     /// Every start from a card or its chips (#255): collapse, start, and —
-    /// when the labels still carry a value-less one (`deliverable:`) — hand
-    /// the new span to the Log's row editor with that value field focused,
-    /// the #162 fill-in-the-value-per-start workflow. `requestLog` claims
-    /// the session synchronously so the Log renders its expanded row in
-    /// the same pass as the section switch (#130).
+    /// when the labels still carry a value-less one (`deliverable:`) — open
+    /// the new span in this surface's editor sheet with that value field
+    /// focused, the #162 fill-in-the-value-per-start workflow. The sheet,
+    /// not a hop to the Log: the blank timer's drawer already is the
+    /// editor for a span that just started, and the user stays on the
+    /// launcher they started from.
     private func start(_ labels: [SpanLabel]) async {
         withAnimation(.snappy) { expandedID = nil }
         guard let created = await model.start(tags: labels) else { return }
         if labels.contains(where: { $0.value.isEmpty }) {
             model.wantsValueFocusOnEditorAppear = true
-            model.history.requestLog(editing: created)
-            openAppSection(.log)
+            sheetSpanID = created.id
+            await model.beginEditing(created)
         }
     }
 

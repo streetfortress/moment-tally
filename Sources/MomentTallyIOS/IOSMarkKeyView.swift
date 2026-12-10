@@ -92,6 +92,7 @@ struct IOSMarkKeyView: View {
             IOSMarkMoveSheet(request: request)
                 .environment(model)
         }
+        .rescansMarksWhenStale()
         .stagedChangesBar()
     }
 

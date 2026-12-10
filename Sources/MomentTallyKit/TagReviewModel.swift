@@ -338,6 +338,17 @@ package final class TagReviewModel {
         cancelBatch = false
         skipNotice = nil
         defer { isApplying = false }
+        // The rewrite writes each span's start, end, and note back from the
+        // scanned snapshot. An edit made since (a note in the Log, a time in
+        // the moment sheet) would be reverted by a stale one — so refetch
+        // first. `spans(for:)` then re-filters each change's ids against
+        // the marks the spans carry now: a moment edited away from the
+        // staged value drops out instead of being moved from where it
+        // no longer is. A failed refetch applies nothing; all stays staged.
+        if scannedVersion != app.spanDataVersion {
+            await scan()
+            guard errorMessage == nil else { return }
+        }
         let batch = staged
         var keep: [StagedChange] = []
         var skipped: [(count: Int, toKey: String)] = []
