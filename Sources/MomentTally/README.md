@@ -23,6 +23,9 @@ What lives here:
 - `Views/` — the window-hosted content views (Log, Calendar, Charts,
   Settings, Help, onboarding/walkthrough). Most are portable SwiftUI that
   **#125 moves into the kit**; they're here for now, not by principle.
+  The walkthrough's data (`WalkthroughModel`, `WalkthroughPersona`, the
+  tally write) already lives in the kit, shared with the iOS pager; its
+  fixed-window layout stays here.
 
 A note on the name: this target is `MomentTally` because it *was* the
 whole app before the split — and the name is load-bearing: it's the

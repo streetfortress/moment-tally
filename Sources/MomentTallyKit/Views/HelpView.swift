@@ -18,8 +18,8 @@ package struct HelpView: View {
     package var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                // The interactive tour is Mac-only until the walkthrough
-                // ports; shells that have it inject the action (#125).
+                // Each shell injects its own tour presenter (#125): the
+                // Mac's walkthrough window, the iOS full-screen pager.
                 if let replayTour {
                     ReplayTourCard { replayTour() }
                 }

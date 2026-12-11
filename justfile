@@ -82,7 +82,9 @@ ios-matrix-demo:
 # never offers the Demo scheme, so set the variables in the launchd of every
 # booted Bitrig simulator: each app launched after this inherits them, until
 # that simulator reboots. Run it after the simulator boots, before
-# `bitrig preview`; `off` clears them.
+# `bitrig preview`; `off` clears them. `tour` is demo mode with the
+# onboarding left on: the demo defaults reset every launch, so the tour
+# shows on every launch until `on` or `off`.
 bitrig-demo mode="on":
   #!/usr/bin/env bash
   set -euo pipefail
@@ -97,7 +99,7 @@ bitrig-demo mode="on":
   fi
   while read -r udid name; do
     for var in MOMENTTALLY_DEMO MOMENTTALLY_DEMO_ONBOARDED; do
-      if [ "{{mode}}" = off ]; then
+      if [ "{{mode}}" = off ] || { [ "{{mode}}" = tour ] && [ "$var" = MOMENTTALLY_DEMO_ONBOARDED ]; }; then
         xcrun simctl --set "$set_" spawn "$udid" launchctl unsetenv "$var"
       else
         xcrun simctl --set "$set_" spawn "$udid" launchctl setenv "$var" 1

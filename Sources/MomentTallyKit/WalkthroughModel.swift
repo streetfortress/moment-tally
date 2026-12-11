@@ -1,6 +1,5 @@
 import SwiftUI
 import MomentTallyCore
-import MomentTallyKit
 import Observation
 
 /// The dataset behind the interactive walkthrough (issue #93): one
@@ -13,26 +12,31 @@ import Observation
 /// It is deliberately independent of the user's real data and colors: the
 /// walkthrough must tell the same story on a fresh install, in demo mode, and
 /// on a database full of unrelated tags.
+///
+/// It lives in the kit because both shells present the walkthrough: the
+/// Mac's fixed-size window (`WalkthroughView`) and the iOS full-screen
+/// pager (`IOSOnboardingView`). Each shell lays the pages out for its own
+/// screen; the story they tell comes from here.
 @MainActor
 @Observable
-final class WalkthroughModel {
+package final class WalkthroughModel {
 
     // MARK: The demo week
 
     /// One span of the demo week. Times are day-offset + hours rather than
     /// absolute dates so the fixture reads like a timetable; `date(day:hour:)`
     /// resolves them against the current week for the daily chart's axis.
-    struct DemoSpan: Identifiable, Hashable {
-        let id: Int
+    package struct DemoSpan: Identifiable, Hashable {
+        package let id: Int
         /// 0–6 from the start of the displayed week.
-        let day: Int
-        let startHour: Double
-        let hours: Double
-        var labels: [SpanLabel]
+        package let day: Int
+        package let startHour: Double
+        package let hours: Double
+        package var labels: [SpanLabel]
 
-        var seconds: TimeInterval { hours * 3600 }
+        package var seconds: TimeInterval { hours * 3600 }
 
-        func value(of key: String) -> String? {
+        package func value(of key: String) -> String? {
             guard let value = labels.first(where: { $0.key == key })?.value,
                   !value.isEmpty else { return nil }
             return value
@@ -41,11 +45,11 @@ final class WalkthroughModel {
 
     /// Midnight starting the week the demo spans land in — the current week,
     /// so the daily chart's axis reads like the user's own History tab.
-    let weekStart: Date
+    package let weekStart: Date
 
     private let calendar = Calendar.current
 
-    init() {
+    package init() {
         weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start
             ?? Calendar.current.startOfDay(for: Date())
     }
@@ -57,7 +61,7 @@ final class WalkthroughModel {
     /// fused-facts smell needs meetings inside the fusion to prove its
     /// counter-example. The other meetings deliberately carry no `project`
     /// — "decide what untagged means" is part of the story.
-    static let baseWeek: [DemoSpan] = [
+    package static let baseWeek: [DemoSpan] = [
         DemoSpan(id: 0, day: 0, startHour: 9, hours: 2.5, labels: week("wedding-shoot", "album", "editing", "hartleys")),
         DemoSpan(id: 1, day: 0, startHour: 11.5, hours: 0.5, labels: [SpanLabel(key: "type", value: "meeting"), SpanLabel(key: "client", value: "hartleys")]),
         DemoSpan(id: 2, day: 0, startHour: 13, hours: 3, labels: week("wedding-shoot", "teasers", "editing", "hartleys")),
@@ -90,12 +94,12 @@ final class WalkthroughModel {
     /// The four failure modes from the marks guide (moment-tally.com/docs/
     /// marks), each a reversible corruption of the demo week. The copy lives
     /// here so every walkthrough presentation tells the identical story.
-    enum SchemaSmell: String, CaseIterable, Identifiable {
+    package enum SchemaSmell: String, CaseIterable, Identifiable {
         case unboundedValues, fusedFacts, driftingKeys, approximateNaming
 
-        var id: String { rawValue }
+        package var id: String { rawValue }
 
-        var title: String {
+        package var title: String {
             switch self {
             case .unboundedValues: "Unbounded values"
             case .fusedFacts: "Fused facts"
@@ -105,7 +109,7 @@ final class WalkthroughModel {
         }
 
         /// What the corrupted charts show, in one sentence.
-        var symptom: String {
+        package var symptom: String {
             switch self {
             case .unboundedValues:
                 "Values become whatever got typed in the moment — keyboard mash that mirrors nothing — so no two moments agree and nothing accumulates."
@@ -119,7 +123,7 @@ final class WalkthroughModel {
         }
 
         /// The way out, phrased like the Help tab's rules.
-        var fix: String {
+        package var fix: String {
             switch self {
             case .unboundedValues:
                 "Values should mirror something — a deliverable, an invoice, a system you join against. deliverable: invoice-1041 is great; if it helps you stay organized across systems, go with it. Mash that mirrors nothing belongs in the note."
@@ -134,7 +138,7 @@ final class WalkthroughModel {
 
         /// The tag key whose charts show this smell's damage best — the
         /// walkthrough pins its charts to it while the smell is active.
-        var demoKey: String {
+        package var demoKey: String {
             switch self {
             case .unboundedValues: "deliverable"
             case .fusedFacts: "type"
@@ -146,7 +150,7 @@ final class WalkthroughModel {
         /// Good/bad example labels shown on the card — the antipattern in
         /// miniature, judged. Only unbounded values needs them: the smell is
         /// about *what a value looks like*, not about structure.
-        var examples: [(label: String, good: Bool)] {
+        package var examples: [(label: String, good: Bool)] {
             switch self {
             case .unboundedValues:
                 // Invoice numbers are the *books-mirroring* pattern, not the
@@ -160,7 +164,7 @@ final class WalkthroughModel {
         }
 
         /// The knock-on cost, called out in red beside the corrupted charts.
-        var sideEffect: String {
+        package var sideEffect: String {
             switch self {
             case .unboundedValues:
                 "A color explosion — the donut scatters into one-off slices too small to mean anything."
@@ -178,16 +182,16 @@ final class WalkthroughModel {
     /// one at a time, so each corruption reads cleanly against the healthy
     /// baseline. Setting it re-derives `spans`, so charts re-slice (and heal)
     /// in front of the user.
-    var activeSmell: SchemaSmell?
+    package var activeSmell: SchemaSmell?
 
     /// The tag key the mini charts group by.
-    var groupKey = "project"
+    package var groupKey = "project"
 
     /// The demo week as the active smell leaves it.
-    var spans: [DemoSpan] { Self.apply(activeSmell, to: Self.baseWeek) }
+    package var spans: [DemoSpan] { Self.apply(activeSmell, to: Self.baseWeek) }
 
     /// One reversible corruption of the week per smell.
-    static func apply(_ smell: SchemaSmell?, to spans: [DemoSpan]) -> [DemoSpan] {
+    package static func apply(_ smell: SchemaSmell?, to spans: [DemoSpan]) -> [DemoSpan] {
         switch smell {
         case nil:
             return spans
@@ -252,7 +256,7 @@ final class WalkthroughModel {
     /// Every key present in the current spans, stable known-schema order
     /// first, then whatever the smells introduced — so a group-by picker can
     /// show `proj` appearing next to `repo` when keys drift.
-    var groupableKeys: [String] {
+    package var groupableKeys: [String] {
         let known = ["project", "deliverable", "type", "client"]
         let present = Set(spans.flatMap { $0.labels.map(\.key) })
         return known.filter(present.contains)
@@ -262,9 +266,9 @@ final class WalkthroughModel {
     /// The pseudo-series that make lost hours *visible*: History would
     /// silently drop them, but the walkthrough shows the gap as greyed-out
     /// missing time so each counter-example lands.
-    static let driftedSeriesLabel = "went to proj:"
-    static let fusedSeriesLabel = "fused into work:"
-    static let missingSeriesLabels: Set<String> = [driftedSeriesLabel,
+    package static let driftedSeriesLabel = "went to proj:"
+    package static let fusedSeriesLabel = "fused into work:"
+    package static let missingSeriesLabels: Set<String> = [driftedSeriesLabel,
                                                   fusedSeriesLabel]
 
     /// The key that swallowed `key`'s spans under the active smell, plus the
@@ -278,7 +282,7 @@ final class WalkthroughModel {
     }
 
     /// Hours the active smell moved out of `key`'s reach.
-    func missingSeconds(for key: String) -> TimeInterval {
+    package func missingSeconds(for key: String) -> TimeInterval {
         guard let missing = missingSeries(for: key) else { return 0 }
         return spans.reduce(0) {
             $0 + ($1.value(of: key) == nil && $1.value(of: missing.culprit) != nil
@@ -289,7 +293,7 @@ final class WalkthroughModel {
     /// Week totals per value of `key`, largest first — the donut's data.
     /// Spans without the key are simply absent, exactly as in History —
     /// except smell-hidden time, which rides along greyed (see above).
-    func totals(by key: String) -> [SeriesTotal] {
+    package func totals(by key: String) -> [SeriesTotal] {
         var acc: [String: TimeInterval] = [:]
         for span in spans {
             guard let value = span.value(of: key) else { continue }
@@ -307,7 +311,7 @@ final class WalkthroughModel {
     }
 
     /// Per-day totals per value of `key` — the stacked daily bar's data.
-    func dailyTotals(by key: String) -> [DailyTotal] {
+    package func dailyTotals(by key: String) -> [DailyTotal] {
         var acc: [Int: [String: TimeInterval]] = [:]
         let missing = missingSeries(for: key)
         for span in spans {
@@ -328,7 +332,7 @@ final class WalkthroughModel {
     /// the *meeting* fusions — the spans the user expected the type: meeting
     /// query to return. Two suffice, and the height-constrained detail column
     /// can't fit more plus the explanation.
-    var fusedExamples: [SpanLabel] {
+    package var fusedExamples: [SpanLabel] {
         var seen = Set<String>()
         var out: [SpanLabel] = []
         for span in Self.apply(.fusedFacts, to: Self.baseWeek) {
@@ -341,14 +345,14 @@ final class WalkthroughModel {
         return out
     }
 
-    var weekTotalSeconds: TimeInterval { spans.reduce(0) { $0 + $1.seconds } }
+    package var weekTotalSeconds: TimeInterval { spans.reduce(0) { $0 + $1.seconds } }
 
     /// The whole demo week, for pinning the daily chart's X domain.
-    var weekInterval: DateInterval {
+    package var weekInterval: DateInterval {
         DateInterval(start: weekStart, end: date(day: 7))
     }
 
-    func date(day: Int, hour: Double = 0) -> Date {
+    package func date(day: Int, hour: Double = 0) -> Date {
         calendar.date(byAdding: .day, value: day, to: weekStart)!
             .addingTimeInterval(hour * 3600)
     }
@@ -357,7 +361,7 @@ final class WalkthroughModel {
 
     /// Fixed key colors for pills, matching the demo seed's definitions where
     /// they overlap — the walkthrough never reads the user's palette.
-    static func keyColor(_ key: String) -> Color {
+    package static func keyColor(_ key: String) -> Color {
         let hex: String
         switch key {
         case "project": hex = "#f06292"
@@ -419,7 +423,7 @@ final class WalkthroughModel {
     /// the key color when there is no value to color by. A drifted `proj`
     /// keeps `repo`'s colors, like the demo seed — the drift loses hours,
     /// not hues.
-    static func color(key: String, value: String) -> Color {
+    package static func color(key: String, value: String) -> Color {
         // The missing-time pseudo-series are deliberately hueless.
         guard !missingSeriesLabels.contains(value) else { return .gray.opacity(0.45) }
         guard !value.isEmpty else { return keyColor(key) }
@@ -447,7 +451,7 @@ final class WalkthroughModel {
 
     /// Chart series colors for a grouping: the same per-value colors the
     /// pills wear, so a slice is findable in the week list by hue alone.
-    func colorMap(for totals: [SeriesTotal], key: String) -> [String: Color] {
+    package func colorMap(for totals: [SeriesTotal], key: String) -> [String: Color] {
         Dictionary(uniqueKeysWithValues: totals.map {
             ($0.label, Self.color(key: key, value: $0.label))
         })
@@ -457,22 +461,22 @@ final class WalkthroughModel {
 
     /// The labels on the mocked running span. Starts mid-thought so the very
     /// first interaction is adding the missing pill.
-    var mockupLabels: [SpanLabel] = [
+    package var mockupLabels: [SpanLabel] = [
         SpanLabel(key: "project", value: "wedding-shoot"),
         SpanLabel(key: "type", value: "editing"),
     ]
 
     /// The mocked span's note — edited by the mockup's inline editor, like
     /// the real popover's. Free-form detail lives here, not in a label.
-    var mockupNote = ""
+    package var mockupNote = ""
 
-    func removeMockup(_ label: SpanLabel) {
+    package func removeMockup(_ label: SpanLabel) {
         mockupLabels.removeAll { $0 == label }
     }
 
     /// Commit editor drafts: one fact per key — a repeated key keeps the
     /// row typed last, the same rule the real popover applies.
-    func commitMockup(labels: [SpanLabel], note: String) {
+    package func commitMockup(labels: [SpanLabel], note: String) {
         var byKey: [String: SpanLabel] = [:]
         var order: [String] = []
         for label in labels {
@@ -484,7 +488,7 @@ final class WalkthroughModel {
     }
 
     /// The mockup's one-line moral: what the span *is*, given its labels.
-    var mockupSummary: String {
+    package var mockupSummary: String {
         guard !mockupLabels.isEmpty else {
             return "No marks: this moment can only ever answer “how long?”."
         }
@@ -498,13 +502,13 @@ final class WalkthroughModel {
     /// Carries the real `TagSet.id` (not the name — the user names the set
     /// themselves) alongside the persona, so the page's checkmarks map back
     /// to the right cards.
-    struct CreatedSet: Identifiable, Hashable {
-        let setID: UUID
-        let personaID: String
-        var id: UUID { setID }
+    package struct CreatedSet: Identifiable, Hashable {
+        package let setID: UUID
+        package let personaID: String
+        package var id: UUID { setID }
     }
 
     /// The sets created during this walkthrough, in creation order. Lives
     /// here rather than in page state so it survives paging back and forth.
-    var createdSets: [CreatedSet] = []
+    package var createdSets: [CreatedSet] = []
 }

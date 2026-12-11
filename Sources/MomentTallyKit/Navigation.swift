@@ -43,8 +43,9 @@ extension EnvironmentValues {
     /// See `EditSpanAction`; nil hands the span to the Log.
     @Entry package var editSpan: EditSpanAction? = nil
 
-    /// Replay the onboarding tour — injected by shells that have one (the
-    /// Mac's walkthrough window); Help hides its replay card when absent.
+    /// Replay the onboarding tour — injected by each shell (the Mac's
+    /// walkthrough window, the iOS full-screen pager); Help hides its
+    /// replay card when absent.
     @Entry package var replayTour: (() -> Void)? = nil
 
     /// Set when the view is one section of a taller scroll an ancestor

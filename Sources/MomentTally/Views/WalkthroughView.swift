@@ -1056,75 +1056,6 @@ private struct LabelSetsConceptPage: View {
 
 // MARK: - Page 6: create your first tallies
 
-/// One way people run Moment Tally — a card on the create page, whose editor
-/// also includes the persona's suggested quick labels by default.
-private struct WalkthroughPersona: Identifiable {
-    let name: String
-    let symbol: String
-    /// The primary keys, with example values — hints, never prefilled.
-    /// A nil example seeds a *valueless* label, the concept page's
-    /// prompt-per-start workflow. (The work *type* is deliberately
-    /// absent: that's a quick label's job, not a set's — the editor
-    /// suggests those below the rows.)
-    let rows: [(key: String, example: String?)]
-    /// The example set name woven into the editor's prompt — Tab in the
-    /// empty name field accepts it verbatim.
-    let nameExample: String
-    /// The editor's suggested quick labels, seeded as editable rows —
-    /// kinds of work under the conventional key `type:` for the working
-    /// personas; Leisure's instead carry one key per hobby, the
-    /// quick-labels-only pattern the concept page teased.
-    let quickLabels: [(key: String, value: String)]
-    var id: String { name }
-
-    /// The editor's name-field prompt: a directive nudge toward a readable,
-    /// chart-legend-friendly set name, phrased around the example labels.
-    var nameHint: String { "Pick something readable like \(nameExample)" }
-
-    /// The conventional quick-label key — adopted outright on page 6.
-    static let quickKey = "type"
-
-    /// The App Store submission's four: common cases over coverage, and —
-    /// per the #27 breadth pass — none of them programmer-centric (the old
-    /// Programming card's `repo:`/`issue:` examples read as insider
-    /// vocabulary to the wider audience). Freelance deliberately mirrors
-    /// the concept page's mock set — same valueless `deliverable:`, same
-    /// quick-label trio — so the card reads as "that thing you just
-    /// clicked around, for real". Leisure is the quick-labels-only set
-    /// the concept page's caption promised.
-    static let all: [WalkthroughPersona] = [
-        WalkthroughPersona(name: "Freelance", symbol: "briefcase",
-                           rows: [("client", "acme"),
-                                  ("deliverable", nil)],
-                           nameExample: "Client Rebrand",
-                           quickLabels: [("type", "design"),
-                                         ("type", "revisions"),
-                                         ("type", "invoicing")]),
-        WalkthroughPersona(name: "Studying", symbol: "graduationcap",
-                           rows: [("course", "linear-algebra"),
-                                  ("topic", nil)],
-                           nameExample: "Linear Algebra",
-                           quickLabels: [("type", "lecture"),
-                                         ("type", "group-session"),
-                                         ("type", "homework")]),
-        WalkthroughPersona(name: "Creative Work", symbol: "paintbrush",
-                           rows: [("project", "wedding-shoot")],
-                           nameExample: "Wedding Shoot",
-                           quickLabels: [("type", "photoshoot"),
-                                         ("type", "editing")]),
-        WalkthroughPersona(name: "Leisure", symbol: "sofa",
-                           rows: [],
-                           nameExample: "Off the Clock",
-                           quickLabels: [("book", "the-wayfinder"),
-                                         ("game", "baldurs-gate"),
-                                         ("show", "ted-lasso")]),
-    ]
-
-    static func named(_ id: String) -> WalkthroughPersona? {
-        all.first { $0.id == id }
-    }
-}
-
 /// The four personas of the catalogue above, each openable into a small
 /// editor that creates a *real* label set — quick labels included — the
 /// walkthrough's one page that writes into the user's data, because that's
@@ -1150,28 +1081,8 @@ private struct CreateLabelSetsPage: View {
             Array(Persona.all[$0..<min($0 + 2, Persona.all.count)])
         }
 
-    /// One editable label row in the persona editor — the popover editor's
-    /// key/value rows plus a color swatch, with the persona's example as
-    /// placeholder on seeded rows.
-    private struct DraftRow: Identifiable {
-        let id = UUID()
-        var key: String
-        var value: String
-        var color: Color
-        var example: String?
-
-        var trimmedKey: String { key.trimmingCharacters(in: .whitespaces) }
-        var trimmedValue: String { value.trimmingCharacters(in: .whitespaces) }
-        /// Nothing typed at all — silently dropped on add, like an unused
-        /// "Add Mark" click.
-        var isBlank: Bool { trimmedKey.isEmpty && trimmedValue.isEmpty }
-        /// A value with no key can't become a label — the one refusal left.
-        var missingKey: Bool { trimmedKey.isEmpty && !trimmedValue.isEmpty }
-        /// A key with no value is legal: the set prompts for the value on
-        /// every start (the concept page's deliverable: workflow) — worth a
-        /// heads-up in the editor, not a refusal.
-        var valueless: Bool { !trimmedKey.isEmpty && trimmedValue.isEmpty }
-    }
+    /// The persona editor's rows — shared with the iOS create page.
+    private typealias DraftRow = StarterTallyRow
 
     @State private var editing: Persona?
     /// The quick-label drafts, an editable list like the Tallies tab's —
@@ -1203,15 +1114,10 @@ private struct CreateLabelSetsPage: View {
     /// compares against it to tell an edited draft from mere browsing.
     @State private var openedSignature: [String] = []
 
-    /// The real set behind an already-added persona, if it still exists —
-    /// from the shared model, so it survives paging away and back. Added
-    /// cards display this set's actual labels (not the persona examples),
-    /// and reopening one edits it in place.
+    /// The real set behind an already-added persona (see
+    /// `WalkthroughModel.createdSet`).
     private func createdSet(for persona: Persona) -> TagSet? {
-        guard let created = walkthrough.createdSets.first(where: {
-            $0.personaID == persona.id
-        }) else { return nil }
-        return model.tagSets.first { $0.id == created.setID }
+        walkthrough.createdSet(for: persona, in: model)
     }
 
     var body: some View {
@@ -1429,39 +1335,9 @@ private struct CreateLabelSetsPage: View {
         hoverTask?.cancel()
         pendingHoverID = nil
         hoveredID = nil
-        if let set = createdSet(for: persona) {
-            // Edit mode: the drafts mirror the set the user already made,
-            // in their own palette — Save replaces it wholesale.
-            draftName = set.name
-            draftRows = set.tags.map {
-                DraftRow(key: $0.key, value: $0.value,
-                         color: model.tagColor(for: $0.key,
-                                               value: $0.value.isEmpty ? nil : $0.value))
-            }
-            quickDrafts = model.quickLabels(for: set).map {
-                DraftRow(key: $0.key, value: $0.value,
-                         color: model.tagColor(for: $0.key,
-                                               value: $0.value.isEmpty ? nil : $0.value))
-            }
-        } else {
-            // The name starts blank on purpose: the prompt is a directive
-            // hint ("Pick something readable like …"), and Add stays
-            // disabled until the user names the set themselves.
-            draftName = ""
-            // Swatches start on the walkthrough's color for the example, so
-            // the editor matches the card the user just clicked; quick-label
-            // seeds prefer a color the user's palette already has.
-            draftRows = persona.rows.map {
-                DraftRow(key: $0.key, value: "",
-                         color: WalkthroughModel.color(key: $0.key, value: $0.example ?? ""),
-                         example: $0.example)
-            }
-            quickDrafts = persona.quickLabels.map { quick in
-                DraftRow(key: quick.key, value: quick.value,
-                         color: model.valueColor(key: quick.key, value: quick.value)
-                             ?? WalkthroughModel.color(key: quick.key, value: quick.value))
-            }
-        }
+        // Edit mode mirrors the set already made; a fresh persona starts
+        // from its examples (see `WalkthroughModel.seedDrafts`).
+        (draftName, draftRows, quickDrafts) = walkthrough.seedDrafts(for: persona, in: model)
         invalidRows = []
         openedSignature = draftSignature()
         editing = persona
@@ -1660,51 +1536,12 @@ private struct CreateLabelSetsPage: View {
     }
 
     /// The shared commit tail behind `add` and `autosave` — rows are
-    /// already filtered, the name already resolved.
+    /// already filtered, the name already resolved. The write itself is
+    /// the kit's, shared with the iOS create page.
     private func save(_ persona: Persona, name: String,
                       rows: [DraftRow], quickRows: [DraftRow]) {
-        let tags = rows.map { TagRow(key: $0.trimmedKey, value: $0.trimmedValue) }
-        let quickTags = quickRows.map { TagRow(key: $0.trimmedKey, value: $0.trimmedValue) }
-        // Chosen colors — a valueless row has no pair to color; the value
-        // arrives at start time. (Edit-mode swatches were seeded from the
-        // palette, so an untouched swatch writes back its own color.)
-        for row in rows + quickRows where !row.trimmedValue.isEmpty {
-            model.setValueColor(key: row.trimmedKey, value: row.trimmedValue,
-                                color: row.color)
-        }
-        let set: TagSet
-        if let existing = createdSet(for: persona) {
-            // Edit mode: the drafts *are* the set now — name, labels, and
-            // quick labels replaced wholesale.
-            set = existing
-            if let index = model.tagSets.firstIndex(where: { $0.id == existing.id }) {
-                model.tagSets[index].name = name
-                model.tagSets[index].tags = tags
-            }
-            model.quickLabels[set.id.uuidString] = quickTags
-        } else if let existing = model.tagSets.first(where: {
-            $0.name.lowercased() == name.lowercased()
-        }) {
-            // A pre-existing set of the same name — counts as added; merge
-            // in the quick labels without disturbing what it already has.
-            set = existing
-            let present = model.quickLabels(for: set)
-            model.quickLabels[set.id.uuidString, default: []].append(
-                contentsOf: quickTags.filter { tag in
-                    !present.contains {
-                        normalizeKey($0.key) == normalizeKey(tag.key)
-                            && $0.value == tag.value
-                    }
-                })
-        } else {
-            set = TagSet(name: name, tags: tags, symbolName: persona.symbol)
-            model.tagSets.append(set)
-            model.quickLabels[set.id.uuidString] = quickTags
-        }
-        if !walkthrough.createdSets.contains(where: { $0.setID == set.id }) {
-            walkthrough.createdSets.append(
-                WalkthroughModel.CreatedSet(setID: set.id, personaID: persona.id))
-        }
+        walkthrough.saveTally(for: persona, name: name, rows: rows,
+                              quickRows: quickRows, in: model)
         editing = nil
     }
 }

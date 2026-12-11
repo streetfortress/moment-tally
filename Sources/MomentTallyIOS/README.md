@@ -29,6 +29,13 @@ What lives here:
   mark review: keys, then a key's values, then a value's moments, one
   screen each, under History. Swipe and select stand in for the Mac's
   drag and shift-click; every edit stages on the shared `TagReviewModel`.
+- `IOSOnboardingView.swift`, `IOSWalkthroughPages.swift`,
+  `IOSStarterTalliesPage.swift` — the first-run sequence (#93 on iOS):
+  Welcome with the iCloud card, then the Mac's seven-page walkthrough as
+  a full-screen pager. The story (demo week, smells, personas, the
+  tally write) is the kit's `WalkthroughModel`; these files only lay it
+  out for touch. The root presents it once per install, and Help replays
+  it over its own sheet.
 - `BrandFonts.swift` — the `public` face of the brand typography for the
   Xcode shell, which cannot see `Brand` (`package` access).
 

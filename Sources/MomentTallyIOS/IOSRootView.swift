@@ -21,6 +21,12 @@ public struct MomentTallyRootView: View {
     /// The moment `editSpan` asked for, edited in a sheet over any tab or
     /// pane.
     @State private var momentEdit: MomentEditRequest?
+    /// The first-run onboarding (#93 on iOS), full screen over everything.
+    @State private var showsOnboarding = false
+    /// A replay from Help (#192), presented over the Help sheet.
+    @State private var replayingTour = false
+    /// The first-run sequence rerun from Settings, over the Settings sheet.
+    @State private var rerunningOnboarding = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("regular.paneCollapsed") private var paneCollapsed = false
@@ -81,6 +87,20 @@ public struct MomentTallyRootView: View {
         // never the floor. A no-op when sync is off (cloudSync is nil).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.cloudSync?.kick(after: 0) }
+        }
+        // Once per install, like the Mac's welcome window: finishing or
+        // skipping both count as seen. MOMENTTALLY_ONBOARDING=1 forces it,
+        // as on the Mac, for development and screenshots.
+        .task {
+            let forced = ProcessInfo.processInfo.environment["MOMENTTALLY_ONBOARDING"] == "1"
+            if forced || !model.hasCompletedOnboarding { showsOnboarding = true }
+        }
+        .fullScreenCover(isPresented: $showsOnboarding) {
+            IOSOnboardingView {
+                showsOnboarding = false
+                finishOnboarding()
+            }
+            .environment(model)
         }
         .sheet(item: $sheet) { route in
             sheetContent(route)
@@ -150,18 +170,60 @@ public struct MomentTallyRootView: View {
                         }
                     }
             }
+            // Help's "Learn Moment Tally" card. The replay covers the
+            // Help sheet itself — a cover from the root can't present
+            // while the sheet is up — and closing it returns to Help.
+            .environment(\.replayTour) { replayingTour = true }
+            .fullScreenCover(isPresented: $replayingTour) {
+                IOSOnboardingView(replay: true) { replayingTour = false }
+                    .environment(model)
+            }
         case .settings:
             NavigationStack {
-                GeneralSettingsView()
-                    .navigationTitle("Settings")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { sheet = nil }
-                        }
+                GeneralSettingsView {
+                    onboardingSection
+                }
+                .navigationTitle("Settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { sheet = nil }
                     }
+                }
+            }
+            // The cover goes on the sheet, as Help's replay does: a cover
+            // from the root can't present while the sheet is up.
+            .fullScreenCover(isPresented: $rerunningOnboarding) {
+                IOSOnboardingView {
+                    rerunningOnboarding = false
+                    sheet = nil
+                    finishOnboarding()
+                }
+                .environment(model)
             }
         }
+    }
+
+    /// Settings' rerun of the first-run sequence — Welcome and a writable
+    /// create page, unlike Help's read-only replay. For a second look at
+    /// onboarding on a device without a reinstall.
+    private var onboardingSection: some View {
+        Section {
+            Button("Show Onboarding Again", systemImage: "sparkles.rectangle.stack") {
+                rerunningOnboarding = true
+            }
+        } header: {
+            Text("Onboarding")
+        } footer: {
+            Text("Runs the first-launch welcome and walkthrough again. Tallies you add on its create page are real.")
+        }
+    }
+
+    /// Finishing or skipping both count as seen. Land on the launcher,
+    /// where the tallies the create page just made are one-tap cards.
+    private func finishOnboarding() {
+        model.hasCompletedOnboarding = true
+        open(.launcher)
     }
 
     /// The portable views' navigation seam — tabs/sheets in compact,
