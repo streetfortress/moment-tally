@@ -46,7 +46,6 @@ struct IPadSplitRoot: View {
     @Environment(\.openAppSection) private var openAppSection
     @Binding var canvas: RegularCanvas
     @Binding var paneCollapsed: Bool
-    @State private var showReorder = false
     /// True while a fold's division region is active (iPhone Duo, partly
     /// open). Always false on iPad and on a flat Duo.
     @State private var isFolded = false
@@ -71,9 +70,6 @@ struct IPadSplitRoot: View {
                         .marksDestinations()
                 }
             }
-        }
-        .sheet(isPresented: $showReorder) {
-            IOSReorderSheet()
         }
         // Section hardware-keyboard shortcuts (#126/#59): ⌘1 the launcher
         // split, ⌘2 the Log pane, ⌘3 Calendar, ⌘4 History — the compact
@@ -225,8 +221,6 @@ struct IPadSplitRoot: View {
             sectionButton("History", icon: "chart.pie") { canvas = .history }
             sectionButton("Tallies", icon: "square.grid.2x2") { openAppSection(.tagSets) }
             sectionButton("Marks", icon: "pencil.line") { canvas = .marks }
-            sectionButton("Reorder", icon: "arrow.up.arrow.down") { showReorder = true }
-                .disabled(model.tagSets.count < 2)
             sectionButton("Help", icon: "questionmark.circle") { openAppSection(.help) }
             sectionButton("Settings", icon: "gear") { openAppSection(.settings) }
         }

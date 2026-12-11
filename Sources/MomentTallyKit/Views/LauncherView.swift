@@ -75,7 +75,11 @@ package struct LauncherView: View {
 /// start + travel, immune to the reshuffles the gesture itself causes. The
 /// gesture works on the shared `draft`, seeded from the committed order on
 /// first movement and handed back through `commit` on release.
-private struct CardReorderGesture: ViewModifier {
+///
+/// The iOS launcher reuses it in its arrange mode (#289) — the one mode in
+/// which a drag on a card means "move" rather than "scroll" — and passes
+/// `isEnabled` false outside it.
+package struct CardReorderGesture: ViewModifier {
     let id: UUID
     @Binding var draft: [TagSet]?
     let committed: () -> [TagSet]
@@ -83,14 +87,31 @@ private struct CardReorderGesture: ViewModifier {
     let columns: Int
     let columnStride: CGFloat
     let rowStride: CGFloat
+    var isEnabled = true
     @State private var startIndex: Int?
 
-    func body(content: Content) -> some View {
+    package init(id: UUID, draft: Binding<[TagSet]?>,
+                 committed: @escaping () -> [TagSet],
+                 commit: @escaping ([TagSet]) -> Void,
+                 columns: Int, columnStride: CGFloat, rowStride: CGFloat,
+                 isEnabled: Bool = true) {
+        self.id = id
+        self._draft = draft
+        self.committed = committed
+        self.commit = commit
+        self.columns = columns
+        self.columnStride = columnStride
+        self.rowStride = rowStride
+        self.isEnabled = isEnabled
+    }
+
+    package func body(content: Content) -> some View {
         // High priority so travel claims the events from the card's button;
         // minimumDistance keeps stationary clicks reaching it. Global
         // coordinates, deliberately: the reshuffle moves the card under the
         // cursor, and a local-space translation would shrink by every slot
-        // the card itself travels.
+        // the card itself travels. Disabled, the mask leaves the card's own
+        // gestures (its button, a scroll) alone.
         content.highPriorityGesture(
             DragGesture(minimumDistance: 5, coordinateSpace: .global)
                 .onChanged { value in
@@ -122,7 +143,8 @@ private struct CardReorderGesture: ViewModifier {
                         commit(rows)
                         draft = nil
                     }
-                })
+                },
+            including: isEnabled ? .all : .subviews)
     }
 
     /// Cursor travel → grid slot: whole column-strides sideways plus whole

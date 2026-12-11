@@ -12,6 +12,7 @@ import MomentTallyKit
 struct LauncherSurface: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
+    @Environment(\.scenePhase) private var scenePhase
     /// The card open across its row (#255) — grid state, since the row
     /// layout re-flows the other cards around it.
     @State private var expandedID: TagSet.ID?
@@ -21,9 +22,21 @@ struct LauncherSurface: View {
     /// root's moment sheet claim the same shared session, and a sheet
     /// popping over them would fight their editor.
     @State private var sheetSpanID: TimeSpan.ID?
+    /// Arrange mode (#289), the home-screen idiom: a long press on any
+    /// card makes every card jiggle; then a drag on a card moves it and a
+    /// tap opens it in the Tallies editor. Done, or a tap off the cards,
+    /// ends it. It replaced the Reorder sheet.
+    @State private var arranging = false
+    /// Mid-drag display order while arranging — the Mac grid's draft: the
+    /// model, and the persist behind it, is written once, on the drop.
+    @State private var draft: [TagSet]?
 
     private static let minCardWidth: CGFloat = 150
     private static let spacing: CGFloat = 12
+    /// One closed card's vertical stride, for the reorder drag: the card's
+    /// `minHeight` 96 plus the grid spacing. No card is open while
+    /// arranging, so every row has this height.
+    private static let rowStride: CGFloat = 96 + spacing
 
     /// Non-nil embeds the surface as one section of a scroll an ancestor
     /// owns (#280, the portrait arrangement): no ScrollView of its own,
@@ -39,7 +52,7 @@ struct LauncherSurface: View {
                 // scroll: the blank timer closes the section instead.
                 VStack(spacing: 0) {
                     content(width: width)
-                    blankTimerButton
+                    bottomButton
                         .padding([.horizontal, .bottom], Self.spacing)
                 }
             } else {
@@ -53,7 +66,7 @@ struct LauncherSurface: View {
                 // bar, however far the card grid scrolls (Paper "iOS
                 // launcher", revised frame).
                 .safeAreaInset(edge: .bottom) {
-                    blankTimerButton
+                    bottomButton
                         // The grid scrolls under it: a material capsule
                         // keeps the label readable over the cards (seen
                         // with the demo data set, which the first pass
@@ -86,15 +99,26 @@ struct LauncherSurface: View {
                 .presentationBackground(Color(.systemGroupedBackground))
         }
         .task { await model.refresh() }
+        // The press reads as "grabbed" before the cards start to move.
+        .sensoryFeedback(.impact(weight: .medium), trigger: arranging) { _, now in now }
+        // Leaving the launcher (another tab, the app to the background)
+        // ends the mode, as it does on the home screen.
+        .onDisappear { endArranging() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { endArranging() }
+        }
     }
 
     private func content(width: CGFloat) -> some View {
         let content = width - Self.spacing * 2
         let columns = max(1, Int((content + Self.spacing)
                                  / (Self.minCardWidth + Self.spacing)))
+        let slotWidth = (content - Self.spacing * CGFloat(columns - 1))
+                        / CGFloat(columns)
         return VStack(alignment: .leading, spacing: Self.spacing) {
             runningSection
-            quickStartSection(columns: columns)
+            quickStartSection(columns: columns,
+                              columnStride: slotWidth + Self.spacing)
             if let error = model.errorMessage {
                 Text(error)
                     .font(.caption)
@@ -103,11 +127,73 @@ struct LauncherSurface: View {
         }
         .padding(Self.spacing)
         // A tap on the surface outside any card collapses the open one
-        // without starting (#255); cards' own buttons win over this.
+        // without starting (#255), or ends arrange mode (#289); cards' own
+        // buttons win over this.
         .contentShape(Rectangle())
         .onTapGesture {
-            guard expandedID != nil else { return }
-            withAnimation(.snappy) { expandedID = nil }
+            if arranging {
+                endArranging()
+            } else if expandedID != nil {
+                withAnimation(.snappy) { expandedID = nil }
+            }
+        }
+    }
+
+    // MARK: Arrange mode
+
+    /// The long press (#289): fold any open card and start the jiggle.
+    /// A running card enters the mode too — the set's order and its
+    /// editor do not depend on the timer.
+    private func beginArranging() {
+        guard !arranging else { return }
+        withAnimation(.snappy) {
+            expandedID = nil
+            arranging = true
+        }
+    }
+
+    private func endArranging() {
+        guard arranging else { return }
+        withAnimation(.snappy) {
+            arranging = false
+            draft = nil
+        }
+    }
+
+    /// A tap on a jiggling card: the set in the Tallies editor, by the
+    /// route the ＋ surfaces take — on both the iPhone and the iPad that is
+    /// the Tallies sheet, pushed straight to the set's detail.
+    private func edit(_ set: TagSet) {
+        endArranging()
+        model.pendingTagSetSelection = set.id
+        openAppSection(.tagSets)
+    }
+
+    /// One step earlier or later in the shared order: the VoiceOver path
+    /// to rearrange, where a drag is not available.
+    private func move(_ set: TagSet, by offset: Int) {
+        var sets = model.tagSets
+        guard let index = sets.firstIndex(where: { $0.id == set.id }),
+              sets.indices.contains(index + offset) else { return }
+        sets.swapAt(index, index + offset)
+        withAnimation(.snappy) { model.tagSets = sets }
+    }
+
+    /// The blank timer, or — while arranging — the Done that ends the
+    /// mode, in the same thumb-reach slot.
+    @ViewBuilder
+    private var bottomButton: some View {
+        if arranging {
+            Button {
+                endArranging()
+            } label: {
+                Label("Done", systemImage: "checkmark")
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+        } else {
+            blankTimerButton
         }
     }
 
@@ -213,11 +299,18 @@ struct LauncherSurface: View {
 
     // MARK: Quick start
 
-    private func quickStartSection(columns: Int) -> some View {
+    private func quickStartSection(columns: Int, columnStride: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Quick start")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Quick start")
+                Spacer()
+                if arranging {
+                    Text("Drag to move · Tap to edit")
+                        .transition(.opacity)
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             if model.tagSets.isEmpty {
                 ContentUnavailableView {
                     Label("No tallies yet", systemImage: "square.grid.2x2")
@@ -235,23 +328,88 @@ struct LauncherSurface: View {
                 // rest re-flow (#255); one Layout over one ForEach keeps
                 // every card's identity through the reshuffle, so the
                 // frames animate.
-                let sets = model.tagSets
+                let sets = draft ?? model.tagSets
                 LauncherRowLayout(columns: columns, spacing: Self.spacing,
                                   expandedIndex: sets.firstIndex { $0.id == expandedID }) {
                     ForEach(sets) { set in
-                        TagSetCard(set: set, expansion: CardExpansion(
-                            isExpanded: expandedID == set.id,
-                            expand: {
-                                withAnimation(.snappy) { expandedID = set.id }
-                            },
-                            collapse: {
-                                withAnimation(.snappy) { expandedID = nil }
-                            },
-                            start: { await start($0) }))
+                        card(set, columns: columns, columnStride: columnStride)
                     }
                 }
             }
         }
+    }
+
+    /// One card of the grid. Outside arrange mode it is the plain card,
+    /// plus the long press that starts the mode. In arrange mode a
+    /// transparent button covers the card, so a tap edits — never starts,
+    /// stops or expands — and a drag moves the card through the shared
+    /// order.
+    private func card(_ set: TagSet, columns: Int, columnStride: CGFloat) -> some View {
+        let name = set.name.isEmpty ? "Untitled" : set.name
+        return TagSetCard(set: set, reordering: draft != nil, expansion: CardExpansion(
+            isExpanded: expandedID == set.id,
+            expand: {
+                withAnimation(.snappy) { expandedID = set.id }
+            },
+            collapse: {
+                withAnimation(.snappy) { expandedID = nil }
+            },
+            start: { await start($0) }))
+            .accessibilityHidden(arranging)
+            .overlay {
+                if arranging {
+                    Button {
+                        edit(set)
+                    } label: {
+                        Color.clear
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Edit \(name)")
+                }
+            }
+            .accessibilityActions {
+                Button("Edit \(name)") { edit(set) }
+                Button("Move Earlier") { move(set, by: -1) }
+                Button("Move Later") { move(set, by: 1) }
+            }
+            .modifier(Jiggle(active: arranging, seed: set.id))
+            .modifier(CardReorderGesture(
+                id: set.id, draft: $draft,
+                committed: { model.tagSets },
+                commit: { model.tagSets = $0 },
+                columns: columns,
+                columnStride: columnStride,
+                rowStride: Self.rowStride,
+                isEnabled: arranging))
+            // High priority, or the card's button takes the touch on
+            // release and starts or expands instead. A short tap fails the
+            // press and still reaches the button.
+            .highPriorityGesture(LongPressGesture(minimumDuration: 0.4)
+                .onEnded { _ in beginArranging() })
+    }
+}
+
+/// The arrange-mode wiggle (#289): a small rotation, about ±1.5°, three
+/// and a half times a second, each card at its own phase so the grid does
+/// not rock as one block. A paused timeline costs nothing outside the
+/// mode. Reduce Motion keeps the cards still; the Done button and the
+/// header hint still show the mode.
+private struct Jiggle: ViewModifier {
+    var active: Bool
+    var seed: UUID
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let moving = active && !reduceMotion
+        TimelineView(.animation(paused: !moving)) { context in
+            content.rotationEffect(.degrees(moving ? angle(at: context.date) : 0))
+        }
+    }
+
+    private func angle(at date: Date) -> Double {
+        let phase = Double(seed.uuid.0) / 255 * 2 * .pi
+        return 1.5 * sin(date.timeIntervalSinceReferenceDate * 2 * .pi * 3.5 + phase)
     }
 }
 
@@ -367,7 +525,6 @@ struct LauncherRowLayout: Layout {
 package struct IOSLauncherHome: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
-    @State private var showReorder = false
 
     package init() {}
 
@@ -389,13 +546,6 @@ package struct IOSLauncherHome: View {
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button {
-                                showReorder = true
-                            } label: {
-                                Label("Reorder Tallies", systemImage: "arrow.up.arrow.down")
-                            }
-                            .disabled(model.tagSets.count < 2)
-                            Divider()
                             Button {
                                 openAppSection(.tagSets)
                             } label: {
@@ -421,46 +571,6 @@ package struct IOSLauncherHome: View {
                         }
                     }
                 }
-                .sheet(isPresented: $showReorder) {
-                    IOSReorderSheet()
-                }
-        }
-    }
-}
-
-/// Reorder as an explicit mode (#124): the Mac grid's live drag-reorder
-/// fights touch scrolling, so iOS gets a native edit-mode list instead —
-/// the same one shared order (there is deliberately no launcher-only
-/// order), written back through the model on every move.
-package struct IOSReorderSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-
-    package init() {}
-
-    package var body: some View {
-        NavigationStack {
-            List {
-                ForEach(model.tagSets) { set in
-                    HStack(spacing: 12) {
-                        LauncherTileIcon(set: set, size: 28)
-                        Text(set.name.isEmpty ? "Untitled" : set.name)
-                    }
-                }
-                .onMove { from, to in
-                    var sets = model.tagSets
-                    sets.move(fromOffsets: from, toOffset: to)
-                    model.tagSets = sets
-                }
-            }
-            .environment(\.editMode, .constant(.active))
-            .navigationTitle("Reorder Tallies")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
         }
     }
 }
