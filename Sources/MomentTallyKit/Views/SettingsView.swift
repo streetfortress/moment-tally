@@ -310,8 +310,13 @@ package struct TagSetsSettingsView: View {
     }
 
     /// Deleting an empty set loses nothing, so it skips the dialog; a set
-    /// with labels asks first (#106).
+    /// with labels asks first on the Mac (#106), where − and ⌫ delete in
+    /// one step. iOS never asks (#361): the swipe, then its Delete button,
+    /// is already the confirmation, and a third step read as nagging.
     private func requestDelete(_ set: TagSet) {
+        #if os(iOS)
+        model.tagSets.removeAll { $0.id == set.id }
+        #else
         if set.tags.isEmpty {
             #if os(macOS)
             // A fresh set's Name field is still focused when the ⌫ arrives
@@ -323,6 +328,7 @@ package struct TagSetsSettingsView: View {
         } else {
             pendingDelete = set
         }
+        #endif
     }
 
     /// A binding to the set with this id, resolved by id on every access.
@@ -377,20 +383,38 @@ package struct TagSetsSettingsView: View {
         @Bindable var model = model
         return NavigationStack(path: $path) {
             List {
-                ForEach(model.tagSets) { set in
-                    NavigationLink(value: set.id) {
-                        HStack(spacing: 12) {
-                            LauncherTileIcon(set: set, size: 28)
-                            Text(set.name.isEmpty ? "Untitled" : set.name)
+                Section {
+                    ForEach(model.tagSets) { set in
+                        NavigationLink(value: set.id) {
+                            HStack(spacing: 12) {
+                                LauncherTileIcon(set: set, size: 28)
+                                Text(set.name.isEmpty ? "Untitled" : set.name)
+                            }
+                        }
+                        // The swipe only reveals Delete; the tap on it
+                        // deletes (#361), as in Mail and Notes. A row's own
+                        // actions replace the full-swipe default that
+                        // `onDelete` brings; `onDelete` stays for Edit
+                        // mode's red minus.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                requestDelete(set)
+                            }
                         }
                     }
-                }
-                .onDelete { offsets in
-                    if let index = offsets.first {
-                        requestDelete(model.tagSets[index])
+                    .onDelete { offsets in
+                        if let index = offsets.first {
+                            requestDelete(model.tagSets[index])
+                        }
+                    }
+                    .onMove { model.tagSets.move(fromOffsets: $0, toOffset: $1) }
+                } footer: {
+                    // What the dialog used to say, said before the swipe
+                    // instead of after it (#361).
+                    if !model.tagSets.isEmpty {
+                        Text("Swipe a tally to delete it. Deleting removes only its Launcher card — recorded time keeps its marks.")
                     }
                 }
-                .onMove { model.tagSets.move(fromOffsets: $0, toOffset: $1) }
             }
             .navigationTitle("Tallies")
             .navigationBarTitleDisplayMode(.inline)
