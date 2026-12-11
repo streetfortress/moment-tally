@@ -217,9 +217,17 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     }
 
     /// The Calendar's month cards (#304): the top tally set's icon per day.
+    /// History's remainder (#359) sits above it.
+    @ViewBuilder
     private var calendarSection: some View {
         @Bindable var history = model.history
-        return Section("Calendar") {
+        Section("History") {
+            Toggle("Show unmarked time", isOn: $history.showsUnmarkedTime)
+            Text("Each breakdown ends with the time its key can’t place, like “no client”, so the chart adds up to the whole range and missed time stands out. Turn off to chart only the time that carries the key.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        Section("Calendar") {
             Toggle("Top day icons", isOn: $history.calendarSetup.showDayIcons)
             Text("Each day card in the month view carries the icon of the tally that took the most time that day. Turn off if a month reads cluttered.")
                 .font(.caption)

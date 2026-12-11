@@ -161,6 +161,19 @@ package final class HistoryModel {
     package var calendarSetup = CalendarSetup() {
         didSet { persistCalendarSetup() }
     }
+    /// Whether each breakdown closes with its remainder — the "no game"
+    /// time its key can't place (#359). On by default: the remainder makes
+    /// a donut add up to the window, which is how missed or unmarked time
+    /// shows. Off charts only the time that carries the key, so shares are
+    /// shares of that time. Settings › History › Show unmarked time; kept
+    /// per device, like the Calendar's setup.
+    package var showsUnmarkedTime = true {
+        didSet {
+            guard !isRestoringSetup else { return }
+            app.defaults.set(showsUnmarkedTime, forKey: Self.showsUnmarkedTimeKey)
+        }
+    }
+    package static let showsUnmarkedTimeKey = "historyShowsUnmarkedTime"
     /// The day the Calendar's day mode shows (start of day). Kept inside the
     /// displayed week: stepping past the week's edge moves the week along.
     package private(set) var calendarDay: Date
@@ -304,6 +317,9 @@ package final class HistoryModel {
         if let data = app.defaults.data(forKey: CalendarSetup.defaultsKey),
            let calendar = try? JSONDecoder().decode(CalendarSetup.self, from: data) {
             calendarSetup = calendar
+        }
+        if app.defaults.object(forKey: Self.showsUnmarkedTimeKey) != nil {
+            showsUnmarkedTime = app.defaults.bool(forKey: Self.showsUnmarkedTimeKey)
         }
     }
 
@@ -862,7 +878,8 @@ package final class HistoryModel {
     /// remainder (if any) last whatever its size; ties break alphabetically,
     /// so equal series keep one order across renders (an unstable tie
     /// flipped which of two 3h 45m values folded into Other on every legend
-    /// toggle). The seconds add up to `chartTotalSeconds`.
+    /// toggle). The seconds add up to `chartTotalSeconds` — unless
+    /// `showsUnmarkedTime` is off, which drops the remainder.
     package func totals(for row: ChartBreakdown) -> [SeriesTotal] {
         var sums: [String: TimeInterval] = [:]
         let interval = chartInterval
@@ -873,6 +890,7 @@ package final class HistoryModel {
             sums[series(span), default: 0] += seconds
         }
         let remainder = sums.removeValue(forKey: Self.remainderLabel)
+            .flatMap { showsUnmarkedTime ? $0 : nil }
         return sums.map { SeriesTotal(label: $0.key, seconds: $0.value) }
             .sorted { $0.seconds != $1.seconds ? $0.seconds > $1.seconds : $0.label < $1.label }
             + (remainder.map { [SeriesTotal(label: Self.remainderLabel, seconds: $0)] } ?? [])
@@ -889,7 +907,10 @@ package final class HistoryModel {
             for span in chartSpans {
                 let seconds = clippedSeconds(of: span, in: day)
                 guard seconds > 0 else { continue }
-                sums[series(span), default: 0] += seconds
+                let label = series(span)
+                // The bars follow the donut: no remainder band when off.
+                guard showsUnmarkedTime || label != Self.remainderLabel else { continue }
+                sums[label, default: 0] += seconds
             }
             for (label, seconds) in sums {
                 result.append(DailyTotal(day: day.start, label: label, seconds: seconds))
