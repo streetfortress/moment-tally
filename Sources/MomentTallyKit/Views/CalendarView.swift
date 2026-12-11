@@ -969,14 +969,22 @@ package struct CalendarView: View {
                 MonthSection(month: model.history.calendarMonth, side: 96, titled: false)
             } else {
                 GeometryReader { geo in
+                    if #available(iOS 18.0, macOS 15.0, *) {
+                        // ScrollPosition and one scroll-geometry reading in
+                        // place of ScrollViewReader and a geometry reading
+                        // per month: nothing re-runs per frame but the
+                        // offset arithmetic.
+                        PositionedMonthScroll(side: cardSide(in: geo.size),
+                                              viewportHeight: geo.size.height)
+                    } else {
                     let side = cardSide(in: geo.size)
                     let months = monthRange
                     // Computed here, not in the reader's content: that
                     // closure runs again on every scroll frame (its proxy
                     // follows the scroll targets), and these don't change
                     // with the scroll (#346).
-                    let heights = months.map { monthHeight($0, side: side) }
-                    let anchor = monthAnchor(for: model.history.calendarMonth, months: months,
+                    let heights = months.map { Self.monthHeight($0, side: side) }
+                    let anchor = Self.monthAnchor(for: model.history.calendarMonth, months: months,
                                              heights: heights, viewportHeight: geo.size.height)
                     ScrollViewReader { proxy in
                         ScrollView {
@@ -1024,6 +1032,7 @@ package struct CalendarView: View {
                             if month != scrolledMonth { showMonth(month, proxy, animated: true) }
                         }
                     }
+                    }
                 }
             }
         }
@@ -1035,12 +1044,18 @@ package struct CalendarView: View {
     /// section below it instead of the scroll clamping on its tail — and
     /// extended as the stepping or "Earlier months" reaches past either end.
     private var monthRange: [Date] {
+        Self.monthRange(current: model.history.calendarMonth,
+                        first: monthRangeFirst, last: monthRangeLast)
+    }
+
+    /// `monthRange` from its inputs, shared with `PositionedMonthScroll`.
+    fileprivate static func monthRange(current: Date, first rangeFirst: Date?,
+                                       last rangeLast: Date?) -> [Date] {
         let calendar = Calendar.current
         let thisMonth = calendar.dateInterval(of: .month, for: Date())?.start ?? Date()
-        let current = model.history.calendarMonth
         let after = calendar.date(byAdding: .month, value: 1, to: max(thisMonth, current)) ?? current
-        let last = max(monthRangeLast ?? after, after)
-        let first = min(monthRangeFirst
+        let last = max(rangeLast ?? after, after)
+        let first = min(rangeFirst
                         ?? calendar.date(byAdding: .month, value: -24, to: last) ?? last,
                         current)
         return CalendarLayout.months(from: first, through: last)
@@ -1082,7 +1097,7 @@ package struct CalendarView: View {
     /// The initial scroll position with `month` at the top, as the
     /// fraction of the scrollable height its offset is (the time grid's
     /// `anchor(forHour:)` arithmetic).
-    private func monthAnchor(for month: Date, months: [Date], heights: [CGFloat],
+    fileprivate static func monthAnchor(for month: Date, months: [Date], heights: [CGFloat],
                              viewportHeight: CGFloat) -> UnitPoint {
         var offset = Self.earlierRowHeight
         var content = Self.earlierRowHeight
@@ -1105,15 +1120,15 @@ package struct CalendarView: View {
 
     /// A section's height: title, rows of cards with their gaps, and the
     /// vertical padding — what `MonthSection` lays out.
-    private func monthHeight(_ month: Date, side: CGFloat) -> CGFloat {
+    fileprivate static func monthHeight(_ month: Date, side: CGFloat) -> CGFloat {
         let rows = CGFloat(CalendarLayout.monthGridRows(month: month))
-        return Self.monthTitleHeight + rows * (side + Self.cardGap) + Self.cardGap
+        return monthTitleHeight + rows * (side + cardGap) + cardGap
     }
 
     fileprivate static let cardGap: CGFloat = 6
     fileprivate static let monthInset: CGFloat = 8
     fileprivate static let monthTitleHeight: CGFloat = 30
-    private static let earlierRowHeight: CGFloat = 32
+    fileprivate static let earlierRowHeight: CGFloat = 32
 
     /// The calendar's weekday names in its first-weekday order.
     private var weekdayHeaders: [String] {
@@ -1166,6 +1181,161 @@ package struct CalendarView: View {
             CalendarSegment(span: $0.0, interval: $0.1, depth: $1)
         }
     }
+}
+
+/// The month scroll on OS 18 (#346 follow-up). The fallback in
+/// `CalendarView.monthScroll` re-runs its ScrollViewReader content on every
+/// frame (the proxy follows the scroll targets) and reads every month
+/// slot's geometry. Here the position is a `ScrollPosition`, and one
+/// `onScrollGeometryChange` turns the offset into the window of months —
+/// the ones near the viewport, and the one under its top edge — so state
+/// changes only when that window does. Every month's height is arithmetic,
+/// so a month's offset is too, and scrolling to it is `scrollTo(y:)`.
+@available(iOS 18.0, macOS 15.0, *)
+private struct PositionedMonthScroll: View {
+    @Environment(AppModel.self) private var model
+    let side: CGFloat
+    let viewportHeight: CGFloat
+
+    @State private var position = ScrollPosition()
+    @State private var window = MonthWindow()
+    @State private var rangeFirst: Date?
+    @State private var rangeLast: Date?
+    /// The month the scroll last put at the top, or reported there.
+    @State private var scrolledMonth: Date?
+    /// False until the initial scroll to the calendar month has landed.
+    @State private var settled = false
+
+    private var months: [Date] {
+        CalendarView.monthRange(current: model.history.calendarMonth, first: rangeFirst, last: rangeLast)
+    }
+
+    var body: some View {
+        let months = months
+        let heights = months.map { CalendarView.monthHeight($0, side: side) }
+        let tops = Self.tops(heights)
+        ScrollView {
+            VStack(spacing: 0) {
+                Button {
+                    extendMonths(months)
+                } label: {
+                    Label("Earlier months", systemImage: "chevron.up")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: CalendarView.earlierRowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                ForEach(Array(zip(months, heights)), id: \.0) { month, height in
+                    MonthSlot(month: month, height: height, side: side,
+                              isNear: window.near.contains(month))
+                }
+            }
+        }
+        .scrollPosition($position)
+        #if os(iOS)
+        .refreshable { await model.history.reloadMonth() }
+        #endif
+        .defaultScrollAnchor(CalendarView.monthAnchor(for: model.history.calendarMonth, months: months,
+                                                      heights: heights, viewportHeight: viewportHeight))
+        .onScrollGeometryChange(for: MonthWindow.self) { geometry in
+            Self.window(top: geometry.contentOffset.y, viewportHeight: geometry.containerSize.height,
+                        months: months, tops: tops, heights: heights)
+        } action: { _, new in
+            window = new
+            guard settled, let current = new.current, current != scrolledMonth else { return }
+            scrolledMonth = current
+            model.history.setCalendarMonth(current)
+        }
+        // Tracking starts once the first layout has landed on the anchor:
+        // an early report must not become the calendar month.
+        .task {
+            try? await Task.sleep(for: .milliseconds(100))
+            settled = true
+        }
+        .onChange(of: model.history.calendarMonth) { _, month in
+            // A step, Today, or a day → month switch: scroll there. A
+            // scroll-driven change is already there.
+            if month != scrolledMonth { showMonth(month, animated: true) }
+        }
+    }
+
+    /// Each month's top in the scroll content, below the "Earlier months" row.
+    private static func tops(_ heights: [CGFloat]) -> [CGFloat] {
+        var top = CalendarView.earlierRowHeight
+        return heights.map { height in
+            defer { top += height }
+            return top
+        }
+    }
+
+    /// The months within a page of the viewport, and the month whose
+    /// section holds its top edge: the latest whose top has passed it, or
+    /// the first month while the scroll sits above every section. The same
+    /// lines the fallback's per-slot readings draw.
+    private static func window(top offset: CGFloat, viewportHeight: CGFloat, months: [Date],
+                               tops: [CGFloat], heights: [CGFloat]) -> MonthWindow {
+        var near: Set<Date> = []
+        var current = months.first
+        for (index, month) in months.enumerated() {
+            let top = tops[index] - offset
+            if top < 2 * viewportHeight && top + heights[index] > -viewportHeight { near.insert(month) }
+            if top <= 8 { current = month }
+        }
+        return MonthWindow(near: near, current: current)
+    }
+
+    /// Twelve more months above the oldest, which stays where it is: the
+    /// added months push it down by their heights.
+    private func extendMonths(_ months: [Date]) {
+        guard let first = months.first,
+              let earlier = Calendar.current.date(byAdding: .month, value: -12, to: first) else { return }
+        rangeFirst = earlier
+        let added = CalendarLayout.months(from: earlier, through: first).dropLast()
+        let shift = added.reduce(0) { $0 + CalendarView.monthHeight($1, side: side) }
+        // The taller content lays out first; the scroll follows a beat later.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            position.scrollTo(y: CalendarView.earlierRowHeight + shift)
+        }
+    }
+
+    /// Put `month` at the top, widening the range when it lies outside.
+    /// A widened range lays out first; the scroll follows a beat later.
+    private func showMonth(_ month: Date, animated: Bool) {
+        let current = months
+        var widened = false
+        if let first = current.first, month < first { rangeFirst = month; widened = true }
+        if let last = current.last, month >= last {
+            rangeLast = Calendar.current.date(byAdding: .month, value: 1, to: month)
+            widened = true
+        }
+        scrolledMonth = month
+        let all = CalendarView.monthRange(current: model.history.calendarMonth,
+                                          first: rangeFirst, last: rangeLast)
+        guard let index = all.firstIndex(of: month) else { return }
+        let y = CalendarView.earlierRowHeight
+            + all[..<index].reduce(0) { $0 + CalendarView.monthHeight($1, side: side) }
+        let scroll = {
+            if animated {
+                withAnimation(.snappy) { position.scrollTo(y: y) }
+            } else {
+                position.scrollTo(y: y)
+            }
+        }
+        if widened {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: scroll)
+        } else {
+            scroll()
+        }
+    }
+}
+
+/// `PositionedMonthScroll`'s window onto the months: compared on every
+/// scroll frame, stored only when it changes.
+private struct MonthWindow: Equatable {
+    var near: Set<Date> = []
+    var current: Date?
 }
 
 /// A month's place in the month scroll: its computed height always, its
