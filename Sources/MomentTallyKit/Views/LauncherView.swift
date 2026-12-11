@@ -246,6 +246,9 @@ package struct TagSetCard: View {
     /// doesn't flash chips on every card it crosses.
     @State private var chipsShown = false
     @State private var chipIntent: Task<Void, Never>?
+    /// Counts the taps that stop this card's timer — the trigger for the
+    /// stop haptic (#352). Starts get theirs from the grid's start funnel.
+    @State private var stopTaps = 0
 
     package init(set: TagSet, isPreview: Bool = false, reordering: Bool = false,
                  expansion: CardExpansion? = nil) {
@@ -280,15 +283,38 @@ package struct TagSetCard: View {
             } label: {
                 if isExpanded {
                     // The expanded identity row: icon beside the name,
-                    // leading, so the chips read as belonging to it.
+                    // leading, so the chips read as belonging to it. The
+                    // tally's own marks sit under the name (#360) — the
+                    // onboarding concept card's anatomy: what one tap on
+                    // the card starts, valueless marks as bare keys, then
+                    // the quick-mark chips below.
                     HStack(spacing: 10) {
                         TagSetIcon(set: set, size: 28)
-                        Text(set.name.isEmpty ? "Untitled" : set.name)
-                            .font(.headline)
-                            .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(set.name.isEmpty ? "Untitled" : set.name)
+                                .font(.headline)
+                                .lineLimit(1)
+                            if !set.labels.isEmpty {
+                                FlowLayout(spacing: 4) {
+                                    ForEach(set.labels, id: \.self) { tag in
+                                        // The card takes its tint from the
+                                        // first mark's color, so that pill
+                                        // would melt into the tile without
+                                        // an edge of its own.
+                                        TagPill(key: tag.key, value: tag.value,
+                                                color: model.tagColor(for: tag.key,
+                                                                      value: tag.value))
+                                            .overlay(Capsule()
+                                                .strokeBorder(.white.opacity(0.7),
+                                                              lineWidth: 1))
+                                    }
+                                }
+                            }
+                        }
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 12)
+                    .padding(.vertical, set.labels.isEmpty ? 0 : 10)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .contentShape(Rectangle())
                 } else {
@@ -385,6 +411,7 @@ package struct TagSetCard: View {
         .onChange(of: reordering) { _, dragging in
             revealChips(hovering && !dragging)
         }
+        .sensoryFeedback(.stop, trigger: stopTaps)
         .help(isRunning
               ? "Stop the running timer"
               : set.labels.isEmpty
@@ -401,6 +428,7 @@ package struct TagSetCard: View {
     private func tapped() {
         guard !isPreview else { return }
         if let running = model.runningTimer(for: set) {
+            stopTaps += 1
             Task { await model.stop(id: running.id) }
             return
         }

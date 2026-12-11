@@ -497,18 +497,20 @@ package struct TagSetDetailView: View {
     private var touchForm: some View {
         Form {
             Section {
-                touchPreview
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-
-            Section {
                 HStack(spacing: 16) {
                     Text("Name")
                     TextField("Name", text: $tagSet.name, prompt: Text("Untitled"))
                         .labelsHidden()
                         .focused($nameFocused)
                 }
+            } header: {
+                // The preview rides in a header, not a row of its own
+                // (#357): a row clips its content to the cell's large
+                // rounded corners, which cut into the card's corners and
+                // its open-card border.
+                touchPreview
+                    .textCase(nil)
+                    .listRowInsets(EdgeInsets())
             }
 
             Section {

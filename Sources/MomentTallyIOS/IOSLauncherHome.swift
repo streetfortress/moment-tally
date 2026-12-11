@@ -30,6 +30,12 @@ struct LauncherSurface: View {
     /// Mid-drag display order while arranging — the Mac grid's draft: the
     /// model, and the persist behind it, is written once, on the drop.
     @State private var draft: [TagSet]?
+    /// Haptic triggers (#352): one tick per start this surface makes (a
+    /// card, a chip, the blank timer) and per stop from a running row. A
+    /// card's own stop tap plays its haptic in `TagSetCard`. Counters, not
+    /// the timer count, so a sync that adds or drops a timer stays silent.
+    @State private var starts = 0
+    @State private var stops = 0
 
     private static let minCardWidth: CGFloat = 150
     private static let spacing: CGFloat = 12
@@ -101,6 +107,8 @@ struct LauncherSurface: View {
         .task { await model.refresh() }
         // The press reads as "grabbed" before the cards start to move.
         .sensoryFeedback(.impact(weight: .medium), trigger: arranging) { _, now in now }
+        .sensoryFeedback(.start, trigger: starts)
+        .sensoryFeedback(.stop, trigger: stops)
         // Leaving the launcher (another tab, the app to the background)
         // ends the mode, as it does on the home screen.
         .onDisappear { endArranging() }
@@ -207,6 +215,7 @@ struct LauncherSurface: View {
     private func start(_ labels: [SpanLabel]) async {
         withAnimation(.snappy) { expandedID = nil }
         guard let created = await model.start(tags: labels) else { return }
+        starts += 1
         if labels.contains(where: { $0.value.isEmpty }) {
             model.wantsValueFocusOnEditorAppear = true
             sheetSpanID = created.id
@@ -237,6 +246,7 @@ struct LauncherSurface: View {
         Button {
             Task {
                 if let created = await model.start(tags: []) {
+                    starts += 1
                     sheetSpanID = created.id
                     await model.beginEditing(created)
                 }
@@ -282,6 +292,7 @@ struct LauncherSurface: View {
             .buttonStyle(.plain)
 
             Button {
+                stops += 1
                 Task { await model.stop(id: timer.id) }
             } label: {
                 Image(systemName: "stop.fill")
