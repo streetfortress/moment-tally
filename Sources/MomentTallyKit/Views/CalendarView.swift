@@ -75,8 +75,13 @@ package struct CalendarView: View {
     @State private var scrolledMonth: Date?
     @State private var monthRangeFirst: Date?
     @State private var monthRangeLast: Date?
-    /// Each on-screen month section's top, in the month scroll's space.
-    @State private var monthTops: [Date: CGFloat] = [:]
+    /// The month sections near the viewport (their cards are drawn), and
+    /// those whose top has passed the viewport's top edge. Each slot
+    /// reports only when it crosses one of those lines (#346): a section's
+    /// raw top changes every scroll frame, and as view state it rebuilt
+    /// the whole calendar on every frame — the month scroll's stutter.
+    @State private var nearMonths: Set<Date> = []
+    @State private var passedMonths: Set<Date> = []
     /// False until the initial scroll to the calendar month has landed.
     @State private var monthScrollSettled = false
 
@@ -961,11 +966,18 @@ package struct CalendarView: View {
             if outerScroll != nil {
                 // Embedded in a page scroll: the calendar month alone, at
                 // a fixed card size.
-                monthSection(model.history.calendarMonth, side: 96, titled: false)
+                MonthSection(month: model.history.calendarMonth, side: 96, titled: false)
             } else {
                 GeometryReader { geo in
                     let side = cardSide(in: geo.size)
                     let months = monthRange
+                    // Computed here, not in the reader's content: that
+                    // closure runs again on every scroll frame (its proxy
+                    // follows the scroll targets), and these don't change
+                    // with the scroll (#346).
+                    let heights = months.map { monthHeight($0, side: side) }
+                    let anchor = monthAnchor(for: model.history.calendarMonth, months: months,
+                                             heights: heights, viewportHeight: geo.size.height)
                     ScrollViewReader { proxy in
                         ScrollView {
                             VStack(spacing: 0) {
@@ -980,8 +992,9 @@ package struct CalendarView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                ForEach(months, id: \.self) { month in
-                                    monthSlot(month, side: side, viewportHeight: geo.size.height)
+                                ForEach(Array(zip(months, heights)), id: \.0) { month, height in
+                                    monthSlot(month, height: height, side: side,
+                                              viewportHeight: geo.size.height)
                                         .id(month)
                                 }
                             }
@@ -990,8 +1003,7 @@ package struct CalendarView: View {
                         #if os(iOS)
                         .refreshable { await refresh() }
                         #endif
-                        .defaultScrollAnchor(monthAnchor(for: model.history.calendarMonth, months: months,
-                                                         side: side, viewportHeight: geo.size.height))
+                        .defaultScrollAnchor(anchor)
                         // Tracking starts once the first layout has
                         // landed on the anchor: an early report must not
                         // become the calendar month.
@@ -999,9 +1011,9 @@ package struct CalendarView: View {
                             try? await Task.sleep(for: .milliseconds(100))
                             monthScrollSettled = true
                         }
-                        .onChange(of: monthTops) { _, tops in
+                        .onChange(of: passedMonths) { _, passed in
                             guard monthScrollSettled,
-                                  let current = Self.currentMonth(tops: tops),
+                                  let current = passed.max() ?? months.first,
                                   current != scrolledMonth else { return }
                             scrolledMonth = current
                             model.history.setCalendarMonth(current)
@@ -1032,15 +1044,6 @@ package struct CalendarView: View {
                         ?? calendar.date(byAdding: .month, value: -24, to: last) ?? last,
                         current)
         return CalendarLayout.months(from: first, through: last)
-    }
-
-    /// The month whose section holds the viewport's top edge: the lowest
-    /// section top at or above it, else the first one below (the scroll
-    /// is above every section — the "Earlier months" row).
-    private static func currentMonth(tops: [Date: CGFloat]) -> Date? {
-        let above = tops.filter { $0.value <= 8 }
-        if let current = above.max(by: { $0.value < $1.value }) { return current.key }
-        return tops.min(by: { $0.value < $1.value })?.key
     }
 
     /// Twelve more months above the oldest, which stays where it is.
@@ -1079,12 +1082,11 @@ package struct CalendarView: View {
     /// The initial scroll position with `month` at the top, as the
     /// fraction of the scrollable height its offset is (the time grid's
     /// `anchor(forHour:)` arithmetic).
-    private func monthAnchor(for month: Date, months: [Date], side: CGFloat,
+    private func monthAnchor(for month: Date, months: [Date], heights: [CGFloat],
                              viewportHeight: CGFloat) -> UnitPoint {
         var offset = Self.earlierRowHeight
         var content = Self.earlierRowHeight
-        for candidate in months {
-            let height = monthHeight(candidate, side: side)
+        for (candidate, height) in zip(months, heights) {
             if candidate < month { offset += height }
             content += height
         }
@@ -1102,15 +1104,15 @@ package struct CalendarView: View {
     }
 
     /// A section's height: title, rows of cards with their gaps, and the
-    /// vertical padding — what `monthSection` lays out.
+    /// vertical padding — what `MonthSection` lays out.
     private func monthHeight(_ month: Date, side: CGFloat) -> CGFloat {
-        let rows = CGFloat(CalendarLayout.monthGridDays(month: month).count / 7)
+        let rows = CGFloat(CalendarLayout.monthGridRows(month: month))
         return Self.monthTitleHeight + rows * (side + Self.cardGap) + Self.cardGap
     }
 
-    private static let cardGap: CGFloat = 6
-    private static let monthInset: CGFloat = 8
-    private static let monthTitleHeight: CGFloat = 30
+    fileprivate static let cardGap: CGFloat = 6
+    fileprivate static let monthInset: CGFloat = 8
+    fileprivate static let monthTitleHeight: CGFloat = 30
     private static let earlierRowHeight: CGFloat = 32
 
     /// The calendar's weekday names in its first-weekday order.
@@ -1122,89 +1124,23 @@ package struct CalendarView: View {
     }
 
     /// A month's slot in the scroll: the computed height always, the
-    /// cards only within a page of the viewport. It reports its top so
-    /// the tracking and the realisation both work off one number.
-    private func monthSlot(_ month: Date, side: CGFloat, viewportHeight: CGFloat) -> some View {
-        let height = monthHeight(month, side: side)
-        let top = monthTops[month]
-        let near = top.map { $0 < 2 * viewportHeight && $0 + height > -viewportHeight } ?? false
-        return Color.clear
-            .frame(height: height)
-            .overlay(alignment: .top) {
-                if near {
-                    monthSection(month, side: side, titled: true)
-                }
+    /// cards only within a page of the viewport. Its top decides both the
+    /// realisation and the tracking, but only the two crossings reach view
+    /// state: the transform runs every frame, the action only on a change.
+    /// The month under the top edge is the latest that has passed it, or
+    /// the first month while the scroll sits above every section (the
+    /// "Earlier months" row).
+    private func monthSlot(_ month: Date, height: CGFloat, side: CGFloat,
+                           viewportHeight: CGFloat) -> some View {
+        MonthSlot(month: month, height: height, side: side, isNear: nearMonths.contains(month))
+            .onGeometryChange(for: MonthSlotPlace.self) { proxy in
+                let top = proxy.frame(in: .named("monthScroll")).minY
+                return MonthSlotPlace(near: top < 2 * viewportHeight && top + height > -viewportHeight,
+                                      passed: top <= 8)
+            } action: { place in
+                if place.near { nearMonths.insert(month) } else { nearMonths.remove(month) }
+                if place.passed { passedMonths.insert(month) } else { passedMonths.remove(month) }
             }
-            .onGeometryChange(for: CGFloat.self) {
-                $0.frame(in: .named("monthScroll")).minY
-            } action: { top in
-                monthTops[month] = top
-            }
-    }
-
-    /// One month: its title row, then whole weeks of day cards. The load
-    /// task keys on the data version so a mutation refetches in place.
-    private func monthSection(_ month: Date, side: CGFloat, titled: Bool) -> some View {
-        let history = model.history
-        let days = CalendarLayout.monthGridDays(month: month)
-        let rows = days.count / 7
-        let interval = HistoryModel.monthInterval(of: month)
-        let spans = history.monthSpans(for: month)
-        return VStack(spacing: Self.cardGap) {
-            if titled {
-                Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: Self.monthTitleHeight - Self.cardGap)
-                    .padding(.horizontal, 4)
-            }
-            ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(days[row * 7..<(row + 1) * 7], id: \.self) { day in
-                        monthCell(day, side: side, spans: spans, inMonth: interval.contains(day))
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .frame(height: side)
-            }
-        }
-        .padding(.horizontal, Self.monthInset)
-        .padding(.vertical, Self.cardGap)
-        .task(id: "\(month.timeIntervalSince1970)-\(history.monthDataVersion)") {
-            await history.loadMonthIfNeeded(month)
-        }
-    }
-
-    private func monthCell(_ dayStart: Date, side: CGFloat, spans: [TimeSpan], inMonth: Bool) -> some View {
-        let calendar = Calendar.current
-        let history = model.history
-        let end = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart
-        let day = DateInterval(start: dayStart, end: end)
-        let groups = CalendarLayout.dayGroups(spans: spans, day: day)
-        let total = groups.reduce(0) { $0 + $1.seconds }
-        let topSet = setup.showDayIcons
-            ? CalendarLayout.topSet(spans: spans, day: day, sets: model.tagSets,
-                                    quicks: { model.quickLabels(for: $0) })
-            : nil
-
-        return Button {
-            history.showDay(dayStart, switchingMode: true)
-        } label: {
-            DayCard(dayStart: dayStart, side: side, inMonth: inMonth,
-                    isToday: day.contains(Date()), isFuture: dayStart > Date(),
-                    groups: groups, total: total,
-                    topSet: topSet, color: { color(for: $0) })
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(dayStart.formatted(.dateTime.weekday(.wide).month().day()))
-        .accessibilityValue(total > 0 ? CalendarLayout.durationLabel(total) : "nothing marked")
-        .help("Show this day")
-        .contextMenu {
-            Button("Show in Log", systemImage: "list.bullet.rectangle") {
-                showInLog(day)
-            }
-        }
     }
 
     // MARK: Segment layout (overlap cascade)
@@ -1230,6 +1166,122 @@ package struct CalendarView: View {
             CalendarSegment(span: $0.0, interval: $0.1, depth: $1)
         }
     }
+}
+
+/// A month's place in the month scroll: its computed height always, its
+/// section only near the viewport. A view of its own with plain-value
+/// inputs (#346): the scroll re-runs the reader content that builds the
+/// slots on every frame, and SwiftUI skips a slot whose inputs are equal —
+/// so a frame rebuilds no day cards.
+private struct MonthSlot: View {
+    let month: Date
+    let height: CGFloat
+    let side: CGFloat
+    let isNear: Bool
+
+    var body: some View {
+        Color.clear
+            .frame(height: height)
+            .overlay(alignment: .top) {
+                if isNear {
+                    MonthSection(month: month, side: side, titled: true)
+                }
+            }
+    }
+}
+
+/// One month: its title row, then whole weeks of day cards. It loads its
+/// own month; the load task keys on the data version so a mutation
+/// refetches in place. Its own view, so a month's data arriving rebuilds
+/// the sections, not the whole calendar (#346).
+private struct MonthSection: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openAppSection) private var openAppSection
+    let month: Date
+    let side: CGFloat
+    let titled: Bool
+
+    private var cardGap: CGFloat { CalendarView.cardGap }
+
+    var body: some View {
+        let history = model.history
+        let days = CalendarLayout.monthGridDays(month: month)
+        let rows = days.count / 7
+        let interval = HistoryModel.monthInterval(of: month)
+        let spans = history.monthSpans(for: month)
+        VStack(spacing: cardGap) {
+            if titled {
+                Text(month.formatted(.dateTime.month(.wide).year()))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(height: CalendarView.monthTitleHeight - cardGap)
+                    .padding(.horizontal, 4)
+            }
+            ForEach(0..<rows, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(days[row * 7..<(row + 1) * 7], id: \.self) { day in
+                        cell(day, spans: spans, inMonth: interval.contains(day))
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: side)
+            }
+        }
+        .padding(.horizontal, CalendarView.monthInset)
+        .padding(.vertical, cardGap)
+        .task(id: "\(month.timeIntervalSince1970)-\(history.monthDataVersion)") {
+            await history.loadMonthIfNeeded(month)
+        }
+    }
+
+    private func cell(_ dayStart: Date, spans: [TimeSpan], inMonth: Bool) -> some View {
+        let calendar = Calendar.current
+        let history = model.history
+        let end = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart
+        let day = DateInterval(start: dayStart, end: end)
+        let groups = CalendarLayout.dayGroups(spans: spans, day: day)
+        let total = groups.reduce(0) { $0 + $1.seconds }
+        let topSet = history.calendarSetup.showDayIcons
+            ? CalendarLayout.topSet(spans: spans, day: day, sets: model.tagSets,
+                                    quicks: { model.quickLabels(for: $0) })
+            : nil
+
+        return Button {
+            history.showDay(dayStart, switchingMode: true)
+        } label: {
+            DayCard(dayStart: dayStart, side: side, inMonth: inMonth,
+                    isToday: day.contains(Date()), isFuture: dayStart > Date(),
+                    groups: groups, total: total,
+                    topSet: topSet, color: { color(for: $0) })
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(dayStart.formatted(.dateTime.weekday(.wide).month().day()))
+        .accessibilityValue(total > 0 ? CalendarLayout.durationLabel(total) : "nothing marked")
+        .help("Show this day")
+        .contextMenu {
+            Button("Show in Log", systemImage: "list.bullet.rectangle") {
+                model.history.requestLog(filter: LogFilter(window: day))
+                openAppSection(.log)
+            }
+        }
+    }
+
+    private func color(for label: SpanLabel?) -> Color {
+        if let label {
+            return model.tagColor(for: label.key, value: label.value)
+        }
+        return .gray
+    }
+}
+
+/// Where a month slot sits against the viewport, as the two lines that
+/// matter: drawn (within a page of it) and passed (its top above the top
+/// edge). `onGeometryChange` compares it, so a scroll frame that crosses
+/// neither line changes no state.
+private struct MonthSlotPlace: Equatable {
+    var near: Bool
+    var passed: Bool
 }
 
 private struct CalendarSegment: Identifiable {

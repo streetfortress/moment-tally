@@ -52,6 +52,20 @@ package enum CalendarLayout {
         return days
     }
 
+    /// The number of week rows in `month`'s grid — `monthGridDays(...)`'s
+    /// count over 7, without building the days. The month scroll sizes
+    /// every section on each layout pass, so this stays a few calendar
+    /// calls instead of one per day (#346).
+    package static func monthGridRows(month: Date, calendar: Calendar = .current) -> Int {
+        guard let monthInterval = calendar.dateInterval(of: .month, for: month),
+              let first = calendar.dateInterval(of: .weekOfYear, for: monthInterval.start)?.start,
+              let lastDay = calendar.date(byAdding: .second, value: -1, to: monthInterval.end),
+              let lastWeek = calendar.dateInterval(of: .weekOfYear, for: lastDay),
+              let days = calendar.dateComponents([.day], from: first, to: lastWeek.end).day
+        else { return 0 }
+        return days / 7
+    }
+
     /// The first days of every month from `first` through `last` (both
     /// month starts, inclusive) — the month scroll's sections (#304).
     package static func months(from first: Date, through last: Date,

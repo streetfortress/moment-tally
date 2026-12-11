@@ -171,9 +171,16 @@ package final class HistoryModel {
     /// week stay a week. Month mode scrolls through months (#304), so
     /// several can be resident; each loads as its section comes into view.
     package private(set) var monthSpansByMonth: [Date: [TimeSpan]] = [:]
-    /// The months a fetch is in flight for; `isLoadingMonth` is their any.
-    package private(set) var loadingMonths: Set<Date> = []
-    package var isLoadingMonth: Bool { !loadingMonths.isEmpty }
+    /// The months a fetch is in flight for. Not observed: the month scroll
+    /// starts and ends loads as it moves, and every change to an observed
+    /// property rebuilds the calendar (#346). Views read `isLoadingMonth`,
+    /// which changes only when the first load starts or the last ends.
+    @ObservationIgnored private var loadingMonths: Set<Date> = [] {
+        didSet {
+            if isLoadingMonth != !loadingMonths.isEmpty { isLoadingMonth = !loadingMonths.isEmpty }
+        }
+    }
+    package private(set) var isLoadingMonth = false
     /// Bumped when every resident month goes stale (a mutation landed): the
     /// month sections key their load task on it so they refetch in place.
     package private(set) var monthDataVersion = 0
@@ -498,14 +505,30 @@ package final class HistoryModel {
             var seen = Set<Int>()
             monthSpansByMonth[month] = (running + finished).filter { seen.insert($0.id).inserted }
             loadedMonths.insert(month)
-            errorMessage = nil
+            clearError()
         } catch {
-            guard generation == monthGenerations[month] else { return }
+            // A cancelled load is no error (#346): a month section leaving
+            // the viewport cancels its task, and the month loads again
+            // when it comes back.
+            guard !Self.isCancellation(error), generation == monthGenerations[month] else { return }
             errorMessage = error.localizedDescription
         }
     }
 
     // MARK: Loading
+
+    /// Clear `errorMessage` only when it holds one: an observed property
+    /// notifies on every write, equal or not, and the views that show it
+    /// rebuild whole (#346).
+    private func clearError() {
+        if errorMessage != nil { errorMessage = nil }
+    }
+
+    /// A load's task was cancelled — its view went away, or a newer load
+    /// replaced it. Not a failure to show the user.
+    private static func isCancellation(_ error: Error) -> Bool {
+        error is CancellationError || Task.isCancelled
+    }
 
     /// Forget everything loaded — called when the active backend switches,
     /// since spans (and their ids) from one store mean nothing in the other.
@@ -560,9 +583,9 @@ package final class HistoryModel {
                 .filter { seen.insert($0.id).inserted }
                 .sorted { $0.start > $1.start }
             hasLoaded = true
-            errorMessage = nil
+            clearError()
         } catch {
-            guard generation == loadGeneration else { return }
+            guard !Self.isCancellation(error), generation == loadGeneration else { return }
             errorMessage = error.localizedDescription
         }
     }
@@ -626,9 +649,9 @@ package final class HistoryModel {
             var seen = Set<Int>()
             rangeSpans = (running + finished).filter { seen.insert($0.id).inserted }
             loadedRange = range
-            errorMessage = nil
+            clearError()
         } catch {
-            guard generation == rangeGeneration else { return }
+            guard !Self.isCancellation(error), generation == rangeGeneration else { return }
             errorMessage = error.localizedDescription
         }
     }

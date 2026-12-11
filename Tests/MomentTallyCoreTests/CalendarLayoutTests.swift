@@ -76,6 +76,19 @@ import Testing
         #expect(days.count == 35)
     }
 
+    @Test func monthGridRowsMatchTheGridDays() {
+        // Every month of two years, against the grid it sizes (#346):
+        // four rows (Feb 2026 starts on a Sunday), five, and six.
+        var rows: Set<Int> = []
+        for offset in 0..<24 {
+            let month = calendar.date(byAdding: .month, value: offset, to: date(2026, 1, 1))!
+            let expected = CalendarLayout.monthGridDays(month: month, calendar: calendar).count / 7
+            #expect(CalendarLayout.monthGridRows(month: month, calendar: calendar) == expected)
+            rows.insert(expected)
+        }
+        #expect(rows == [4, 5, 6])
+    }
+
     // MARK: Day groups
 
     @Test func dayGroupsSumByFirstLabelLargestFirst() {
