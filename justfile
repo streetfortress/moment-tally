@@ -142,10 +142,29 @@ ios-device device="": _ios-project-check
 # from Resources/AppIcon-iOS.svg, the full-bleed twin of the Mac's
 # AppIcon.svg. Commit the PNG: the build has no renderer. Alpha is stripped
 # because App Store Connect rejects a transparent icon.
+#
+# The same SVG also renders the onboarding welcome page's motif (#355), so
+# the first screen shows the icon's own marks: the backing square dropped,
+# trimmed to the marks and their glow, into the kit's resources as
+# IconMotif-dark/-light. The light render swaps the near-white outline for
+# ink, which would vanish on a light page, as the original motif exports do.
 ios-icon:
-  nix shell nixpkgs#librsvg nixpkgs#imagemagick -c sh -c \
-    "rsvg-convert -w 1024 -h 1024 -b '#17151a' Resources/AppIcon-iOS.svg \
-     | magick png:- -alpha off -strip ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+  #!/usr/bin/env sh
+  set -eu
+  nix shell nixpkgs#librsvg nixpkgs#imagemagick -c sh -c '
+    set -eu
+    svg=Resources/AppIcon-iOS.svg
+    out=Sources/MomentTallyKit/Resources
+    rsvg-convert -w 1024 -h 1024 -b "#17151a" "$svg" \
+      | magick png:- -alpha off -strip ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+    motif() {
+      sed -e "/<rect width=\"1024\" height=\"1024\"/d" -e "s/#f2edf9/$2/g" "$svg" \
+        | rsvg-convert -w 1024 -h 1024 \
+        | magick png:- -trim +repage -resize 384x384 -strip "$out/IconMotif-$1.png"
+    }
+    motif dark "#f2edf9"
+    motif light "#2a2530"
+  '
 
 # Release-archive the iOS app for App Store Connect. Safe to run anywhere
 # signing certs exist (nothing uploads); the archive lands in .build/. The

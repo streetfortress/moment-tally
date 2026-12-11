@@ -217,10 +217,23 @@ private struct IOSWelcomePage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                TallyMarkIcon(size: 64)
-                    .foregroundStyle(Brand.brandGradient)
-                    .accessibilityHidden(true)
-                    .padding(.bottom, 20)
+                // The app icon's own marks (#355), rendered from the icon's
+                // SVG, so the first screen matches the icon that opened it.
+                // The flat glyph stays as the fallback.
+                Group {
+                    if let motif = Brand.lockupImage("IconMotif", for: colorScheme) {
+                        motif
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: 96, height: 96)
+                    } else {
+                        TallyMarkIcon(size: 64)
+                            .foregroundStyle(Brand.brandGradient)
+                    }
+                }
+                .accessibilityHidden(true)
+                .padding(.bottom, 20)
                 // The masthead leads with the tagline, as on the website:
                 // the real-face lockup art, the system stand-in as fallback.
                 if let tagline = Brand.lockupImage("Tagline", for: colorScheme) {

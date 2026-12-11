@@ -99,6 +99,11 @@ let appleHostTargets: [Target] = [
             .copy("Resources/Tagline-light.png"),
             .copy("Resources/Motif-dark.png"),
             .copy("Resources/Motif-light.png"),
+            // The iOS app icon's own marks (Resources/AppIcon-iOS.svg),
+            // for the onboarding welcome page (#355); `just ios-icon`
+            // renders them beside the icon.
+            .copy("Resources/IconMotif-dark.png"),
+            .copy("Resources/IconMotif-light.png"),
             // License texts surfaced in Help → Acknowledgements (#115).
             // All ride in both variants (inert text either way); what
             // varies is the entry list in HelpView, where MAS_BUILD drops
