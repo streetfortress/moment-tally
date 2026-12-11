@@ -138,6 +138,11 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // On and off are different sections, not one section changed
+        // (#356). Turning sync on swapped the tall "Use iCloud" row for the
+        // Status rows in place, and the form kept the old row's height: a
+        // large empty gap under Status.
+        .id(model.cloudSync == nil ? "sync-off" : "sync-on")
     }
 
     @ViewBuilder
@@ -150,19 +155,29 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                 Text("Syncing…")
             }
         case .idle:
-            Label(lastSyncedText(lastSyncedAt), systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            // The time of the last sync, kept current while the screen
+            // is open — it had no refresh and stayed at its first text.
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                Label(lastSyncedText(lastSyncedAt, now: context.date),
+                      systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
         case .error:
             Label(offlineText, systemImage: "exclamationmark.arrow.circlepath")
                 .foregroundStyle(.orange)
         }
     }
 
-    private func lastSyncedText(_ date: Date?) -> String {
+    /// When the last sync finished — a point in time, not a duration
+    /// (#356). The formatter phrased a sync that had just finished as
+    /// "in 0s", which read as "the sync took no time". Under a minute
+    /// says "just now"; a date a hair ahead of `now` never reads "in".
+    private func lastSyncedText(_ date: Date?, now: Date) -> String {
         guard let date else { return "Connected" }
+        if now.timeIntervalSince(date) < 60 { return "Synced just now" }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        return "Synced \(formatter.localizedString(for: date, relativeTo: Date()))"
+        return "Synced \(formatter.localizedString(for: min(date, now), relativeTo: now))"
     }
 
     @ViewBuilder
