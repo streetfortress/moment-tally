@@ -266,9 +266,9 @@ struct LauncherSurface: View {
         // Neutral text, as the tab bar under it: a tinted label over the
         // blue and cyan cards behind the glass did not read.
         .foregroundStyle(.primary)
-        // Clear glass over the cards: the grid scrolls under it and stays
-        // visible, where the old material capsule hid it.
-        .floatingGlass(embeddedWidth == nil ? .clear : .regular)
+        // The tab bar's glass: it lets the cards show through and darkens
+        // or lightens with them, so the label reads over any card.
+        .floatingGlass(interactive: true)
         .disabled(model.isBusy)
     }
 
