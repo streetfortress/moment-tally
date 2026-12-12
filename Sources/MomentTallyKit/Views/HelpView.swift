@@ -26,7 +26,10 @@ package struct HelpView: View {
                 ForEach(HelpSection.all) { section in
                     HelpSectionCard(section: section, isExpanded: binding(for: section.id))
                 }
+                // iOS shows About at the foot of Settings instead (#345).
+                #if os(macOS)
                 AboutCard(isExpanded: binding(for: AboutCard.id))
+                #endif
             }
             .frame(maxWidth: 620, alignment: .leading)
             .frame(maxWidth: .infinity)
@@ -430,7 +433,9 @@ package struct Acknowledgement: Identifiable {
                 license: "MIT License",
                 resource: "GRDB-MIT"),
         ]
-        #if !MAS_BUILD
+        // Only the Mac's direct-download build links Sparkle and bundles
+        // the CLI: the App Store Mac build and the iOS app have neither.
+        #if !MAS_BUILD && os(macOS)
         all += [
             Acknowledgement(
                 name: "Sparkle",
@@ -458,7 +463,6 @@ package struct Acknowledgement: Identifiable {
 package struct AboutCard: View {
     package static let id = "about"
     @Binding package var isExpanded: Bool
-    @Environment(\.colorScheme) private var colorScheme
 
     package init(isExpanded: Binding<Bool>) {
         self._isExpanded = isExpanded
@@ -486,31 +490,60 @@ package struct AboutCard: View {
             .buttonStyle(.plain)
 
             if isExpanded {
-                VStack(alignment: .leading, spacing: 14) {
-                    masthead
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            attribution("""
-                            **Morganite Pro™** — used with permission from \
-                            [Rajesh Kumar](https://www.behance.net/rajputrajesh).
-                            """)
-                            attribution("""
-                            **Palm Springs** — used with permission from \
-                            [Tom at Tropical Type](https://tropicaltype.com/).
-                            """)
-                        }
-                        Text("Moment Tally builds on these open-source components.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                        ForEach(Acknowledgement.all) { AcknowledgementRow(item: $0) }
-                    }
-                    .padding(.leading, 28)  // align with the other cards' bodies
-                }
-                .padding(.top, 10)
+                AboutContent(creditsIndent: 28)  // align with the other cards' bodies
+                    .padding(.top, 10)
             }
         }
         .padding(12)
         .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// About on iOS (#345): its own page, pushed from the last row of
+/// Settings, as About sits under Settings › General on the system.
+package struct AboutView: View {
+    package init() {}
+
+    package var body: some View {
+        ScrollView {
+            AboutContent(creditsIndent: 0)
+                .frame(maxWidth: 620, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(20)
+        }
+        .navigationTitle("About")
+        .navigationBarTitleDisplayModeInlineIfAvailable()
+    }
+}
+
+/// What About says, shared by the Mac Help card and the iOS page: the
+/// masthead, then the licensed-typeface attributions and the open-source
+/// acknowledgements.
+private struct AboutContent: View {
+    var creditsIndent: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            masthead
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    attribution("""
+                    **Morganite Pro™** — used with permission from \
+                    [Rajesh Kumar](https://www.behance.net/rajputrajesh).
+                    """)
+                    attribution("""
+                    **Palm Springs** — used with permission from \
+                    [Tom at Tropical Type](https://tropicaltype.com/).
+                    """)
+                }
+                Text("Moment Tally builds on these open-source components.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                ForEach(Acknowledgement.all) { AcknowledgementRow(item: $0) }
+            }
+            .padding(.leading, creditsIndent)
+        }
     }
 
     /// The mock's centered stack: motif, wordmark, version, then the by-line
@@ -574,26 +607,28 @@ private struct AcknowledgementRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(item.name)
-                    .font(.callout.weight(.semibold))
-                Text("— \(item.detail)")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button {
-                    withAnimation(.easeOut(duration: 0.15)) { showsLicense.toggle() }
-                } label: {
-                    HStack(spacing: 3) {
-                        Text(item.license)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
-                            .rotationEffect(.degrees(showsLicense ? 90 : 0))
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.tint)
+            // One line where it fits (the Mac); a phone stacks the
+            // detail under the name rather than wrapping all three.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    name
+                    Text("— \(item.detail)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                    Spacer()
+                    licenseToggle
                 }
-                .buttonStyle(.plain)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        name
+                        Text(item.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    licenseToggle
+                }
             }
             if showsLicense, let text = item.licenseText {
                 Text(text)
@@ -606,5 +641,40 @@ private struct AcknowledgementRow: View {
                     .background(.quinary, in: RoundedRectangle(cornerRadius: 6))
             }
         }
+    }
+
+    private var name: some View {
+        Text(item.name)
+            .font(.callout.weight(.semibold))
+            .fixedSize()
+    }
+
+    private var licenseToggle: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.15)) { showsLicense.toggle() }
+        } label: {
+            HStack(spacing: 3) {
+                Text(item.license)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .rotationEffect(.degrees(showsLicense ? 90 : 0))
+            }
+            .font(.caption)
+            .foregroundStyle(.tint)
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private extension View {
+    /// The inline title on iOS; the Mac has no title display modes.
+    @ViewBuilder
+    func navigationBarTitleDisplayModeInlineIfAvailable() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
     }
 }

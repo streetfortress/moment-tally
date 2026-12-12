@@ -28,52 +28,17 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     }
 
     package var body: some View {
-        @Bindable var model = model
         Form {
-            Section("Storage") {
-                // In demo mode the section is pinned to the demo store, and
-                // this note is the mode's one visible indicator (kept out of
-                // the popover so screenshots include it only deliberately).
-                if model.isDemo {
-                    Label("Demo mode", systemImage: "sparkles")
-                    Text("Seeded sample data, regenerated on every demo launch. Your real database and settings are untouched — quit and relaunch without MOMENTTALLY_DEMO to get back to them.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("Everything lives in a local database — no server, no account needed. Turn on iCloud sync below to share your data across your devices.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                if let path = model.localDatabasePath {
-                    Text(path)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-                HStack {
-                    Text("Save every moment, mark, color, and tally as a JSON file — an archive of the database above.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Export as JSON…", action: prepareExport)
-                }
-                if let exportedTo {
-                    Label("Exported to \(exportedTo)", systemImage: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
-                if let exportError {
-                    Text(exportError)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .lineLimit(3)
-                }
-            }
+            #if os(iOS)
+            iosSections
+            #else
+            macStorageSection
             // A demo must never reach a real server: no sync.
             if !model.isDemo {
                 syncSection
             }
             menuAndTagSections
+            #endif
         }
         .formStyle(.grouped)
         .fileExporter(isPresented: $showExporter, document: exportDocument,
@@ -84,6 +49,165 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             }
         }
     }
+
+    #if os(macOS)
+    /// The Mac window's Storage section: the path is useful there, where
+    /// Finder can open it.
+    private var macStorageSection: some View {
+        Section("Storage") {
+            // In demo mode the section is pinned to the demo store, and
+            // this note is the mode's one visible indicator (kept out of
+            // the popover so screenshots include it only deliberately).
+            if model.isDemo {
+                Label("Demo mode", systemImage: "sparkles")
+                Text("Seeded sample data, regenerated on every demo launch. Your real database and settings are untouched — quit and relaunch without MOMENTTALLY_DEMO to get back to them.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Everything lives in a local database — no server, no account needed. Turn on iCloud sync below to share your data across your devices.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let path = model.localDatabasePath {
+                Text(path)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            HStack {
+                Text("Save every moment, mark, color, and tally as a JSON file — an archive of the database above.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Export as JSON…", action: prepareExport)
+            }
+            exportStatusRows
+        }
+    }
+    #endif
+
+    /// The export's outcome, under the button that started it.
+    @ViewBuilder
+    private var exportStatusRows: some View {
+        if let exportedTo {
+            Label("Exported to \(exportedTo)", systemImage: "checkmark.circle.fill")
+                .font(.caption)
+                .foregroundStyle(.green)
+        }
+        if let exportError {
+            Text(exportError)
+                .font(.caption)
+                .foregroundStyle(.red)
+                .lineLimit(3)
+        }
+    }
+
+    #if os(iOS)
+    // MARK: iOS order (#345)
+
+    /// The drawer, most-changed first: the switches people reach for, then
+    /// sync and storage — compact, their prose in footers — then the Mac's
+    /// menu-bar count, the shell's own sections, and About below the fold.
+    @ViewBuilder
+    private var iosSections: some View {
+        marksSection
+        calendarSection
+        // A demo must never reach a real server: no sync.
+        if !model.isDemo {
+            iosSyncSection
+        }
+        iosStorageSection
+        menuSection(header: "Mac Menu Bar")
+        platformSections
+        Section {
+            NavigationLink {
+                AboutView()
+            } label: {
+                Label("About Moment Tally", systemImage: "info.circle")
+            }
+        }
+    }
+
+    /// iCloud sync in a few short rows, each action a row of its own and
+    /// the prose in the footer.
+    @ViewBuilder
+    private var iosSyncSection: some View {
+        if let cloud = model.cloudSync {
+            Section {
+                LabeledContent("Status") {
+                    syncStatusLabel(cloud.status, lastSyncedAt: cloud.lastSyncedAt,
+                                    offlineText: "Offline")
+                }
+                if case .error(let message) = cloud.status {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                }
+                Button("Sync Now") { Task { await cloud.syncNow() } }
+                    .disabled(cloud.status == .syncing)
+                Button("Turn Off iCloud Sync", role: .destructive) {
+                    model.disconnectCloudKit()
+                }
+            } header: {
+                Text("iCloud Sync")
+            } footer: {
+                Text("Moments, mark keys and colors, tallies, and some settings sync through your iCloud account, end-to-end encrypted. Changes made offline sync when iCloud is reachable.")
+            }
+        } else if BuildEntitlements.cloudKitAvailable {
+            Section {
+                Button {
+                    Task { await model.connectCloudKit() }
+                } label: {
+                    HStack {
+                        Text("Use iCloud")
+                        Spacer()
+                        if model.isConnectingSync {
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(model.isConnectingSync)
+                if let error = model.syncConnectError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .lineLimit(3)
+                }
+            } header: {
+                Text("iCloud Sync")
+            } footer: {
+                Text("Sync across your devices with iCloud: no account setup, end-to-end encrypted. Everything keeps working offline.")
+            }
+        }
+    }
+
+    /// Export first (#345): the one Storage action a phone can use. The
+    /// database path is no use on a device the user cannot browse, so it
+    /// folds behind a disclosure for support questions.
+    private var iosStorageSection: some View {
+        Section {
+            if model.isDemo {
+                Label("Demo mode — seeded sample data, regenerated on every launch", systemImage: "sparkles")
+                    .font(.callout)
+            }
+            Button("Export as JSON…", systemImage: "square.and.arrow.up", action: prepareExport)
+            exportStatusRows
+            if let path = model.localDatabasePath {
+                DisclosureGroup("Database Location") {
+                    Text(path)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+            }
+        } header: {
+            Text("Storage")
+        } footer: {
+            Text("Everything lives in a database on this device. Export saves every moment, mark, color, and tally as one JSON file.")
+        }
+    }
+    #endif
 
     // MARK: Sync (#33 self-hosted, #121 iCloud)
 
@@ -138,11 +262,6 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                     .foregroundStyle(.secondary)
             }
         }
-        // On and off are different sections, not one section changed
-        // (#356). Turning sync on swapped the tall "Use iCloud" row for the
-        // Status rows in place, and the form kept the old row's height: a
-        // large empty gap under Status.
-        .id(model.cloudSync == nil ? "sync-off" : "sync-on")
     }
 
     @ViewBuilder
@@ -158,14 +277,27 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             // The time of the last sync, kept current while the screen
             // is open — it had no refresh and stayed at its first text.
             TimelineView(.periodic(from: .now, by: 30)) { context in
-                Label(lastSyncedText(lastSyncedAt, now: context.date),
-                      systemImage: "checkmark.circle.fill")
+                statusLine(lastSyncedText(lastSyncedAt, now: context.date),
+                           systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             }
         case .error:
-            Label(offlineText, systemImage: "exclamationmark.arrow.circlepath")
+            statusLine(offlineText, systemImage: "exclamationmark.arrow.circlepath")
                 .foregroundStyle(.orange)
         }
+    }
+
+    /// Icon and text side by side, as a `Label` draws them — but not a
+    /// `Label`. As the value of a `LabeledContent` in an iOS form, a
+    /// `Label` made the row several times its height: the empty space
+    /// under Status in #356 (reproduced with a Label alone; a Text, or a
+    /// TimelineView, kept the row its normal height).
+    private func statusLine(_ text: String, systemImage: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+            Text(text)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// When the last sync finished — a point in time, not a duration
@@ -180,10 +312,20 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
         return "Synced \(formatter.localizedString(for: min(date, now), relativeTo: now))"
     }
 
+    /// The Mac window's order, unchanged by the iOS one (#345).
     @ViewBuilder
     private var menuAndTagSections: some View {
+        menuSection(header: "Menu")
+        marksSection
+        calendarSection
+        platformSections
+    }
+
+    /// The popover's quick-start count. Only the Mac's menu bar reads it,
+    /// but it syncs, so iOS keeps it under a header that says whose it is.
+    private func menuSection(header: LocalizedStringKey) -> some View {
         @Bindable var model = model
-        Section("Menu") {
+        return Section(header) {
             // A plain numeric field with its own stepper, like the log
             // editor's time fields. Typed values are clamped on commit.
             let limit = Binding(
@@ -202,7 +344,11 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        Section("Marks") {
+    }
+
+    private var marksSection: some View {
+        @Bindable var model = model
+        return Section("Marks") {
             Toggle("Color marks by value", isOn: $model.colorTagsByValue)
             Text("Pick a color per key: value pair, so e.g. recipe: sourdough and recipe: focaccia look different. Pairs without an override keep their key color.")
                 .font(.caption)
@@ -212,8 +358,6 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        calendarSection
-        platformSections
     }
 
     /// The Calendar's month cards (#304): the top tally set's icon per day.
