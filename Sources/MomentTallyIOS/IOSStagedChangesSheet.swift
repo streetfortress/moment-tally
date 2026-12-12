@@ -200,7 +200,7 @@ private struct StagedChangesBar: ViewModifier {
                         .padding(.leading, 14)
                         .padding(.trailing, 10)
                         .padding(.vertical, 10)
-                        .modifier(BarSurface())
+                        .floatingGlass()
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -217,20 +217,6 @@ private struct StagedChangesBar: ViewModifier {
                 IOSStagedChangesSheet()
                     .environment(model)
             }
-    }
-}
-
-/// Liquid Glass where the OS has it (iOS 26), a material capsule with a
-/// soft shadow before that.
-private struct BarSurface: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: .capsule)
-        } else {
-            content
-                .background(.regularMaterial, in: Capsule())
-                .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-        }
     }
 }
 

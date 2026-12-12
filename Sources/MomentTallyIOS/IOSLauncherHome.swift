@@ -37,6 +37,9 @@ struct LauncherSurface: View {
     @State private var starts = 0
     @State private var stops = 0
 
+    /// The floating blank-timer button's side inset: the iPhone tab bar's
+    /// own, so the button lines up with the bar under it.
+    private static let floatingInset: CGFloat = 22
     private static let minCardWidth: CGFloat = 150
     private static let spacing: CGFloat = 12
     /// One closed card's vertical stride, for the reorder drag: the card's
@@ -73,12 +76,9 @@ struct LauncherSurface: View {
                 // launcher", revised frame).
                 .safeAreaInset(edge: .bottom) {
                     bottomButton
-                        // The grid scrolls under it: a material capsule
-                        // keeps the label readable over the cards (seen
-                        // with the demo data set, which the first pass
-                        // lacked).
-                        .background(.regularMaterial, in: .capsule)
-                        .padding(.horizontal, Self.spacing)
+                        // Inset to the tab bar's width, so the two read
+                        // as one stack of floating controls.
+                        .padding(.horizontal, Self.floatingInset)
                         .padding(.bottom, 8)
                 }
             }
@@ -252,11 +252,23 @@ struct LauncherSurface: View {
                 }
             }
         } label: {
-            Label("Start blank timer", systemImage: "circle.dashed")
-                .frame(maxWidth: .infinity, minHeight: 32)
+            Label {
+                Text("Start blank timer")
+            } icon: {
+                Image(systemName: "circle.dashed")
+                    .foregroundStyle(.tint)
+            }
+            .frame(maxWidth: .infinity, minHeight: 32)
+            .padding(.vertical, 6)
+            .contentShape(.capsule)
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
+        .buttonStyle(.plain)
+        // Neutral text, as the tab bar under it: a tinted label over the
+        // blue and cyan cards behind the glass did not read.
+        .foregroundStyle(.primary)
+        // Clear glass over the cards: the grid scrolls under it and stays
+        // visible, where the old material capsule hid it.
+        .floatingGlass(embeddedWidth == nil ? .clear : .regular)
         .disabled(model.isBusy)
     }
 
