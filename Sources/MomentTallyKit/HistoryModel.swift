@@ -856,18 +856,14 @@ package final class HistoryModel {
         tags.first(where: { $0.key == key }).map { $0.value.isEmpty ? "(no value)" : $0.value }
     }
 
-    /// The tally a span reads as: the first set, in Launcher order, that
-    /// claims its labels (`TagSet.matches`, the rule that dims a running
-    /// card). Nil for a span no set claims — hand-edited labels, a deleted
-    /// card — and for a span with no labels at all: a blank timer's span
-    /// matches every set without preset marks, so claiming it for the
-    /// first of them would be a guess.
+    /// The tally a span reads as: the most specific set that claims its
+    /// labels, ties to Launcher order (`TagSet.claimant`, the rule that
+    /// lights a running card). Nil for a span no set claims — hand-edited labels, a deleted
+    /// card — and for a blank timer's span, which no set claims (#380).
     package nonisolated static func tallyName(for labels: [SpanLabel], sets: [TagSet],
                                               quicks: [[TagRow]]) -> String? {
-        guard !labels.isEmpty else { return nil }
-        return sets.indices.first {
-            sets[$0].matches(spanLabels: labels, quicks: quicks[$0])
-        }.map { sets[$0].name }
+        TagSet.claimant(of: labels, among: sets, quicks: quicks)
+            .map { sets[$0].name }
     }
 
     /// Separator inside an "outer · inner" pair label. `HistoryChartsView`

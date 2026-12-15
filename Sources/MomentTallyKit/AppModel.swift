@@ -725,21 +725,23 @@ package final class AppModel {
         runningTimer(for: set) != nil
     }
 
-    /// The set a span reads as — the first in Launcher order whose
-    /// `matches` rule claims the span's labels — so a surface that shows
-    /// spans (the Calendar's blocks, #302) can carry the set's tile.
+    /// The set a span reads as — the most specific set whose `matches` rule
+    /// claims the span's labels, ties to Launcher order
+    /// (`TagSet.claimant`, #380) — so a surface that shows spans (the
+    /// Calendar's blocks, #302; the Live Activity) can carry the set's tile.
     package func tagSet(for span: TimeSpan) -> TagSet? {
-        tagSets.first { $0.matches(spanLabels: span.labels, quicks: quickLabels(for: $0)) }
+        TagSet.claimant(of: span.labels, among: tagSets,
+                        quicks: tagSets.map(quickLabels(for:)))
+            .map { tagSets[$0] }
     }
 
     /// The running timespan reading as this set, if any — same rule as
     /// `isRunning(_:)`. Lets a surface that shows sets (the Launcher) stop
-    /// "the set's" timer by id.
+    /// "the set's" timer by id. A span lights only the set it reads as
+    /// (`tagSet(for:)`): a catch-all card stays dark while a more specific
+    /// card owns the timer (#380).
     package func runningTimer(for set: TagSet) -> TimeSpan? {
-        let quicks = quickLabels(for: set)
-        return activeTimers.first {
-            set.matches(spanLabels: $0.labels, quicks: quicks)
-        }
+        activeTimers.first { tagSet(for: $0)?.id == set.id }
     }
 
     // MARK: Creating tag sets from existing tags

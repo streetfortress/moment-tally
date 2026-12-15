@@ -90,14 +90,47 @@ package struct TagSet: Identifiable, Codable, Hashable {
     /// value the span carries for that key, since the value arrives in the
     /// editor moments after the start. The key itself must still be there.
     package func matches(spanLabels: [SpanLabel], quicks: [TagRow]) -> Bool {
-        let candidates = [labels] + quicks.map { labels(applying: $0) }
-        return candidates.contains { want in
+        specificity(spanLabels: spanLabels, quicks: quicks) != nil
+    }
+
+    /// How specifically this set claims a span — the number of valued
+    /// (literal) labels in the most specific candidate labelling that
+    /// matches — or nil when it doesn't match at all. Slots match any value,
+    /// so they count for nothing: `repo: sfi/moment-tally` outranks a
+    /// catch-all `repo:` slot for the same span (#380).
+    ///
+    /// A set without labels of its own (quick marks only, like "Cooking")
+    /// has no bare labelling to match: its empty one would claim every blank
+    /// timer. It matches only a span that carries one of its quicks.
+    package func specificity(spanLabels: [SpanLabel], quicks: [TagRow]) -> Int? {
+        let own = labels
+        let candidates = (own.isEmpty ? [] : [own]) + quicks.map { labels(applying: $0) }
+        return candidates.compactMap { want -> Int? in
             let slots = Set(want.filter(\.value.isEmpty).map(\.key))
             let got = spanLabels.map {
                 slots.contains($0.key) ? SpanLabel(key: $0.key, value: "") : $0
             }
-            return Set(got) == Set(want)
+            guard Set(got) == Set(want) else { return nil }
+            return Set(want).count - slots.count
+        }.max()
+    }
+
+    /// The index of the set a span reads as: of the sets whose `matches`
+    /// rule claims the labels, the most specific one (#380), ties going to
+    /// the earlier set in `sets` (Launcher order). A catch-all set full of
+    /// slots ("Dev Work": `repo:`, `issue:`) thus yields to a set naming the
+    /// span's value outright. `quicks` runs parallel to `sets`. Nil when no
+    /// set claims the span.
+    package static func claimant(of spanLabels: [SpanLabel], among sets: [TagSet],
+                                 quicks: [[TagRow]]) -> Int? {
+        var best: (index: Int, score: Int)?
+        for index in sets.indices {
+            guard let score = sets[index].specificity(spanLabels: spanLabels,
+                                                       quicks: quicks[index])
+            else { continue }
+            if score > best?.score ?? -1 { best = (index, score) }
         }
+        return best?.index
     }
 }
 

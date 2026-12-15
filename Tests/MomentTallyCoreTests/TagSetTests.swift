@@ -190,4 +190,67 @@ import Testing
                              quicks: [quick]))
         #expect(!set.matches(spanLabels: [], quicks: [quick]))
     }
+
+    // MARK: Most specific set wins (claimant(of:among:quicks:), #380)
+
+    /// The issue's two cards: a catch-all of slots and a per-repo card.
+    private static let devWork = TagSet(name: "Dev Work", tags: [
+        TagRow(key: "repo", value: ""), TagRow(key: "issue", value: "")])
+    private static let momentTally = TagSet(name: "Moment Tally", tags: [
+        TagRow(key: "repo", value: "sfi/moment-tally"), TagRow(key: "issue", value: "")])
+    private static let typeQuicks = ["planning", "review", "debugging"]
+        .map { TagRow(key: "type", value: $0) }
+
+    @Test func valuedLabelOutranksSlot() {
+        let span = [SpanLabel(key: "repo", value: "sfi/moment-tally"),
+                    SpanLabel(key: "issue", value: "380"),
+                    SpanLabel(key: "type", value: "review")]
+        // Both cards claim the span; the per-repo card wins in either order.
+        #expect(Self.devWork.matches(spanLabels: span, quicks: Self.typeQuicks))
+        for sets in [[Self.devWork, Self.momentTally], [Self.momentTally, Self.devWork]] {
+            let index = TagSet.claimant(of: span, among: sets,
+                                        quicks: [Self.typeQuicks, Self.typeQuicks])
+            #expect(index.map { sets[$0].name } == "Moment Tally")
+        }
+    }
+
+    @Test func catchAllKeepsOtherRepos() {
+        let span = [SpanLabel(key: "repo", value: "sfi/mercs"),
+                    SpanLabel(key: "issue", value: "")]
+        let sets = [Self.momentTally, Self.devWork]
+        let index = TagSet.claimant(of: span, among: sets, quicks: [[], []])
+        #expect(index.map { sets[$0].name } == "Dev Work")
+    }
+
+    @Test func equalSpecificityGoesToLauncherOrder() {
+        let a = TagSet(name: "A", tags: [TagRow(key: "repo", value: "x")])
+        let b = TagSet(name: "B", tags: [TagRow(key: "repo", value: "x")])
+        let span = [SpanLabel(key: "repo", value: "x")]
+        #expect(TagSet.claimant(of: span, among: [a, b], quicks: [[], []]) == 0)
+        #expect(TagSet.claimant(of: span, among: [], quicks: []) == nil)
+    }
+
+    @Test func quickOnlySetDoesNotClaimBlankTimer() {
+        // #380 comment: "Cooking" has quick marks only. A blank timer carries
+        // none of them, so it reads as a blank timer, not as Cooking.
+        let cooking = TagSet(name: "Cooking")
+        let quicks = [TagRow(key: "meal", value: "dinner")]
+        #expect(!cooking.matches(spanLabels: [], quicks: quicks))
+        #expect(TagSet.claimant(of: [], among: [cooking, Self.devWork],
+                                quicks: [quicks, []]) == nil)
+        // One of its quicks still lights it.
+        #expect(cooking.matches(spanLabels: [SpanLabel(key: "meal", value: "dinner")],
+                                quicks: quicks))
+        // A set with no labels and no quicks claims nothing.
+        #expect(!TagSet(name: "Empty").matches(spanLabels: [], quicks: []))
+    }
+
+    @Test func specificityCountsTheBestMatchingCandidate() {
+        // A valued quick honing a slot-only set adds a literal.
+        let span = [SpanLabel(key: "repo", value: "r"),
+                    SpanLabel(key: "issue", value: "1"),
+                    SpanLabel(key: "type", value: "review")]
+        #expect(Self.devWork.specificity(spanLabels: span, quicks: Self.typeQuicks) == 1)
+        #expect(Self.momentTally.specificity(spanLabels: span, quicks: Self.typeQuicks) == nil)
+    }
 }

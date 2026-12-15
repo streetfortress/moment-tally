@@ -84,8 +84,8 @@ package enum CalendarLayout {
     }
 
     /// The tally set with the most clipped seconds in `day` — the day card's
-    /// icon (#304). A span counts for the first set in `sets` that reads it
-    /// as its own (`TagSet.matches`, the Launcher's running rule); spans no
+    /// icon (#304). A span counts for the set that reads it as its own
+    /// (`TagSet.claimant`, the Launcher's running rule); spans no
     /// set claims count for nothing. Nil when no set has any time. Ties go
     /// to the earlier set in `sets` (the Launcher's order).
     package static func topSet(spans: [TimeSpan], day: DateInterval, sets: [TagSet],
@@ -97,9 +97,8 @@ package enum CalendarLayout {
             let start = max(span.start, day.start)
             let end = min(span.end ?? now, day.end)
             guard end > start,
-                  let index = sets.indices.first(where: {
-                      sets[$0].matches(spanLabels: span.labels, quicks: quickLists[$0])
-                  })
+                  let index = TagSet.claimant(of: span.labels, among: sets,
+                                              quicks: quickLists)
             else { continue }
             seconds[index] += end.timeIntervalSince(start)
         }
