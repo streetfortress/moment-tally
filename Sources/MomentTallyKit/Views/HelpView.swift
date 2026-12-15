@@ -69,9 +69,9 @@ private struct ReplayTourCard: View {
                     .frame(width: 20)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Learn Moment Tally")
+                    Text(.helpLearnMomentTally)
                         .font(Brand.script(16) ?? .headline)
-                    Text("Get familiar with Moment Tally by re-playing the interactive Tour.")
+                    Text(.helpGetFamiliarWithMoment)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -182,216 +182,65 @@ private struct HelpSection: Identifiable {
 
     static let all: [HelpSection] = [
         HelpSection(
-            title: "The data model",
+            title: String(localized: .helpTheDataModel),
             symbol: "cube",
-            body: """
-            Time is tracked as **moments**: a start, an end, an optional note, and any \
-            number of marks. A *running* moment is one with no end yet — the menu-bar \
-            clock counts it up. Overlaps are allowed, so several can run at once.
-
-            A mark is a **key: value** pair on a moment, like `project: traggo`. Values \
-            are free text; keys are lower-cased with spaces turned into “-”.
-
-            Mark **keys** each carry a color, stored with your moments in the local \
-            database; recoloring a key changes it everywhere the key appears. *Color \
-            marks by value* (on by default; see Settings) additionally lets you pick a \
-            color per key: value pair, so moments differ by what they're about rather \
-            than only by key.
-
-            **Tallies** are named bundles of marks used to start moments with one \
-            click, with a name and an icon. A moment started from a tally keeps the \
-            marks but no link to the tally. Their order matters — the popover lists the \
-            first few, in order (drag to reorder in Tallies). Marks have an order \
-            too: drag them into place in any editor to control how a moment's pills \
-            read.
-
-            Everything above lives on this Mac by default. Turn on **iCloud sync** \
-            (see Settings) and it becomes yours-across-devices instead: moments, \
-            key and value colors, tallies, and the two settings below all follow \
-            your iCloud account to every Mac, iPhone, and iPad you use it on.
-            """),
+            body: String(localized: .helpTimeIsTrackedAs)),
         HelpSection(
-            title: "Choosing good marks",
+            title: String(localized: .helpChoosingGoodMarks),
             symbol: "tag",
-            body: """
-            Marks are the whole query model — every History chart, export filter, and \
-            Mark Review pass works over the keys and values you pick, so the schema \
-            is worth a minute of thought. Six rules cover it:
-            """,
+            body: String(localized: .helpMarksAreTheWhole),
             rules: [
                 Rule(
-                    heading: "Mark what you'll query by",
-                    detail: """
-                    If you'd never group a chart or filter an export by it, it isn't \
-                    a mark — put it in the note.
-                    """),
+                    heading: String(localized: .helpMarkWhatYoullQuery),
+                    detail: String(localized: .helpIfYoudNeverGroup)),
                 Rule(
-                    heading: "Keep values from a small, stable vocabulary",
-                    detail: """
-                    Every distinct value is one more slice in every chart that groups \
-                    by its key; one-off values (ticket titles, prose) turn a report \
-                    back into a log.
-                    """),
+                    heading: String(localized: .helpKeepValuesFromA),
+                    detail: String(localized: .helpEveryDistinctValueIs)),
                 Rule(
-                    heading: "One fact per key",
-                    detail: """
-                    `project`, `deliverable`, and `type` as three keys filter and join \
-                    independently; welded into one value they can only match whole.
-                    """),
+                    heading: String(localized: .helpOneFactPerKey),
+                    detail: String(localized: .helpProjectDeliverableAndType)),
                 Rule(
-                    heading: "Pick key names once",
-                    detail: """
-                    `proj` on Mondays and `project` on Thursdays splits your history \
-                    in two — every total silently misses whichever spelling you forget.
-                    """),
+                    heading: String(localized: .helpPickKeyNamesOnce),
+                    detail: String(localized: .helpProjOnMondaysAnd)),
                 Rule(
-                    heading: "Mirror systems you'll join against",
-                    detail: """
-                    To line time up with your invoices, calendar, or course catalogue, \
-                    use that system's exact naming (`client: acme-inc`, not \
-                    `client: acme`) — joins are literal.
-                    """),
+                    heading: String(localized: .helpMirrorSystemsYoullJoin),
+                    detail: String(localized: .helpToLineTimeUp)),
                 Rule(
-                    heading: "Decide what unmarked means",
-                    detail: """
-                    A moment with no `client` should mean something on purpose \
-                    (internal? unbilled?), so gaps carry information instead of doubt.
-                    """),
+                    heading: String(localized: .helpDecideWhatUnmarkedMeans),
+                    detail: String(localized: .helpAMomentWithNo)),
             ],
-            footer: """
-            A starter schema that covers most work: `project: wedding-shoot`, \
-            `deliverable: album`, `type: editing`, `client: hartleys` — hours per \
-            client, editing share per project, and moment-to-invoice joins, with no \
-            hierarchy decided up front. Start smaller if in doubt: a key is easy to \
-            add and painful to rename (though Mark Review can rescue a drifted \
-            schema after the fact).
-
-            The full guide, with worked examples of schemas going wrong, is at \
-            [moment-tally.com/docs/marks](https://moment-tally.com/docs).
-            """),
+            footer: String(localized: .helpAStarterSchemaThat)),
         HelpSection(
-            title: "Pro-Moves: tally patterns that work",
+            title: String(localized: .helpProMovesTallyPatterns),
             symbol: "sparkles",
-            body: """
-            Three shapes of tally cover most schemes people settle into — \
-            worth stealing before inventing your own:
-            """,
+            body: String(localized: .helpThreeShapesOfTally),
             rules: [
                 Rule(
-                    heading: "Quick marks only",
-                    detail: """
-                    A tally with *no* preset marks, just one chip per thing: a \
-                    **Cooking** tally whose chips are `recipe: sourdough`, \
-                    `recipe: focaccia`, `recipe: pad-thai`; a **Workout** tally with \
-                    `activity: bike` / `run` / `yoga`; a **Gardening** tally with a \
-                    chip per bed, a **Streaming** tally with a chip per show. Great \
-                    for the simple stuff you do regularly — adding or retiring a \
-                    chip never touches the time already tracked.
-                    """),
+                    heading: String(localized: .helpQuickMarksOnly),
+                    detail: String(localized: .helpATallyWithNo)),
                 Rule(
-                    heading: "Leave a value blank on purpose",
-                    detail: """
-                    A tally can carry a mark with an **empty value** — say a \
-                    **Client Rebrand** tally pinning its `client:` and carrying a \
-                    value-less `deliverable:`, or a **Job Hunt** tally that is \
-                    just a bare `company:`. Starting one opens the editor with \
-                    that empty value focused: type the deliverable (or the \
-                    company) and the timer is already running. Perfect when the \
-                    value changes too often for dedicated tallies, and the \
-                    shared key links time across everything else.
-                    """),
+                    heading: String(localized: .helpLeaveAValueBlank),
+                    detail: String(localized: .helpATallyCanCarry)),
                 Rule(
-                    heading: "Scale out to clients and projects",
-                    detail: """
-                    One tally per engagement — `client: acme` + \
-                    `project: rebrand` baked in, a value-less `deliverable:` \
-                    to fill per start, and `type:` / `meeting:` quick marks on \
-                    top. The same month then cuts cleanly by type × project, \
-                    type × client, or meeting × client in History's combined \
-                    view, so billing and meeting overhead fall out of the chart.
-                    """),
+                    heading: String(localized: .helpScaleOutToClients),
+                    detail: String(localized: .helpOneTallyPerEngagement)),
             ]),
         HelpSection(
-            title: "Start timers from the Launcher or Menu Bar",
+            title: String(localized: .helpStartTimersFromThe),
             symbol: "menubar.arrow.up.rectangle",
-            body: """
-            Start counting time for any of your **Tallies** with one click.
-
-            Hovering a tally expands its **quick marks** - useful for adding extra \
-            dimensionality to your moments without extra effort.
-
-            A _valueless_ Mark can be filled in by editing in the **Menu Bar** or \
-            **Log** view.
-
-            Re-order your tallies in the **Tallies** menu to change their display order.
-
-            You can also limit the amount of menu bar tallies in **Settings**.
-            """),
+            body: String(localized: .helpStartCountingTimeFor)),
         HelpSection(
-            title: "View and edit Moments in the Log view",
+            title: String(localized: .helpViewAndEditMoments),
             symbol: "list.bullet.rectangle",
-            body: """
-            Click a row to edit in place — start and end (the arrows step by the minute)\
-            marks, note — or delete it.
-
-            A row whose mark combination matches no saved tally shows a **＋**: it \
-            saves those marks as a new tally, so an ad-hoc moment you keep repeating is \
-            one click from becoming a tally.
-            """),
+            body: String(localized: .helpClickARowTo)),
         HelpSection(
-            title: "Graph your statistics in the History view",
+            title: String(localized: .helpGraphYourStatisticsIn),
             symbol: "chart.pie",
-            body: """
-            A breakdown is a donut of the window's time grouped **by** a mark key — \
-            one slice per value — with a bar strip under it showing the same series \
-            per day. **Add breakdown** puts another one below (or beside it, on a \
-            wide window) for a second cut of the same window; the setup stays as you \
-            left it.
-
-            The **range picker** sets the charts' window: the displayed week (with the \
-            usual ‹ Today › stepping), or a trailing window — last 30 or 90 days, \
-            12 months, or all history.
-
-            Pick a second key **across** and the row counts in groups: one donut whose \
-            slices are the pairings that actually occurred. Group by `type` across \
-            `client` and the slices read type × client — swap either key to cut the \
-            same time by type × project or meeting × client. Each value keeps its \
-            color, and its pairings are shades of it.
-
-            Every donut adds up to the whole window. Time the breakdown can't place — \
-            moments without a `client` mark, say — is its last row, "no client".
-
-            Group by **tally** to see the window by Launcher card. A moment counts \
-            for the first card, in Launcher order, whose marks it carries (with or \
-            without one of its quick marks). A moment no card claims — marks edited \
-            by hand, or a blank timer with no marks at all — counts as "no tally".
-            """),
+            body: String(localized: .helpABreakdownIsA)),
         HelpSection(
-            title: "Review and Correct your Marks",
+            title: String(localized: .helpReviewAndCorrectYour),
             symbol: "pencil.line",
-            body: """
-            The log view is great for fixing a single time span. However, sometimes you \
-            might want to make sweeping changes.
-
-            The 'Marks' section scans your recent moments (pick how far back) and lists \
-            every tally key with its mark values and usage counts. Here you can quickly \
-            spot typos, near-duplicates, and other inconsistencies and clean them up.
-
-            You can rename a key or value, move values to another key, or shift-click \
-            instances to drag just a subset.
-
-            Cleanups are **staged, not immediate**.
-
-            Staged changes collect at the bottom as red→green sentences where the \
-            target spelling stays editable. \
-            **Approve Changes** then rewrites the affected moments one by one, with \
-            progress and cancel.
-
-            Two boundaries to know: rewrites only touch the **scanned range** — moments \
-            outside it keep their old marks (scan wider to catch them; approving again \
-            after a failure or cancel safely picks up where it left off) — and \
-            **running moments are never rewritten**; stop them first, then rescan.
-            """),
+            body: String(localized: .helpTheLogViewIs)),
     ]
 }
 
@@ -421,7 +270,7 @@ package struct Acknowledgement: Identifiable {
     /// The full license text; nil only if this list and the resource bundle
     /// drift apart, which AcknowledgementTests pins.
     package var licenseText: String? {
-        Brand.resources.url(forResource: resource, withExtension: "txt")
+        Bundle.kit.url(forResource: resource, withExtension: "txt")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     }
 
@@ -429,7 +278,7 @@ package struct Acknowledgement: Identifiable {
         var all = [
             Acknowledgement(
                 name: "GRDB.swift",
-                detail: "the SQLite toolkit behind the local store",
+                detail: String(localized: .helpTheSqliteToolkitBehind),
                 license: "MIT License",
                 resource: "GRDB-MIT"),
         ]
@@ -439,12 +288,12 @@ package struct Acknowledgement: Identifiable {
         all += [
             Acknowledgement(
                 name: "Sparkle",
-                detail: "the in-app update framework",
+                detail: String(localized: .helpTheInAppUpdate),
                 license: "MIT License",
                 resource: "Sparkle-MIT"),
             Acknowledgement(
                 name: "swift-argument-parser",
-                detail: "command parsing in the bundled moment-tally CLI",
+                detail: String(localized: .helpCommandParsingInThe),
                 license: "Apache License 2.0",
                 resource: "SwiftArgumentParser-Apache"),
         ]
@@ -477,7 +326,7 @@ package struct AboutCard: View {
                     Image(systemName: "info.circle")
                         .frame(width: 20)
                         .foregroundStyle(.tint)
-                    Text("About Moment Tally")
+                    Text(.commonAboutMomentTally)
                         .font(Brand.script(16) ?? .headline)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -511,7 +360,7 @@ package struct AboutView: View {
                 .frame(maxWidth: .infinity)
                 .padding(20)
         }
-        .navigationTitle("About")
+        .navigationTitle(String(localized: .helpAbout))
         .navigationBarTitleDisplayModeInlineIfAvailable()
     }
 }
@@ -528,16 +377,10 @@ private struct AboutContent: View {
             masthead
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    attribution("""
-                    **Morganite Pro™** — used with permission from \
-                    [Rajesh Kumar](https://www.behance.net/rajputrajesh).
-                    """)
-                    attribution("""
-                    **Palm Springs** — used with permission from \
-                    [Tom at Tropical Type](https://tropicaltype.com/).
-                    """)
+                    attribution(String(localized: .helpMorganiteProUsedWith))
+                    attribution(String(localized: .helpPalmSpringsUsedWith))
                 }
-                Text("Moment Tally builds on these open-source components.")
+                Text(.helpMomentTallyBuildsOn)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 ForEach(Acknowledgement.all) { AcknowledgementRow(item: $0) }
@@ -565,21 +408,21 @@ private struct AboutContent: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .frame(height: 64)
-                    .accessibilityLabel("Moment Tally")
+                    .accessibilityLabel(String(localized: .helpMomentTally))
                     .padding(.top, 18)
             } else {
                 Brand.wordmark(size: 34)
                     .padding(.top, 18)
             }
-            Text("v\(HelpView.versionString)")
+            Text(verbatim: "v\(HelpView.versionString)")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
                 .padding(.top, -1)
             VStack(spacing: 3) {
-                Text("Moment Tally by Streetfortress Industries, LLC")
+                Text(.helpMomentTallyByStreetfortress)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                Text("Copyright © 2026 Steven Fitzpatrick. All rights reserved.")
+                Text(.helpCopyright2026StevenFitzpatrick)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                 Text(.init("[www.streetfortress.com](https://www.streetfortress.com)"))
@@ -612,7 +455,7 @@ private struct AcknowledgementRow: View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     name
-                    Text("— \(item.detail)")
+                    Text(verbatim: "— \(item.detail)")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize()

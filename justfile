@@ -7,6 +7,15 @@ run:
 demo:
   ./.build/debug/MomentTally --demo
 
+# --- Strings (#326) ---
+
+# The strings check: no user-facing literal in the Swift sources, and every
+# catalog entry manual, English-valued and referenced by its generated
+# symbol. CI runs the same script on Linux; the repo CLAUDE.md ("Strings")
+# has the rule and the key convention.
+strings:
+  python3 scripts/check-strings.py
+
 # --- iOS (#123) ---
 
 # Regenerate ios/MomentTally.xcodeproj from ios/project.yml. The project is

@@ -9,6 +9,14 @@ import MomentTallyActivity
 /// here, not in the package, so that its App Intents metadata lands in
 /// each bundle with no `AppIntentsPackage` setup (see
 /// Sources/MomentTallyActivity/README.md).
+///
+/// The three strings below are the one place English stays in Swift (#326):
+/// the App Intents metadata processor halts the build unless an intent's
+/// title, description and parameter titles are string literals, so no
+/// generated symbol can stand in. They are keyed by their own text in
+/// ios/App/Localizable.xcstrings and ios/Widgets/Localizable.xcstrings, one
+/// catalog per target that compiles this file; translations go under those
+/// keys.
 struct StopTimerIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Stop Timer"
     static let description = IntentDescription("Stops a running Moment Tally timer.")

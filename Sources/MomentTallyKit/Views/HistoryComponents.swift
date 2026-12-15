@@ -33,7 +33,7 @@ package struct WeekNavigatorView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .help("Refresh")
+            .help(String(localized: .commonRefresh))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -53,7 +53,7 @@ package struct WeekControlsView: View {
             Button { history.goToPreviousWeek() } label: {
                 Image(systemName: "chevron.left")
             }
-            Button("Today") { history.goToToday() }
+            Button(String(localized: .commonToday)) { history.goToToday() }
                 .disabled(history.isCurrentWeek)
             Button { history.goToNextWeek() } label: {
                 Image(systemName: "chevron.right")
@@ -213,16 +213,16 @@ package struct TimeSpanEditorView: View {
     private var finishedBody: some View {
         Form {
             Section {
-                DatePicker("Start", selection: $start,
+                DatePicker(String(localized: .historyStart), selection: $start,
                            displayedComponents: [.date, .hourAndMinute])
-                DatePicker("End", selection: $end,
+                DatePicker(String(localized: .historyEnd), selection: $end,
                            displayedComponents: [.date, .hourAndMinute])
             }
             // Marks first after the times: they are what most edits are
             // for, and they show at the sheet's medium detent.
             MarkRowsSection(rows: $tagRows)
-            Section("Note") {
-                TextField("Add a note…", text: $note, axis: .vertical)
+            Section(String(localized: .historyNote)) {
+                TextField(String(localized: .historyAddANote), text: $note, axis: .vertical)
                     .lineLimit(1...4)
             }
             Section {
@@ -230,27 +230,27 @@ package struct TimeSpanEditorView: View {
                 SaveAsTallyButton(labels: tagRows.labels)
             }
             Section {
-                Button("Delete Moment", role: .destructive) {
+                Button(String(localized: .historyDeleteMoment), role: .destructive) {
                     confirmingDelete = true
                 }
                 .frame(maxWidth: .infinity)
-                .confirmationDialog("Delete this moment?",
+                .confirmationDialog(String(localized: .historyDeleteThisMoment),
                                     isPresented: $confirmingDelete,
                                     titleVisibility: .visible) {
-                    Button("Delete", role: .destructive) { delete() }
+                    Button(String(localized: .commonDelete), role: .destructive) { delete() }
                 }
             }
         }
         .disabled(isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button(String(localized: .commonCancel)) {
                     closedExplicitly = true
                     onDone()
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { save() }
+                Button(String(localized: .historyDone)) { save() }
                     .disabled(isSaving)
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -296,16 +296,16 @@ package struct TimeSpanEditorView: View {
             LabelRowsEditor(rows: $tagRows)
                 .textFieldStyle(.roundedBorder)
 
-            TextField("Note", text: $note)
+            TextField(String(localized: .historyNote), text: $note)
                 .textFieldStyle(.roundedBorder)
 
             HStack {
-                Button("Delete", role: .destructive) {
+                Button(String(localized: .commonDelete), role: .destructive) {
                     confirmingDelete = true
                 }
-                .confirmationDialog("Delete this moment?",
+                .confirmationDialog(String(localized: .historyDeleteThisMoment),
                                     isPresented: $confirmingDelete) {
-                    Button("Delete", role: .destructive) {
+                    Button(String(localized: .commonDelete), role: .destructive) {
                         Task {
                             isSaving = true
                             await model.history.delete(id: span.id)
@@ -316,11 +316,11 @@ package struct TimeSpanEditorView: View {
                     }
                 }
                 Spacer()
-                Button("Cancel") {
+                Button(String(localized: .commonCancel)) {
                     closedExplicitly = true
                     onDone()
                 }
-                Button("Save") { save() }
+                Button(String(localized: .historySave)) { save() }
                     .keyboardShortcut(.defaultAction)
             }
             .disabled(isSaving)
@@ -338,12 +338,12 @@ package struct TimeSpanEditorView: View {
     /// buttons on a line of their own.
     @ViewBuilder
     private func lifecycleButtons(withSymbols: Bool) -> some View {
-        Button("Re-Open", systemImage: "arrow.uturn.backward") { reopen() }
+        Button(String(localized: .historyReOpen), systemImage: "arrow.uturn.backward") { reopen() }
             .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
-            .help("Clear the end — this moment becomes the running timer again, absorbing the gap since it stopped")
-        Button("New Timer", systemImage: "play.fill") { startNewTimer() }
+            .help(String(localized: .historyClearTheEndThis))
+        Button(String(localized: .historyNewTimer), systemImage: "play.fill") { startNewTimer() }
             .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
-            .help("Start a new timer with these marks")
+            .help(String(localized: .commonStartANewTimer))
     }
 
     private func startNewTimer() {
@@ -420,13 +420,13 @@ private struct RunningSessionEditor: View {
     var body: some View {
         Form {
             Section {
-                DatePicker("Start", selection: $session.startDraft,
+                DatePicker(String(localized: .historyStart), selection: $session.startDraft,
                            displayedComponents: [.date, .hourAndMinute])
-                Button("Stop Timer", systemImage: "stop.circle") { stop() }
+                Button(String(localized: .historyStopTimer), systemImage: "stop.circle") { stop() }
             }
             MarkRowsSection(rows: $session.tagDrafts)
-            Section("Note") {
-                TextField("Add a note…", text: $session.noteDraft, axis: .vertical)
+            Section(String(localized: .historyNote)) {
+                TextField(String(localized: .historyAddANote), text: $session.noteDraft, axis: .vertical)
                     .lineLimit(1...4)
             }
             let labels = session.tagDrafts.labels
@@ -436,14 +436,14 @@ private struct RunningSessionEditor: View {
                 }
             }
             Section {
-                Button("Delete Moment", role: .destructive) {
+                Button(String(localized: .historyDeleteMoment), role: .destructive) {
                     confirmingDelete = true
                 }
                 .frame(maxWidth: .infinity)
-                .confirmationDialog("Delete this moment?",
+                .confirmationDialog(String(localized: .historyDeleteThisMoment),
                                     isPresented: $confirmingDelete,
                                     titleVisibility: .visible) {
-                    Button("Delete", role: .destructive) {
+                    Button(String(localized: .commonDelete), role: .destructive) {
                         Task {
                             isSaving = true
                             await model.history.delete(id: session.spanID)
@@ -457,13 +457,13 @@ private struct RunningSessionEditor: View {
         .disabled(isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button(String(localized: .commonCancel)) {
                     model.cancelEditing()
                     onDone()
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { save() }
+                Button(String(localized: .historyDone)) { save() }
                     .disabled(isSaving)
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -490,16 +490,16 @@ private struct RunningSessionEditor: View {
             LabelRowsEditor(rows: $session.tagDrafts)
                 .textFieldStyle(.roundedBorder)
 
-            TextField("Note", text: $session.noteDraft)
+            TextField(String(localized: .historyNote), text: $session.noteDraft)
                 .textFieldStyle(.roundedBorder)
 
             HStack {
-                Button("Delete", role: .destructive) {
+                Button(String(localized: .commonDelete), role: .destructive) {
                     confirmingDelete = true
                 }
-                .confirmationDialog("Delete this moment?",
+                .confirmationDialog(String(localized: .historyDeleteThisMoment),
                                     isPresented: $confirmingDelete) {
-                    Button("Delete", role: .destructive) {
+                    Button(String(localized: .commonDelete), role: .destructive) {
                         Task {
                             isSaving = true
                             await model.history.delete(id: session.spanID)
@@ -509,11 +509,11 @@ private struct RunningSessionEditor: View {
                     }
                 }
                 Spacer()
-                Button("Cancel") {
+                Button(String(localized: .commonCancel)) {
                     model.cancelEditing()
                     onDone()
                 }
-                Button("Save") { save() }
+                Button(String(localized: .historySave)) { save() }
                     .keyboardShortcut(.defaultAction)
             }
             .disabled(isSaving)
@@ -529,11 +529,11 @@ private struct RunningSessionEditor: View {
         Button {
             stop()
         } label: {
-            Label("Running", systemImage: "stop.circle")
+            Label(String(localized: .historyRunning), systemImage: "stop.circle")
         }
         .buttonStyle(HoverIconButtonStyle())
         .font(.callout)
-        .help("Stop this timer")
+        .help(String(localized: .historyStopThisTimer))
     }
 
     private func save() {
@@ -578,11 +578,11 @@ private struct LabelRowsEditor: View {
                 HStack(spacing: 6) {
                     RowReorderGrip(tag: tag, dragged: $dragged)
                     TagColorPicker(key: tag.key, value: tag.value)
-                    TextField("key", text: $tag.key)
+                    TextField(String(localized: .commonKey), text: $tag.key)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.keyFieldWidth)
-                    Text(":").foregroundStyle(.secondary)
-                    TextField("value", text: $tag.value)
+                    Text(verbatim: ":").foregroundStyle(.secondary)
+                    TextField(String(localized: .commonValue), text: $tag.value)
                         .autocorrectionDisabled()
                         .focused($focusedValueRow, equals: tag.id)
                     Button(role: .destructive) {
@@ -601,7 +601,7 @@ private struct LabelRowsEditor: View {
             Button {
                 rows.append(TagRow())
             } label: {
-                Label("Add Mark", systemImage: "plus")
+                Label(String(localized: .commonAddMark), systemImage: "plus")
             }
             .buttonStyle(.borderless)
             .font(.callout)
@@ -638,7 +638,7 @@ private struct SaveAsTallyButton: View {
 
     var body: some View {
         if !labels.isEmpty, !model.hasTagSet(matching: labels) {
-            Button("Save as New Tally", systemImage: "rectangle.stack.badge.plus") {
+            Button(String(localized: .historySaveAsNewTally), systemImage: "rectangle.stack.badge.plus") {
                 model.newTagSet(from: labels)
                 openAppSection(.tagSets)
             }
@@ -657,13 +657,13 @@ private struct EditorTimeGrid: View {
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
             GridRow {
-                Text("Start")
+                Text(.historyStart)
                 MinuteSteppingDatePicker(label: "Start", date: $start)
                     .labelsHidden()
             }
             if let end {
                 GridRow {
-                    Text("End")
+                    Text(.historyEnd)
                     MinuteSteppingDatePicker(label: "End", date: end)
                         .labelsHidden()
                 }
@@ -734,19 +734,17 @@ extension TimeSpan {
     /// the History axis. (The locale-hour style with the meridiem omitted
     /// read 13:00 as "01:00", #286.)
     package var timeRangeLabel: String {
-        let startText = Self.clock.string(from: start)
+        let startText = start.formatted(Self.clock)
         guard let end else { return "\(startText) –" }
-        return "\(startText) – \(Self.clock.string(from: end))"
+        return "\(startText) – \(end.formatted(Self.clock))"
     }
 
     /// The 24-hour clock every surface spells times in; the Log's window
-    /// chip (#298) borrows it.
-    package static let clock: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "HH:mm"
-        return f
-    }()
+    /// chip (#298) borrows it. Two-digit hours with the day period omitted
+    /// keep it 24-hour and fixed-width in every locale; the digits and the
+    /// separator are the locale's (#326).
+    package static let clock: Date.FormatStyle =
+        Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute()
 
     /// Duration so far (running spans count up to now).
     package var durationSeconds: TimeInterval {

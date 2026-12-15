@@ -13,8 +13,12 @@
 		49EE597B793240F2C87A8EDD /* StopTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */; };
 		5E31A0A67C42845B4E01C10A /* MomentTallyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */; };
 		6681BC9E57081FE2ABF7F225 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */; };
+		7A562F80C9D2968AF582793B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E6A98D4C5AC8C30D49CAFE5F /* InfoPlist.xcstrings */; };
 		84A47842288AB5A891D46ED9 /* MomentTallyActivity in Frameworks */ = {isa = PBXBuildFile; productRef = 1966EA7FAB5E624DE7A66283 /* MomentTallyActivity */; };
 		93F4F4150BA212492466DFA3 /* MomentTallyWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */; };
+		BDF7AF648851C315D49B069D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C748FABFB6CF5C687D541C5 /* Localizable.xcstrings */; };
+		E1C38152F897E6F237A7884F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3ABD0256015B080A35B2C317 /* Localizable.xcstrings */; };
+		E96BA5E7B08D1FFEE90D9862 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E0FE3B6D95AA23186662A211 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,13 +46,17 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		3ABD0256015B080A35B2C317 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		3B9A4018A4C0771A28253C37 /* Package */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Package; path = Package; sourceTree = SOURCE_ROOT; };
+		3C748FABFB6CF5C687D541C5 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentTallyWidgets.swift; sourceTree = "<group>"; };
 		52820224ADB3C49191ACEAA8 /* MomentTallyIOSApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MomentTallyIOSApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8DD13883BA5D9699BE764AF8 /* MomentTallyWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MomentTallyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopTimerIntent.swift; sourceTree = "<group>"; };
 		B1223BB1EB303355729EE573 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E0FE3B6D95AA23186662A211 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		E6A98D4C5AC8C30D49CAFE5F /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentTallyApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -84,6 +92,8 @@
 			isa = PBXGroup;
 			children = (
 				BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */,
+				E6A98D4C5AC8C30D49CAFE5F /* InfoPlist.xcstrings */,
+				3ABD0256015B080A35B2C317 /* Localizable.xcstrings */,
 				FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */,
 			);
 			path = App;
@@ -121,6 +131,8 @@
 			isa = PBXGroup;
 			children = (
 				B1223BB1EB303355729EE573 /* Info.plist */,
+				E0FE3B6D95AA23186662A211 /* InfoPlist.xcstrings */,
+				3C748FABFB6CF5C687D541C5 /* Localizable.xcstrings */,
 				4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */,
 			);
 			path = Widgets;
@@ -134,6 +146,7 @@
 			buildConfigurationList = 928A140D111EC26616EA82D4 /* Build configuration list for PBXNativeTarget "MomentTallyWidgets" */;
 			buildPhases = (
 				D9671FDF8EB2647784B61B7A /* Sources */,
+				C2D7B407D5563DDEF92E2327 /* Resources */,
 				9AA97A0B6804EAE712B55BDE /* Frameworks */,
 				E11A9F5E9219910D984F7911 /* Stamp version from git */,
 			);
@@ -221,6 +234,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				6681BC9E57081FE2ABF7F225 /* Assets.xcassets in Resources */,
+				7A562F80C9D2968AF582793B /* InfoPlist.xcstrings in Resources */,
+				E1C38152F897E6F237A7884F /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C2D7B407D5563DDEF92E2327 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E96BA5E7B08D1FFEE90D9862 /* InfoPlist.xcstrings in Resources */,
+				BDF7AF648851C315D49B069D /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -349,10 +373,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally;
 				PRODUCT_NAME = "Moment Tally";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -389,10 +415,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally;
 				PRODUCT_NAME = "Moment Tally";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -469,10 +497,12 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally.widgets;
 				PRODUCT_NAME = MomentTallyWidgets;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -493,10 +523,12 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 0.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally.widgets;
 				PRODUCT_NAME = MomentTallyWidgets;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

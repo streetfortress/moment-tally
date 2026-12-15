@@ -32,14 +32,14 @@ struct IOSStagedChangesSheet: View {
                     .deleteDisabled(review.isApplying)
                 } footer: {
                     if !review.staged.isEmpty {
-                        Text("Rewrites \(momentCount) \(momentCount == 1 ? "moment" : "moments") in the \(review.range.label.lowercased()). Moments outside the range keep their marks.")
+                        Text(.stagedChangesRewritesInTheMoments(momentCount, review.range.label.lowercased()))
                     }
                 }
             }
             .overlay {
                 if review.staged.isEmpty && !review.isApplying {
-                    ContentUnavailableView("Nothing Staged", systemImage: "tray",
-                                           description: Text("Move a value or rename a key to stage a change."))
+                    ContentUnavailableView(String(localized: .stagedChangesNothingStaged), systemImage: "tray",
+                                           description: Text(.stagedChangesMoveAValueOr))
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -47,12 +47,11 @@ struct IOSStagedChangesSheet: View {
                     approveBar
                 }
             }
-            .navigationTitle(review.staged.count == 1 ? "1 Staged Change"
-                             : "\(review.staged.count) Staged Changes")
+            .navigationTitle(Text(.stagedChangesStagedChanges(review.staged.count)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(String(localized: .commonClose)) { dismiss() }
                         .disabled(review.isApplying)
                 }
             }
@@ -72,10 +71,10 @@ struct IOSStagedChangesSheet: View {
             if review.isApplying {
                 ProgressView(value: Double(review.renameDone),
                              total: Double(max(1, review.renameTotal))) {
-                    Text("Change \(review.applyIndex + 1) of \(review.staged.count)")
+                    Text(.stagedChangesChangeOf(review.applyIndex + 1, review.staged.count))
                         .font(.footnote)
                 }
-                Button("Cancel", role: .cancel) { review.cancelApply() }
+                Button(String(localized: .commonCancel), role: .cancel) { review.cancelApply() }
             } else {
                 Button {
                     Task {
@@ -83,8 +82,7 @@ struct IOSStagedChangesSheet: View {
                         if review.staged.isEmpty && review.skipNotice == nil { dismiss() }
                     }
                 } label: {
-                    Text(review.staged.count == 1 ? "Approve Change"
-                         : "Approve \(review.staged.count) Changes")
+                    Text(.stagedChangesApproveChanges(review.staged.count))
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity, minHeight: 34)
                 }
@@ -106,7 +104,7 @@ struct IOSStagedChangesSheet: View {
         return VStack(alignment: .leading, spacing: 8) {
             prose(for: value, count: countText, toKey: toKey)
             if value.toValue != nil {
-                TextField("Value", text: Binding(
+                TextField(String(localized: .commonValue), text: Binding(
                     get: { change.wrappedValue.toValue ?? "" },
                     set: { change.wrappedValue.toValue = $0 }))
                     .textInputAutocapitalization(.never)
@@ -117,14 +115,14 @@ struct IOSStagedChangesSheet: View {
                     .disabled(review.isApplying)
             }
             if collisions > 0 {
-                Text("\(collisions) already \(collisions == 1 ? "has" : "have") a “\(toKey)” mark — skipped")
+                Text(.stagedChangesAlreadyAMarkSkipped(collisions, toKey))
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
         }
         .padding(.vertical, 4)
         .swipeActions {
-            Button("Discard", role: .destructive) { review.discard(value.id) }
+            Button(String(localized: .stagedChangesDiscard), role: .destructive) { review.discard(value.id) }
                 .disabled(review.isApplying)
         }
     }
@@ -140,19 +138,19 @@ struct IOSStagedChangesSheet: View {
         let fromColor = model.tagColor(for: change.fromKey, value: change.fromValue)
         return FlowLayout(spacing: 5) {
             if change.fromValue == nil {
-                Text("Rename key")
+                Text(.stagedChangesRenameKey)
                 TagPill(key: change.fromKey, value: "", color: fromColor)
-                Text("to")
+                Text(.stagedChangesTo)
                 TagPill(key: toKey, value: "", color: toColor)
-                Text("(\(count) moments)").foregroundStyle(.secondary)
+                Text(.stagedChangesMoments(count)).foregroundStyle(.secondary)
             } else if toKey == change.fromKey {
-                Text("Rename \(count)")
+                Text(.stagedChangesRename(count))
                 TagPill(key: change.fromKey, value: fromValue, color: fromColor)
-                Text("to")
+                Text(.stagedChangesTo)
             } else {
-                Text("Move \(count)")
+                Text(.stagedChangesMove(count))
                 TagPill(key: change.fromKey, value: fromValue, color: fromColor)
-                Text("to")
+                Text(.stagedChangesTo)
                 TagPill(key: toKey, value: "", color: toColor)
             }
         }
@@ -177,20 +175,20 @@ private struct StagedChangesBar: ViewModifier {
                         showSheet = true
                     } label: {
                         HStack(spacing: 12) {
-                            Text("\(count)")
+                            Text(verbatim: "\(count)")
                                 .font(.subheadline.weight(.bold).monospacedDigit())
                                 .foregroundStyle(.white)
                                 .frame(minWidth: 26, minHeight: 26)
                                 .background(Circle().fill(.tint))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(count == 1 ? "1 change staged" : "\(count) changes staged")
+                                Text(.stagedChangesChangesStaged(count))
                                     .font(.subheadline.weight(.semibold))
-                                Text("Nothing is written until you approve")
+                                Text(.stagedChangesNothingIsWrittenUntil)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 8)
-                            Text("Review")
+                            Text(.stagedChangesReview)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 14)
@@ -208,8 +206,8 @@ private struct StagedChangesBar: ViewModifier {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .accessibilityLabel("\(count) staged \(count == 1 ? "change" : "changes")")
-                    .accessibilityHint("Reviews and approves the staged changes")
+                    .accessibilityLabel(String(localized: .stagedChangesStaged(count)))
+                    .accessibilityHint(String(localized: .stagedChangesReviewsAndApprovesThe))
                 }
             }
             .animation(.snappy, value: model.review.staged.count)

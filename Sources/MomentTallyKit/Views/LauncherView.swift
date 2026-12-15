@@ -171,7 +171,7 @@ private struct NewTagSetCard: View {
             VStack(spacing: 8) {
                 Image(systemName: "plus")
                     .font(.system(size: 28))
-                Text("New Tally")
+                Text(.commonNewTally)
                     .font(.headline)
             }
             .frame(maxWidth: .infinity, minHeight: 96)
@@ -185,7 +185,7 @@ private struct NewTagSetCard: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Create a tally")
+        .help(String(localized: .launcherCreateATally))
     }
 }
 
@@ -340,9 +340,9 @@ package struct TagSetCard: View {
         }
         .sensoryFeedback(.stop, trigger: stopTaps)
         .help(isRunning
-              ? "Stop the running timer"
+              ? String(localized: .launcherStopTheRunningTimer)
               : set.labels.isEmpty
-              ? "Start with no marks"
+              ? String(localized: .launcherStartWithNoMarks)
               : "Start " + set.labels.map {
                     $0.value.isEmpty ? $0.key : "\($0.key): \($0.value)"
                 }.joined(separator: ", "))

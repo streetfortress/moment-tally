@@ -54,17 +54,17 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     /// The Mac window's Storage section: the path is useful there, where
     /// Finder can open it.
     private var macStorageSection: some View {
-        Section("Storage") {
+        Section(String(localized: .settingsStorage)) {
             // In demo mode the section is pinned to the demo store, and
             // this note is the mode's one visible indicator (kept out of
             // the popover so screenshots include it only deliberately).
             if model.isDemo {
-                Label("Demo mode", systemImage: "sparkles")
-                Text("Seeded sample data, regenerated on every demo launch. Your real database and settings are untouched — quit and relaunch without MOMENTTALLY_DEMO to get back to them.")
+                Label(String(localized: .settingsDemoMode), systemImage: "sparkles")
+                Text(.settingsSeededSampleDataRegenerated)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Everything lives in a local database — no server, no account needed. Turn on iCloud sync below to share your data across your devices.")
+                Text(.settingsEverythingLivesInALocalDatabase)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -75,11 +75,11 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                     .textSelection(.enabled)
             }
             HStack {
-                Text("Save every moment, mark, color, and tally as a JSON file — an archive of the database above.")
+                Text(.settingsSaveEveryMomentMark)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Export as JSON…", action: prepareExport)
+                Button(String(localized: .settingsExportAsJson), action: prepareExport)
             }
             exportStatusRows
         }
@@ -90,7 +90,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     @ViewBuilder
     private var exportStatusRows: some View {
         if let exportedTo {
-            Label("Exported to \(exportedTo)", systemImage: "checkmark.circle.fill")
+            Label(String(localized: .settingsExportedTo(exportedTo)), systemImage: "checkmark.circle.fill")
                 .font(.caption)
                 .foregroundStyle(.green)
         }
@@ -117,13 +117,13 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             iosSyncSection
         }
         iosStorageSection
-        menuSection(header: "Mac Menu Bar")
+        menuSection(header: .settingsMacMenuBar)
         platformSections
         Section {
             NavigationLink {
                 AboutView()
             } label: {
-                Label("About Moment Tally", systemImage: "info.circle")
+                Label(String(localized: .commonAboutMomentTally), systemImage: "info.circle")
             }
         }
     }
@@ -134,7 +134,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     private var iosSyncSection: some View {
         if let cloud = model.cloudSync {
             Section {
-                LabeledContent("Status") {
+                LabeledContent(String(localized: .settingsStatus)) {
                     syncStatusLabel(cloud.status, lastSyncedAt: cloud.lastSyncedAt,
                                     offlineText: "Offline")
                 }
@@ -144,15 +144,15 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                 }
-                Button("Sync Now") { Task { await cloud.syncNow() } }
+                Button(String(localized: .settingsSyncNow)) { Task { await cloud.syncNow() } }
                     .disabled(cloud.status == .syncing)
-                Button("Turn Off iCloud Sync", role: .destructive) {
+                Button(String(localized: .settingsTurnOffIcloudSync), role: .destructive) {
                     model.disconnectCloudKit()
                 }
             } header: {
-                Text("iCloud Sync")
+                Text(.settingsIcloudSync)
             } footer: {
-                Text("Moments, mark keys and colors, tallies, and some settings sync through your iCloud account, end-to-end encrypted. Changes made offline sync when iCloud is reachable.")
+                Text(.settingsMomentsMarkKeysAnd)
             }
         } else if BuildEntitlements.cloudKitAvailable {
             Section {
@@ -160,7 +160,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                     Task { await model.connectCloudKit() }
                 } label: {
                     HStack {
-                        Text("Use iCloud")
+                        Text(.settingsUseIcloud)
                         Spacer()
                         if model.isConnectingSync {
                             ProgressView()
@@ -175,9 +175,9 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                         .lineLimit(3)
                 }
             } header: {
-                Text("iCloud Sync")
+                Text(.settingsIcloudSync)
             } footer: {
-                Text("Sync across your devices with iCloud: no account setup, end-to-end encrypted. Everything keeps working offline.")
+                Text(.settingsSyncAcrossYourDevicesWithIcloud)
             }
         }
     }
@@ -188,13 +188,13 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     private var iosStorageSection: some View {
         Section {
             if model.isDemo {
-                Label("Demo mode — seeded sample data, regenerated on every launch", systemImage: "sparkles")
+                Label(String(localized: .settingsDemoModeSeededSample), systemImage: "sparkles")
                     .font(.callout)
             }
-            Button("Export as JSON…", systemImage: "square.and.arrow.up", action: prepareExport)
+            Button(String(localized: .settingsExportAsJson), systemImage: "square.and.arrow.up", action: prepareExport)
             exportStatusRows
             if let path = model.localDatabasePath {
-                DisclosureGroup("Database Location") {
+                DisclosureGroup(String(localized: .settingsDatabaseLocation)) {
                     Text(path)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
@@ -202,9 +202,9 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                 }
             }
         } header: {
-            Text("Storage")
+            Text(.settingsStorage)
         } footer: {
-            Text("Everything lives in a database on this device. Export saves every moment, mark, color, and tally as one JSON file.")
+            Text(.settingsEverythingLivesInA)
         }
     }
     #endif
@@ -214,12 +214,12 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     /// iCloud sync: status once it's on, the switch when it's off.
     @ViewBuilder
     private var syncSection: some View {
-        Section("Sync") {
+        Section(String(localized: .settingsSync)) {
             if let cloud = model.cloudSync {
-                LabeledContent("Service", value: "iCloud")
-                LabeledContent("Status") {
+                LabeledContent(String(localized: .settingsService), value: "iCloud")
+                LabeledContent(String(localized: .settingsStatus)) {
                     syncStatusLabel(cloud.status, lastSyncedAt: cloud.lastSyncedAt,
-                                    offlineText: "Offline — changes will sync when iCloud is reachable")
+                                    offlineText: String(localized: .settingsOfflineChangesWillSync))
                 }
                 if case .error(let message) = cloud.status {
                     Text(message)
@@ -228,26 +228,26 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                         .lineLimit(3)
                 }
                 HStack {
-                    Button("Sync now") { Task { await cloud.syncNow() } }
+                    Button(String(localized: .settingsSyncNow2)) { Task { await cloud.syncNow() } }
                         .disabled(cloud.status == .syncing)
                     Spacer()
-                    Button("Turn Off iCloud Sync", role: .destructive) {
+                    Button(String(localized: .settingsTurnOffIcloudSync), role: .destructive) {
                         model.disconnectCloudKit()
                     }
                 }
-                Text("Everything syncs through your iCloud account: moments, mark keys and colors, tallies, and the settings below. End-to-end encrypted — neither Apple nor Street Fortress can read your data.")
+                Text(.settingsEverythingSyncsThroughYour)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if BuildEntitlements.cloudKitAvailable {
                 HStack {
-                    Text("Sync across your devices with iCloud — no account setup, end-to-end encrypted. Everything keeps working offline; changes sync in the background.")
+                    Text(.settingsSyncAcrossYourDevices)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
                     if model.isConnectingSync {
                         ProgressView().controlSize(.small)
                     }
-                    Button("Use iCloud") { Task { await model.connectCloudKit() } }
+                    Button(String(localized: .settingsUseIcloud)) { Task { await model.connectCloudKit() } }
                         .disabled(model.isConnectingSync)
                 }
                 if let error = model.syncConnectError {
@@ -257,7 +257,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                         .lineLimit(3)
                 }
             } else {
-                Text("iCloud sync isn't available in this build.")
+                Text(.settingsIcloudSyncIsntAvailable)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -271,7 +271,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
         case .syncing:
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Syncing…")
+                Text(.settingsSyncing)
             }
         case .idle:
             // The time of the last sync, kept current while the screen
@@ -306,7 +306,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     /// says "just now"; a date a hair ahead of `now` never reads "in".
     private func lastSyncedText(_ date: Date?, now: Date) -> String {
         guard let date else { return "Connected" }
-        if now.timeIntervalSince(date) < 60 { return "Synced just now" }
+        if now.timeIntervalSince(date) < 60 { return String(localized: .settingsSyncedJustNow) }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
         return "Synced \(formatter.localizedString(for: min(date, now), relativeTo: now))"
@@ -315,7 +315,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     /// The Mac window's order, unchanged by the iOS one (#345).
     @ViewBuilder
     private var menuAndTagSections: some View {
-        menuSection(header: "Menu")
+        menuSection(header: .settingsMenu)
         marksSection
         calendarSection
         platformSections
@@ -323,7 +323,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
 
     /// The popover's quick-start count. Only the Mac's menu bar reads it,
     /// but it syncs, so iOS keeps it under a header that says whose it is.
-    private func menuSection(header: LocalizedStringKey) -> some View {
+    private func menuSection(header: LocalizedStringResource) -> some View {
         @Bindable var model = model
         return Section(header) {
             // A plain numeric field with its own stepper, like the log
@@ -331,16 +331,16 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             let limit = Binding(
                 get: { model.menuTagSetLimit },
                 set: { model.menuTagSetLimit = max(0, min(99, $0)) })
-            LabeledContent("Quick-start tallies") {
+            LabeledContent(String(localized: .settingsQuickStartTallies)) {
                 HStack(spacing: 2) {
-                    TextField("", value: limit, format: .number)
+                    TextField(value: limit, format: .number) { EmptyView() }
                         .multilineTextAlignment(.trailing)
                         .frame(width: 40)
-                    Stepper("", value: limit, in: 0...99)
+                    Stepper(value: limit, in: 0...99) { EmptyView() }
                         .labelsHidden()
                 }
             }
-            Text("How many tallies the popover lists (0 shows all), in the order from the Tallies tab — drag to reorder there. The rest stay a click away behind a “more…” row.")
+            Text(.settingsHowManyTalliesThe)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -348,13 +348,13 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
 
     private var marksSection: some View {
         @Bindable var model = model
-        return Section("Marks") {
-            Toggle("Color marks by value", isOn: $model.colorTagsByValue)
-            Text("Pick a color per key: value pair, so e.g. recipe: sourdough and recipe: focaccia look different. Pairs without an override keep their key color.")
+        return Section(String(localized: .commonMarks)) {
+            Toggle(String(localized: .settingsColorMarksByValue), isOn: $model.colorTagsByValue)
+            Text(.settingsPickAColorPer)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Toggle("Show keys on quick label chips", isOn: $model.showQuickLabelKeys)
-            Text("Chips in the menu and on Launcher cards read “+type: review” instead of “+review” — handy when a tally’s quick labels span several keys.")
+            Toggle(String(localized: .settingsShowKeysOnQuick), isOn: $model.showQuickLabelKeys)
+            Text(.settingsChipsInTheMenu)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -365,15 +365,15 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     @ViewBuilder
     private var calendarSection: some View {
         @Bindable var history = model.history
-        Section("History") {
-            Toggle("Show unmarked time", isOn: $history.showsUnmarkedTime)
-            Text("Each breakdown ends with the time its key can’t place, like “no client”, so the chart adds up to the whole range and missed time stands out. Turn off to chart only the time that carries the key.")
+        Section(String(localized: .settingsHistory)) {
+            Toggle(String(localized: .settingsShowUnmarkedTime), isOn: $history.showsUnmarkedTime)
+            Text(.settingsEachBreakdownEndsWith)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        Section("Calendar") {
-            Toggle("Top day icons", isOn: $history.calendarSetup.showDayIcons)
-            Text("Each day card in the month view carries the icon of the tally that took the most time that day. Turn off if a month reads cluttered.")
+        Section(String(localized: .settingsCalendar)) {
+            Toggle(String(localized: .settingsTopDayIcons), isOn: $history.calendarSetup.showDayIcons)
+            Text(.settingsEachDayCardIn)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -437,19 +437,19 @@ package struct TagSetsSettingsView: View {
             .onAppear { consumePendingSelection() }
             .onChange(of: model.pendingTagSetSelection) { consumePendingSelection() }
             .confirmationDialog(
-                "Delete “\(pendingDelete.map { $0.name.isEmpty ? "Untitled" : $0.name } ?? "")”?",
+                String(localized: .settingsDelete(pendingDelete.map { $0.name.isEmpty ? "Untitled" : $0.name } ?? "")),
                 isPresented: Binding(
                     get: { pendingDelete != nil },
                     set: { if !$0 { pendingDelete = nil } }
                 )
             ) {
-                Button("Delete", role: .destructive) {
+                Button(String(localized: .commonDelete), role: .destructive) {
                     if let set = pendingDelete {
                         model.tagSets.removeAll { $0.id == set.id }
                     }
                 }
             } message: {
-                Text("This will remove the tally. Existing moment marks will be unaffected.")
+                Text(.settingsThisWillRemoveThe)
             }
     }
 
@@ -541,7 +541,7 @@ package struct TagSetsSettingsView: View {
                         // `onDelete` brings; `onDelete` stays for Edit
                         // mode's red minus.
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
+                            Button(String(localized: .commonDelete), systemImage: "trash", role: .destructive) {
                                 requestDelete(set)
                             }
                         }
@@ -556,11 +556,11 @@ package struct TagSetsSettingsView: View {
                     // What the dialog used to say, said before the swipe
                     // instead of after it (#361).
                     if !model.tagSets.isEmpty {
-                        Text("Swipe a tally to delete it. Deleting removes only its Launcher card — recorded time keeps its marks.")
+                        Text(.settingsSwipeATallyTo)
                     }
                 }
             }
-            .navigationTitle("Tallies")
+            .navigationTitle(String(localized: .settingsTallies))
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: TagSet.ID.self) { id in
                 if let set = model.tagSets.first(where: { $0.id == id }) {
@@ -573,7 +573,7 @@ package struct TagSetsSettingsView: View {
                     Button {
                         model.newTagSet()
                     } label: {
-                        Label("New Tally", systemImage: "plus")
+                        Label(String(localized: .commonNewTally), systemImage: "plus")
                     }
                 }
             }
@@ -625,7 +625,7 @@ package struct TagSetsSettingsView: View {
             } else {
                 VStack {
                     Spacer()
-                    Text("Select or add a tally")
+                    Text(.settingsSelectOrAddA)
                         .foregroundStyle(.secondary)
                     Spacer()
                 }
@@ -689,8 +689,8 @@ package struct TagSetDetailView: View {
         Form {
             Section {
                 HStack(spacing: 16) {
-                    Text("Name")
-                    TextField("Name", text: $tagSet.name, prompt: Text("Untitled"))
+                    Text(.settingsName)
+                    TextField(String(localized: .settingsName), text: $tagSet.name, prompt: Text(.settingsUntitled))
                         .labelsHidden()
                         .focused($nameFocused)
                 }
@@ -710,13 +710,13 @@ package struct TagSetDetailView: View {
                 }
                 .onDelete { tagSet.tags.remove(atOffsets: $0) }
                 .onMove { tagSet.tags.move(fromOffsets: $0, toOffset: $1) }
-                Button("Add Mark", systemImage: "plus") {
+                Button(String(localized: .commonAddMark), systemImage: "plus") {
                     appendRow(to: $tagSet.tags)
                 }
             } header: {
-                Text("Marks")
+                Text(.commonMarks)
             } footer: {
-                Text("Keys are lower-cased, and spaces become “-”. A new key is created the first time you use it. \(colorCaption)")
+                Text(.settingsKeysAreLowerCasedAndSpaces(colorCaption))
             }
 
             Section {
@@ -725,33 +725,33 @@ package struct TagSetDetailView: View {
                 }
                 .onDelete { quickRows.wrappedValue.remove(atOffsets: $0) }
                 .onMove { quickRows.wrappedValue.move(fromOffsets: $0, toOffset: $1) }
-                Button("Add Quick Mark", systemImage: "plus") {
+                Button(String(localized: .settingsAddQuickMark), systemImage: "plus") {
                     appendRow(to: quickRows)
                 }
             } header: {
                 HStack {
-                    Text("Quick marks")
+                    Text(.settingsQuickMarks)
                     Spacer()
                     quickMarksClipboardButtons
                 }
             } footer: {
-                Text("Tap this tally’s card in the Launcher to show its quick marks as chips. A chip starts the tally with that mark. If the tally has the same key, the quick mark’s value is used.")
+                Text(.settingsTapThisTallysCard)
             }
 
             Section {
                 // Always offered (#384): two tallies whose first marks share
                 // a color need a way apart on the Launcher and in Live
                 // Activities.
-                LabeledContent("Color") {
+                LabeledContent(String(localized: .settingsColor)) {
                     CardColorPicker(tagSet: $tagSet)
                 }
                 SymbolPicker(selection: $tagSet.symbolName)
             } header: {
-                Text("Card")
+                Text(.settingsCard)
             } footer: {
                 Text(tagSet.labels.isEmpty
-                     ? "With no marks, the card uses this color. Card colors stay on this device."
-                     : "The card takes its first mark’s color unless you pick one here. Touch and hold the swatch to go back. Card colors stay on this device.")
+                     ? String(localized: .settingsWithNoMarksTheCardUses)
+                     : String(localized: .settingsTheCardTakesItsFirstMarks))
             }
         }
         // A freshly created set lands here unnamed: the cursor goes to the
@@ -798,7 +798,7 @@ package struct TagSetDetailView: View {
     private func touchMarkRow(_ tag: Binding<TagRow>) -> some View {
         HStack(spacing: 8) {
             TagColorPicker(key: tag.wrappedValue.key, value: tag.wrappedValue.value)
-            TextField("key", text: tag.key)
+            TextField(String(localized: .commonKey), text: tag.key)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .frame(width: LabelEditorStyle.keyFieldWidth)
@@ -806,8 +806,8 @@ package struct TagSetDetailView: View {
                 // The separator starts under the key, not under whichever
                 // text the list picks (it took the value field).
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-            Text(":").foregroundStyle(.secondary)
-            TextField("value", text: tag.value)
+            Text(verbatim: ":").foregroundStyle(.secondary)
+            TextField(String(localized: .commonValue), text: tag.value)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
         }
@@ -816,11 +816,11 @@ package struct TagSetDetailView: View {
 
     private var quickMarksClipboardButtons: some View {
         HStack {
-            Button("Copy") {
+            Button(String(localized: .settingsCopy)) {
                 model.quickLabelsClipboard = quickRows.wrappedValue
             }
             .disabled(quickRows.wrappedValue.isEmpty)
-            Button("Paste") {
+            Button(String(localized: .settingsPaste)) {
                 if let rows = model.quickLabelsClipboard {
                     quickRows.wrappedValue = rows
                 }
@@ -833,7 +833,7 @@ package struct TagSetDetailView: View {
     #if !os(iOS)
     private var editorForm: some View {
         Form {
-            Section("Tally") {
+            Section(String(localized: .commonTally)) {
                 // "Untitled" matches the fallback shown wherever an unnamed
                 // set is listed, so the placeholder tells the truth (#134).
                 // An explicit label + hidden-label field, like the key/value
@@ -841,15 +841,15 @@ package struct TagSetDetailView: View {
                 // TextField's text (multilineTextAlignment doesn't override
                 // it), which hides a trailing space as it's typed (#175).
                 HStack {
-                    Text("Name")
-                    TextField("Name", text: $tagSet.name, prompt: Text("Untitled"))
+                    Text(.settingsName)
+                    TextField(String(localized: .settingsName), text: $tagSet.name, prompt: Text(.settingsUntitled))
                         .textFieldStyle(.roundedBorder)
                         .labelsHidden()
                         .multilineTextAlignment(.leading)
                         .focused($nameFocused)
                 }
             }
-            Section("Marks") {
+            Section(String(localized: .commonMarks)) {
                 ForEach($tagSet.tags) { $tag in
                     HStack(spacing: 6) {
                         #if os(macOS)
@@ -859,15 +859,15 @@ package struct TagSetDetailView: View {
                         // labelsHidden + prompt: the grouped Form would
                         // otherwise render the titles as row labels — the
                         // editors use in-field hints instead.
-                        TextField("key", text: $tag.key, prompt: Text("key"))
+                        TextField(String(localized: .commonKey), text: $tag.key, prompt: Text(.commonKey))
                             .textFieldStyle(.roundedBorder)
                             .labelsHidden()
                             .multilineTextAlignment(.leading)
                             .autocorrectionDisabled()
                             .frame(width: LabelEditorStyle.keyFieldWidth)
                             .focused($focusedKeyRow, equals: tag.id)
-                        Text(":").foregroundStyle(.secondary)
-                        TextField("value", text: $tag.value, prompt: Text("value"))
+                        Text(verbatim: ":").foregroundStyle(.secondary)
+                        TextField(String(localized: .commonValue), text: $tag.value, prompt: Text(.commonValue))
                             .textFieldStyle(.roundedBorder)
                             .labelsHidden()
                             .multilineTextAlignment(.leading)
@@ -894,10 +894,10 @@ package struct TagSetDetailView: View {
                 Button {
                     tagSet.tags.append(TagRow())
                 } label: {
-                    Label("Add Mark", systemImage: "plus")
+                    Label(String(localized: .commonAddMark), systemImage: "plus")
                 }
                 .buttonStyle(.borderless)
-                Text("Keys are lower-cased with spaces turned into “-”. Missing keys are created automatically.")
+                Text(.settingsKeysAreLowerCased)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(colorCaption)
@@ -907,17 +907,17 @@ package struct TagSetDetailView: View {
             quickLabelsSection
             // Last deliberately: the card's look is cosmetic next to the
             // labels and quick labels that define what the set *does*.
-            Section("Launcher card") {
+            Section(String(localized: .settingsLauncherCard)) {
                 // The card color is always offered (#384), not only for a
                 // set without marks: two tallies whose first marks share a
                 // color need a way apart.
-                LabeledContent("Color") {
+                LabeledContent(String(localized: .settingsColor)) {
                     CardColorPicker(tagSet: $tagSet)
                 }
                 SymbolPicker(selection: $tagSet.symbolName)
                 Text(tagSet.labels.isEmpty
-                     ? "With no marks, the card uses this color. Card colors are saved on this Mac."
-                     : "The card takes its first mark’s color unless you pick one here. Right-click the swatch to go back. Card colors are saved on this Mac.")
+                     ? String(localized: .settingsWithNoMarksThe)
+                     : String(localized: .settingsTheCardTakesIts))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -946,14 +946,14 @@ package struct TagSetDetailView: View {
                     RowReorderGrip(tag: tag, dragged: $dragged)
                     #endif
                     TagColorPicker(key: tag.key, value: tag.value)
-                    TextField("key", text: $tag.key, prompt: Text("key"))
+                    TextField(String(localized: .commonKey), text: $tag.key, prompt: Text(.commonKey))
                         .textFieldStyle(.roundedBorder)
                         .labelsHidden()
                         .multilineTextAlignment(.leading)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.keyFieldWidth)
-                    Text(":").foregroundStyle(.secondary)
-                    TextField("value", text: $tag.value, prompt: Text("value"))
+                    Text(verbatim: ":").foregroundStyle(.secondary)
+                    TextField(String(localized: .commonValue), text: $tag.value, prompt: Text(.commonValue))
                         .textFieldStyle(.roundedBorder)
                         .labelsHidden()
                         .multilineTextAlignment(.leading)
@@ -978,15 +978,15 @@ package struct TagSetDetailView: View {
             Button {
                 quickRows.wrappedValue.append(TagRow())
             } label: {
-                Label("Add Quick Mark", systemImage: "plus")
+                Label(String(localized: .settingsAddQuickMark), systemImage: "plus")
             }
             .buttonStyle(.borderless)
-            Text("Offered as one-click chips when hovering this tally in the menu or Launcher: click one to start the tally plus that mark. If the tally already carries the same key, the quick mark’s value wins.")
+            Text(.settingsOfferedAsOneClick)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } header: {
             HStack {
-                Text("Quick marks")
+                Text(.settingsQuickMarks)
                 Spacer()
                 quickMarksClipboardButtons
             }
@@ -1008,12 +1008,12 @@ package struct TagSetDetailView: View {
     private var colorCaption: String {
         #if os(iOS)
         model.colorTagsByValue
-            ? "Colors belong to the key: value pair and override the key’s color. Touch and hold a swatch to go back to the key color."
-            : "Colors belong to the key, so a new color here shows in every tally that uses it."
+            ? String(localized: .settingsColorsBelongToTheKeyValue)
+            : String(localized: .settingsColorsBelongToThe)
         #else
         model.colorTagsByValue
-            ? "Colors are saved per key: value pair and override the key’s color. Right-click a swatch to go back to the key color."
-            : "Colors are saved per mark key, so recoloring a key here also changes it in every other tally that uses it."
+            ? String(localized: .settingsColorsAreSavedPer)
+            : String(localized: .settingsColorsAreSavedPerMarkKey)
         #endif
     }
 }
@@ -1035,7 +1035,7 @@ private struct CardColorPicker: View {
     }
 
     private var resetTitle: String {
-        tagSet.labels.isEmpty ? "Use accent color" : "Use mark color"
+        tagSet.labels.isEmpty ? String(localized: .settingsUseAccentColor) : String(localized: .settingsUseMarkColor)
     }
 
     var body: some View {
@@ -1045,10 +1045,10 @@ private struct CardColorPicker: View {
             resetButton
         }
         #else
-        ColorPicker("", selection: selection, supportsOpacity: false)
+        ColorPicker(selection: selection, supportsOpacity: false) { EmptyView() }
             .labelsHidden()
             .contextMenu { resetButton }
-            .help("Launcher card color")
+            .help(String(localized: .settingsLauncherCardColor))
         #endif
     }
 
@@ -1122,7 +1122,7 @@ private struct SymbolPicker: View {
                             // Not a real symbol: VoiceOver would otherwise
                             // read its reserved name.
                             TallyMarkIcon(size: Self.glyph, inset: Brand.symbolInset)
-                                .accessibilityLabel("Tally mark")
+                                .accessibilityLabel(String(localized: .settingsTallyMark))
                         } else {
                             Image(systemName: symbol)
                                 #if os(iOS)
@@ -1150,24 +1150,24 @@ private struct SymbolPicker: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 #if os(iOS)
-                Text("Other")
+                Text(.settingsOther)
                     .padding(.trailing, 12)
-                TextField("Symbol name", text: typedName, prompt: Text("SF Symbol name"))
+                TextField(String(localized: .settingsSymbolName), text: typedName, prompt: Text(.settingsSfSymbolName))
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                 #else
-                TextField("Symbol name", text: typedName, prompt: Text("SF Symbol name"))
+                TextField(String(localized: .settingsSymbolName), text: typedName, prompt: Text(.settingsSfSymbolName))
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
                 #endif
                 if !selectionResolves {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundStyle(.yellow)
-                        .help("No SF Symbol with this name")
+                        .help(String(localized: .settingsNoSfSymbolWith))
                 }
             }
             if !selectionResolves {
-                Text("Not a known SF Symbols name — the launcher card will show no icon until it is corrected.")
+                Text(.settingsNotAKnownSf)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

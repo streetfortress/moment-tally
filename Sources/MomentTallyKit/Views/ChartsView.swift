@@ -130,8 +130,8 @@ package struct HistoryChartsView: View {
     private var compactHeader: some View {
         @Bindable var history = model.history
         return VStack(alignment: .leading, spacing: 10) {
-            Picker("Range", selection: $history.chartRange) {
-                Text("Week").tag(TrailingRange?.none)
+            Picker(String(localized: .commonRange), selection: $history.chartRange) {
+                Text(.chartsWeek).tag(TrailingRange?.none)
                 ForEach(TrailingRange.allCases) { range in
                     Text(range.shortLabel).tag(TrailingRange?.some(range))
                 }
@@ -158,8 +158,8 @@ package struct HistoryChartsView: View {
     @ViewBuilder
     private var rangeCluster: some View {
         @Bindable var history = model.history
-        Picker("Range", selection: $history.chartRange) {
-            Text("Week").tag(TrailingRange?.none)
+        Picker(String(localized: .commonRange), selection: $history.chartRange) {
+            Text(.chartsWeek).tag(TrailingRange?.none)
             ForEach(TrailingRange.allCases) { range in
                 Text(range.label).tag(TrailingRange?.some(range))
             }
@@ -191,7 +191,7 @@ package struct HistoryChartsView: View {
         } label: {
             Image(systemName: "arrow.clockwise")
         }
-        .help("Refresh")
+        .help(String(localized: .commonRefresh))
     }
 
     /// Rows flow into as many columns as fit a minimum row width: one on a
@@ -219,10 +219,10 @@ package struct HistoryChartsView: View {
                 Button {
                     history.addBreakdown()
                 } label: {
-                    Label("Add breakdown", systemImage: "plus")
+                    Label(String(localized: .chartsAddBreakdown), systemImage: "plus")
                 }
                 .disabled(history.groupableKeys.isEmpty)
-                .help("Another breakdown of the same window")
+                .help(String(localized: .chartsAnotherBreakdownOfThe))
             }
             .padding(12)
             .padding(.bottom, 12)
@@ -267,7 +267,7 @@ package struct HistoryChartsView: View {
             }
             if all.isEmpty {
                 placeholderDonut(breakdown.across == nil
-                                 ? "No time with this key" : "No time with both keys",
+                                 ? String(localized: .chartsNoTimeWithThis) : String(localized: .chartsNoTimeWithBoth),
                                  size: metrics.donut)
             } else {
                 let colors = colorMap(for: totals, row: breakdown)
@@ -400,13 +400,13 @@ package struct HistoryChartsView: View {
     private func rowHeader(_ row: Binding<ChartBreakdown>) -> some View {
         let history = model.history
         return HStack(spacing: 6) {
-            Text("by")
+            Text(.chartsBy)
                 .foregroundStyle(.secondary)
             // labelsHidden: the sentence provides the pickers' context; the
             // label strings stay for accessibility.
-            keyPicker("Group by", selection: row.key, excluding: row.wrappedValue.across)
+            keyPicker(String(localized: .chartsGroupBy), selection: row.key, excluding: row.wrappedValue.across)
                 .labelsHidden()
-            Text("across")
+            Text(.chartsAcross)
                 .foregroundStyle(.secondary)
             acrossPicker("Across", selection: row.across, excluding: row.wrappedValue.key)
                 .labelsHidden()
@@ -419,8 +419,8 @@ package struct HistoryChartsView: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Remove breakdown")
-                .help("Remove breakdown")
+                .accessibilityLabel(String(localized: .chartsRemoveBreakdown))
+                .help(String(localized: .chartsRemoveBreakdown))
             }
         }
     }
@@ -438,9 +438,9 @@ package struct HistoryChartsView: View {
                 Label(rowTitle(breakdown), systemImage: "chevron.left")
             }
             .buttonStyle(.borderless)
-            .help("Back to every value")
+            .help(String(localized: .chartsBackToEveryValue))
             ForEach(0..<levels, id: \.self) { _ in
-                Text("›")
+                Text(verbatim: "›")
                     .foregroundStyle(.tertiary)
                 Text(Self.otherLabel)
                     .foregroundStyle(.secondary)
@@ -479,7 +479,7 @@ package struct HistoryChartsView: View {
             keys.insert(current, at: 0)
         }
         return Picker(label, selection: selection) {
-            Text("None").tag(String?.none)
+            Text(.chartsNone).tag(String?.none)
             ForEach(keys, id: \.self) { key in
                 Text(ChartBreakdown.displayName(key)).tag(String?.some(key))
             }
@@ -533,9 +533,9 @@ package struct HistoryChartsView: View {
     /// range dictates.
     private var bucketHeaderLabel: String {
         switch model.history.chartBucketUnit {
-        case .weekOfYear: "Per week"
-        case .month: "Per month"
-        default: "Per day"
+        case .weekOfYear: String(localized: .chartsPerWeek)
+        case .month: String(localized: .chartsPerMonth)
+        default: String(localized: .chartsPerDay)
         }
     }
 
@@ -545,7 +545,7 @@ package struct HistoryChartsView: View {
                        caption: String, size: CGFloat,
                        selected: String?, select: @escaping (String) -> Void) -> some View {
         Chart(totals) { item in
-            SectorMark(angle: .value("Time", item.seconds),
+            SectorMark(angle: .value(String(localized: .chartsTime), item.seconds),
                        innerRadius: .ratio(Self.donutHole),
                        angularInset: 1.5)
                 .foregroundStyle(colors[item.label] ?? .gray)
@@ -570,7 +570,7 @@ package struct HistoryChartsView: View {
                 select(label)
             }
         }
-        .accessibilityHint("Tap a slice to filter the bars to it; tap Other to chart only its values")
+        .accessibilityHint(String(localized: .chartsTapASliceTo))
     }
 
     private static let donutHole: CGFloat = 0.62
@@ -658,11 +658,11 @@ package struct HistoryChartsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(title)
-                .accessibilityValue(selected == label ? "filtering the bars" : "")
-                .help(selected == label ? "Show every series in the bars"
-                      : "Show only this series in the bars")
+                .accessibilityValue(selected == label ? String(localized: .chartsFilteringTheBars) : "")
+                .help(selected == label ? String(localized: .chartsShowEverySeriesIn)
+                      : String(localized: .chartsShowOnlyThisSeries))
                 .contextMenu {
-                    Button("Show in Log", systemImage: "list.bullet.rectangle") {
+                    Button(String(localized: .commonShowInLog), systemImage: "list.bullet.rectangle") {
                         open(label)
                     }
                 }
@@ -675,8 +675,8 @@ package struct HistoryChartsView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Show these moments in the Log")
-                    .help("Show these moments in the Log")
+                    .accessibilityLabel(String(localized: .chartsShowTheseMomentsIn))
+                    .help(String(localized: .chartsShowTheseMomentsIn))
                 }
             }
             .modifier(LegendNameCell())
@@ -713,7 +713,7 @@ package struct HistoryChartsView: View {
                         Circle()
                             .fill(Color.gray)
                             .frame(width: 8, height: 8)
-                        Text("\(Self.otherLabel) (\(count))")
+                        Text(.chartsOtherWithCount(Self.otherLabel, count))
                             .lineLimit(1)
                         Image(systemName: expanded.wrappedValue ? "chevron.down" : "chevron.right")
                             .font(.caption2.weight(.semibold))
@@ -722,9 +722,9 @@ package struct HistoryChartsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Other, \(count) values")
-                .accessibilityValue(expanded.wrappedValue ? "expanded" : "collapsed")
-                .help(expanded.wrappedValue ? "Hide the folded values" : "Show the folded values")
+                .accessibilityLabel(String(localized: .chartsOtherValues(count)))
+                .accessibilityValue(expanded.wrappedValue ? String(localized: .chartsExpanded) : String(localized: .chartsCollapsed))
+                .help(expanded.wrappedValue ? String(localized: .chartsHideTheFoldedValues) : String(localized: .chartsShowTheFoldedValues))
                 // The drill (#293), also reachable by tapping the slice.
                 Button {
                     select(Self.otherLabel)
@@ -734,8 +734,8 @@ package struct HistoryChartsView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Chart only the Other values")
-                .help("Chart only these values")
+                .accessibilityLabel(String(localized: .chartsChartOnlyTheOther))
+                .help(String(localized: .chartsChartOnlyTheseValues))
             }
             .modifier(LegendNameCell())
             Text(formatDuration(seconds))
@@ -774,7 +774,7 @@ package struct HistoryChartsView: View {
         .foregroundStyle(.secondary)
         .opacity(selected == nil ? 1 : 0.45)
         .accessibilityElement(children: .combine)
-        .help("Time in this window that the breakdown cannot place")
+        .help(String(localized: .chartsTimeInThisWindow))
     }
 
     /// The folded values under an open Other row: indented, a hollow dot in
@@ -795,7 +795,7 @@ package struct HistoryChartsView: View {
                 .padding(.leading, 14)
                 .contentShape(Rectangle())
                 .contextMenu {
-                    Button("Show in Log", systemImage: "list.bullet.rectangle") {
+                    Button(String(localized: .commonShowInLog), systemImage: "list.bullet.rectangle") {
                         open(item.label)
                     }
                 }
@@ -954,8 +954,8 @@ package struct HistoryChartsView: View {
     /// breakdown never interleaves its stacks with the first's.
     private func dailyChart(_ marks: [DailyMark], height: CGFloat) -> some View {
         Chart(marks) { item in
-            BarMark(x: .value("Day", item.day, unit: model.history.chartBucketUnit),
-                    y: .value("Hours", item.seconds / 3600))
+            BarMark(x: .value(String(localized: .chartsDay), item.day, unit: model.history.chartBucketUnit),
+                    y: .value(String(localized: .chartsHours), item.seconds / 3600))
                 .foregroundStyle(item.color)
                 .cornerRadius(2)
         }

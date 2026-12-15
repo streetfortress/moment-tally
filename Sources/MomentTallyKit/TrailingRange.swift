@@ -14,7 +14,7 @@ package enum TrailingRange: String, CaseIterable, Identifiable, Codable {
         case .days30: "Last 30 days"
         case .days90: "Last 90 days"
         case .year: "Last 12 months"
-        case .all: "All history"
+        case .all: String(localized: .trailingRangeAllHistory)
         }
     }
 

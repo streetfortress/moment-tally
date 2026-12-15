@@ -22,6 +22,11 @@ What lives here:
 - `TallyMarkShape.swift` — the brand mark's geometry. A tally whose icon is
   the mark draws it on the Lock Screen, so it moved here from the kit, and
   the kit imports it. The one file that builds on the Mac too.
+- `Resources/Localizable.xcstrings` — the Lock Screen's few strings
+  (#326), used through the symbols the build generates from their keys.
+  The Stop intent's own strings are not here: that file compiles into the
+  Xcode targets, so they land in `ios/App/Localizable.xcstrings` and
+  `ios/Widgets/Localizable.xcstrings`.
 
 What does not:
 

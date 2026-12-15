@@ -1,0 +1,3260 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "appModel.couldNotOpenThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the local database: %@"
+          }
+        }
+      }
+    },
+    "appModel.signInToIcloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to iCloud in System Settings to use iCloud sync."
+          }
+        }
+      }
+    },
+    "appModel.theLocalDatabaseIsnt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The local database isn't open."
+          }
+        }
+      }
+    },
+    "brand.moment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment "
+          }
+        }
+      }
+    },
+    "calendar.clickToEditIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click to edit in the Log"
+          }
+        }
+      }
+    },
+    "calendar.earlierMonths": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier months"
+          }
+        }
+      }
+    },
+    "calendar.editInLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit in Log"
+          }
+        }
+      }
+    },
+    "calendar.editsTheMoment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edits the moment"
+          }
+        }
+      }
+    },
+    "calendar.editsTheMomentIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edits the moment in the Log"
+          }
+        }
+      }
+    },
+    "calendar.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "calendar.previous": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous"
+          }
+        }
+      }
+    },
+    "calendar.showAll24Hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All 24 Hours"
+          }
+        }
+      }
+    },
+    "calendar.showAll24Hours2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all 24 hours"
+          }
+        }
+      }
+    },
+    "calendar.showDayInLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Day in Log"
+          }
+        }
+      }
+    },
+    "calendar.showMomentsWithThese": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Moments with These Marks in Log"
+          }
+        }
+      }
+    },
+    "calendar.showTheWorkingDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the working day"
+          }
+        }
+      }
+    },
+    "calendar.showThisDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show this day"
+          }
+        }
+      }
+    },
+    "calendar.showThisDayIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show this day in the Log"
+          }
+        }
+      }
+    },
+    "calendar.showThisDaysMoments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show this day's moments in the Log"
+          }
+        }
+      }
+    },
+    "calendar.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        }
+      }
+    },
+    "calendar.viewOptions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Options"
+          }
+        }
+      }
+    },
+    "calendar.zoomIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom In"
+          }
+        }
+      }
+    },
+    "calendar.zoomIn2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom in"
+          }
+        }
+      }
+    },
+    "calendar.zoomIn3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom in (⌘=)"
+          }
+        }
+      }
+    },
+    "calendar.zoomOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom Out"
+          }
+        }
+      }
+    },
+    "calendar.zoomOut2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom out"
+          }
+        }
+      }
+    },
+    "calendar.zoomOut3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom out (⌘−)"
+          }
+        }
+      }
+    },
+    "charts.across": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "across"
+          }
+        }
+      }
+    },
+    "charts.addBreakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add breakdown"
+          }
+        }
+      }
+    },
+    "charts.anotherBreakdownOfThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another breakdown of the same window"
+          }
+        }
+      }
+    },
+    "charts.backToEveryValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to every value"
+          }
+        }
+      }
+    },
+    "charts.by": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by"
+          }
+        }
+      }
+    },
+    "charts.chartOnlyTheOther": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart only the Other values"
+          }
+        }
+      }
+    },
+    "charts.chartOnlyTheseValues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart only these values"
+          }
+        }
+      }
+    },
+    "charts.collapsed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "collapsed"
+          }
+        }
+      }
+    },
+    "charts.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "charts.expanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "expanded"
+          }
+        }
+      }
+    },
+    "charts.filteringTheBars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filtering the bars"
+          }
+        }
+      }
+    },
+    "charts.groupBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group by"
+          }
+        }
+      }
+    },
+    "charts.hideTheFoldedValues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the folded values"
+          }
+        }
+      }
+    },
+    "charts.hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours"
+          }
+        }
+      }
+    },
+    "charts.noTimeWithBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No time with both keys"
+          }
+        }
+      }
+    },
+    "charts.noTimeWithThis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No time with this key"
+          }
+        }
+      }
+    },
+    "charts.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "charts.otherValues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Other, %lld value"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Other, %lld values"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "charts.otherWithCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%lld)"
+          }
+        }
+      }
+    },
+    "charts.perDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per day"
+          }
+        }
+      }
+    },
+    "charts.perMonth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per month"
+          }
+        }
+      }
+    },
+    "charts.perWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per week"
+          }
+        }
+      }
+    },
+    "charts.removeBreakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove breakdown"
+          }
+        }
+      }
+    },
+    "charts.showEverySeriesIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show every series in the bars"
+          }
+        }
+      }
+    },
+    "charts.showOnlyThisSeries": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show only this series in the bars"
+          }
+        }
+      }
+    },
+    "charts.showTheFoldedValues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the folded values"
+          }
+        }
+      }
+    },
+    "charts.showTheseMomentsIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show these moments in the Log"
+          }
+        }
+      }
+    },
+    "charts.tapASliceTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a slice to filter the bars to it; tap Other to chart only its values"
+          }
+        }
+      }
+    },
+    "charts.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "charts.timeInThisWindow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time in this window that the breakdown cannot place"
+          }
+        }
+      }
+    },
+    "charts.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        }
+      }
+    },
+    "common.aboutMomentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Moment Tally"
+          }
+        }
+      }
+    },
+    "common.addMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Mark"
+          }
+        }
+      }
+    },
+    "common.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "common.key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key"
+          }
+        }
+      }
+    },
+    "common.marks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks"
+          }
+        }
+      }
+    },
+    "common.newTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Tally"
+          }
+        }
+      }
+    },
+    "common.range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
+          }
+        }
+      }
+    },
+    "common.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "common.showInLog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Log"
+          }
+        }
+      }
+    },
+    "common.startANewTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new timer with these marks"
+          }
+        }
+      }
+    },
+    "common.tally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tally"
+          }
+        }
+      }
+    },
+    "common.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "common.useKeyColor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use key color"
+          }
+        }
+      }
+    },
+    "common.value": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "value"
+          }
+        }
+      }
+    },
+    "help.aBreakdownIsA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A breakdown is a donut of the window's time grouped **by** a mark key — one slice per value — with a bar strip under it showing the same series per day. **Add breakdown** puts another one below (or beside it, on a wide window) for a second cut of the same window; the setup stays as you left it.\n\nThe **range picker** sets the charts' window: the displayed week (with the usual ‹ Today › stepping), or a trailing window — last 30 or 90 days, 12 months, or all history.\n\nPick a second key **across** and the row counts in groups: one donut whose slices are the pairings that actually occurred. Group by `type` across `client` and the slices read type × client — swap either key to cut the same time by type × project or meeting × client. Each value keeps its color, and its pairings are shades of it.\n\nEvery donut adds up to the whole window. Time the breakdown can't place — moments without a `client` mark, say — is its last row, \"no client\".\n\nGroup by **tally** to see the window by Launcher card. A moment counts for the first card, in Launcher order, whose marks it carries (with or without one of its quick marks). A moment no card claims — marks edited by hand, or a blank timer with no marks at all — counts as \"no tally\"."
+          }
+        }
+      }
+    },
+    "help.aMomentWithNo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A moment with no `client` should mean something on purpose (internal? unbilled?), so gaps carry information instead of doubt."
+          }
+        }
+      }
+    },
+    "help.aStarterSchemaThat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A starter schema that covers most work: `project: wedding-shoot`, `deliverable: album`, `type: editing`, `client: hartleys` — hours per client, editing share per project, and moment-to-invoice joins, with no hierarchy decided up front. Start smaller if in doubt: a key is easy to add and painful to rename (though Mark Review can rescue a drifted schema after the fact).\n\nThe full guide, with worked examples of schemas going wrong, is at [moment-tally.com/docs/marks](https://moment-tally.com/docs)."
+          }
+        }
+      }
+    },
+    "help.aTallyCanCarry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tally can carry a mark with an **empty value** — say a **Client Rebrand** tally pinning its `client:` and carrying a value-less `deliverable:`, or a **Job Hunt** tally that is just a bare `company:`. Starting one opens the editor with that empty value focused: type the deliverable (or the company) and the timer is already running. Perfect when the value changes too often for dedicated tallies, and the shared key links time across everything else."
+          }
+        }
+      }
+    },
+    "help.aTallyWithNo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tally with *no* preset marks, just one chip per thing: a **Cooking** tally whose chips are `recipe: sourdough`, `recipe: focaccia`, `recipe: pad-thai`; a **Workout** tally with `activity: bike` / `run` / `yoga`; a **Gardening** tally with a chip per bed, a **Streaming** tally with a chip per show. Great for the simple stuff you do regularly — adding or retiring a chip never touches the time already tracked."
+          }
+        }
+      }
+    },
+    "help.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "help.choosingGoodMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choosing good marks"
+          }
+        }
+      }
+    },
+    "help.clickARowTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click a row to edit in place — start and end (the arrows step by the minute)marks, note — or delete it.\n\nA row whose mark combination matches no saved tally shows a **＋**: it saves those marks as a new tally, so an ad-hoc moment you keep repeating is one click from becoming a tally."
+          }
+        }
+      }
+    },
+    "help.commandParsingInThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "command parsing in the bundled moment-tally CLI"
+          }
+        }
+      }
+    },
+    "help.copyright2026StevenFitzpatrick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copyright © 2026 Steven Fitzpatrick. All rights reserved."
+          }
+        }
+      }
+    },
+    "help.decideWhatUnmarkedMeans": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide what unmarked means"
+          }
+        }
+      }
+    },
+    "help.everyDistinctValueIs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every distinct value is one more slice in every chart that groups by its key; one-off values (ticket titles, prose) turn a report back into a log."
+          }
+        }
+      }
+    },
+    "help.getFamiliarWithMoment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get familiar with Moment Tally by re-playing the interactive Tour."
+          }
+        }
+      }
+    },
+    "help.graphYourStatisticsIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graph your statistics in the History view"
+          }
+        }
+      }
+    },
+    "help.ifYoudNeverGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you'd never group a chart or filter an export by it, it isn't a mark — put it in the note."
+          }
+        }
+      }
+    },
+    "help.keepValuesFromA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep values from a small, stable vocabulary"
+          }
+        }
+      }
+    },
+    "help.learnMomentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn Moment Tally"
+          }
+        }
+      }
+    },
+    "help.leaveAValueBlank": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave a value blank on purpose"
+          }
+        }
+      }
+    },
+    "help.markWhatYoullQuery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark what you'll query by"
+          }
+        }
+      }
+    },
+    "help.marksAreTheWhole": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks are the whole query model — every History chart, export filter, and Mark Review pass works over the keys and values you pick, so the schema is worth a minute of thought. Six rules cover it:"
+          }
+        }
+      }
+    },
+    "help.mirrorSystemsYoullJoin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror systems you'll join against"
+          }
+        }
+      }
+    },
+    "help.momentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment Tally"
+          }
+        }
+      }
+    },
+    "help.momentTallyBuildsOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment Tally builds on these open-source components."
+          }
+        }
+      }
+    },
+    "help.momentTallyByStreetfortress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment Tally by Streetfortress Industries, LLC"
+          }
+        }
+      }
+    },
+    "help.morganiteProUsedWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Morganite Pro™** — used with permission from [Rajesh Kumar](https://www.behance.net/rajputrajesh)."
+          }
+        }
+      }
+    },
+    "help.oneFactPerKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One fact per key"
+          }
+        }
+      }
+    },
+    "help.oneTallyPerEngagement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One tally per engagement — `client: acme` + `project: rebrand` baked in, a value-less `deliverable:` to fill per start, and `type:` / `meeting:` quick marks on top. The same month then cuts cleanly by type × project, type × client, or meeting × client in History's combined view, so billing and meeting overhead fall out of the chart."
+          }
+        }
+      }
+    },
+    "help.palmSpringsUsedWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Palm Springs** — used with permission from [Tom at Tropical Type](https://tropicaltype.com/)."
+          }
+        }
+      }
+    },
+    "help.pickKeyNamesOnce": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick key names once"
+          }
+        }
+      }
+    },
+    "help.proMovesTallyPatterns": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro-Moves: tally patterns that work"
+          }
+        }
+      }
+    },
+    "help.projOnMondaysAnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`proj` on Mondays and `project` on Thursdays splits your history in two — every total silently misses whichever spelling you forget."
+          }
+        }
+      }
+    },
+    "help.projectDeliverableAndType": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`project`, `deliverable`, and `type` as three keys filter and join independently; welded into one value they can only match whole."
+          }
+        }
+      }
+    },
+    "help.quickMarksOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick marks only"
+          }
+        }
+      }
+    },
+    "help.reviewAndCorrectYour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review and Correct your Marks"
+          }
+        }
+      }
+    },
+    "help.scaleOutToClients": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale out to clients and projects"
+          }
+        }
+      }
+    },
+    "help.startCountingTimeFor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start counting time for any of your **Tallies** with one click.\n\nHovering a tally expands its **quick marks** - useful for adding extra dimensionality to your moments without extra effort.\n\nA _valueless_ Mark can be filled in by editing in the **Menu Bar** or **Log** view.\n\nRe-order your tallies in the **Tallies** menu to change their display order.\n\nYou can also limit the amount of menu bar tallies in **Settings**."
+          }
+        }
+      }
+    },
+    "help.startTimersFromThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start timers from the Launcher or Menu Bar"
+          }
+        }
+      }
+    },
+    "help.theDataModel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data model"
+          }
+        }
+      }
+    },
+    "help.theInAppUpdate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the in-app update framework"
+          }
+        }
+      }
+    },
+    "help.theLogViewIs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log view is great for fixing a single time span. However, sometimes you might want to make sweeping changes.\n\nThe 'Marks' section scans your recent moments (pick how far back) and lists every tally key with its mark values and usage counts. Here you can quickly spot typos, near-duplicates, and other inconsistencies and clean them up.\n\nYou can rename a key or value, move values to another key, or shift-click instances to drag just a subset.\n\nCleanups are **staged, not immediate**.\n\nStaged changes collect at the bottom as red→green sentences where the target spelling stays editable. **Approve Changes** then rewrites the affected moments one by one, with progress and cancel.\n\nTwo boundaries to know: rewrites only touch the **scanned range** — moments outside it keep their old marks (scan wider to catch them; approving again after a failure or cancel safely picks up where it left off) — and **running moments are never rewritten**; stop them first, then rescan."
+          }
+        }
+      }
+    },
+    "help.theSqliteToolkitBehind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the SQLite toolkit behind the local store"
+          }
+        }
+      }
+    },
+    "help.threeShapesOfTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three shapes of tally cover most schemes people settle into — worth stealing before inventing your own:"
+          }
+        }
+      }
+    },
+    "help.timeIsTrackedAs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time is tracked as **moments**: a start, an end, an optional note, and any number of marks. A *running* moment is one with no end yet — the menu-bar clock counts it up. Overlaps are allowed, so several can run at once.\n\nA mark is a **key: value** pair on a moment, like `project: traggo`. Values are free text; keys are lower-cased with spaces turned into “-”.\n\nMark **keys** each carry a color, stored with your moments in the local database; recoloring a key changes it everywhere the key appears. *Color marks by value* (on by default; see Settings) additionally lets you pick a color per key: value pair, so moments differ by what they're about rather than only by key.\n\n**Tallies** are named bundles of marks used to start moments with one click, with a name and an icon. A moment started from a tally keeps the marks but no link to the tally. Their order matters — the popover lists the first few, in order (drag to reorder in Tallies). Marks have an order too: drag them into place in any editor to control how a moment's pills read.\n\nEverything above lives on this Mac by default. Turn on **iCloud sync** (see Settings) and it becomes yours-across-devices instead: moments, key and value colors, tallies, and the two settings below all follow your iCloud account to every Mac, iPhone, and iPad you use it on."
+          }
+        }
+      }
+    },
+    "help.toLineTimeUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To line time up with your invoices, calendar, or course catalogue, use that system's exact naming (`client: acme-inc`, not `client: acme`) — joins are literal."
+          }
+        }
+      }
+    },
+    "help.viewAndEditMoments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View and edit Moments in the Log view"
+          }
+        }
+      }
+    },
+    "history.addANote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a note…"
+          }
+        }
+      }
+    },
+    "history.clearTheEndThis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the end — this moment becomes the running timer again, absorbing the gap since it stopped"
+          }
+        }
+      }
+    },
+    "history.deleteMoment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Moment"
+          }
+        }
+      }
+    },
+    "history.deleteThisMoment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this moment?"
+          }
+        }
+      }
+    },
+    "history.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "history.end": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
+          }
+        }
+      }
+    },
+    "history.newTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Timer"
+          }
+        }
+      }
+    },
+    "history.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        }
+      }
+    },
+    "history.reOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-Open"
+          }
+        }
+      }
+    },
+    "history.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    },
+    "history.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "history.saveAsNewTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as New Tally"
+          }
+        }
+      }
+    },
+    "history.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "history.stopThisTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop this timer"
+          }
+        }
+      }
+    },
+    "history.stopTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Timer"
+          }
+        }
+      }
+    },
+    "launcher.createATally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a tally"
+          }
+        }
+      }
+    },
+    "launcher.startWithNoMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with no marks"
+          }
+        }
+      }
+    },
+    "launcher.stopTheRunningTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the running timer"
+          }
+        }
+      }
+    },
+    "log.clearFilter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Filter"
+          }
+        }
+      }
+    },
+    "log.clearFilter2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear filter"
+          }
+        }
+      }
+    },
+    "log.clickToEdit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click to edit"
+          }
+        }
+      }
+    },
+    "log.filterChips": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter chips"
+          }
+        }
+      }
+    },
+    "log.filterClientAOr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter — client:a, or text to search"
+          }
+        }
+      }
+    },
+    "log.keyValueKeepsMoments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key:value keeps moments whose value for that key starts with the text — quote it (key:\"value\") for an exact match; several AND together; other words search marks and notes."
+          }
+        }
+      }
+    },
+    "log.momentsMarkedClickTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moments marked %@: %@ — click × to drop this mark from the filter"
+          }
+        }
+      }
+    },
+    "log.momentsOverlappingThisWindow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moments overlapping this window — click × to show the whole week"
+          }
+        }
+      }
+    },
+    "log.noMomentsMatch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No moments match “%@”"
+          }
+        }
+      }
+    },
+    "log.noMomentsMatchThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No moments match the filter"
+          }
+        }
+      }
+    },
+    "log.noMomentsThisWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No moments this week"
+          }
+        }
+      }
+    },
+    "log.reOpenThisBecomes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-open — this becomes the running timer again, absorbing the gap since it stopped"
+          }
+        }
+      }
+    },
+    "log.removeFromTheFilter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@ from the filter"
+          }
+        }
+      }
+    },
+    "log.saveTheseMarksAs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save these marks as a tally"
+          }
+        }
+      }
+    },
+    "log.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "menu.startWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with %@"
+          }
+        }
+      }
+    },
+    "popoverColorPicker.chooseColor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose color"
+          }
+        }
+      }
+    },
+    "popoverColorPicker.pickColorFromScreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick color from screen"
+          }
+        }
+      }
+    },
+    "rowReorder.dragToReorder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to reorder"
+          }
+        }
+      }
+    },
+    "settings.addQuickMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Quick Mark"
+          }
+        }
+      }
+    },
+    "settings.calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
+    "settings.card": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        }
+      }
+    },
+    "settings.chipsInTheMenu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chips in the menu and on Launcher cards read “+type: review” instead of “+review” — handy when a tally’s quick labels span several keys."
+          }
+        }
+      }
+    },
+    "settings.color": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "settings.colorMarksByValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color marks by value"
+          }
+        }
+      }
+    },
+    "settings.colorsAreSavedPer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors are saved per key: value pair and override the key’s color. Right-click a swatch to go back to the key color."
+          }
+        }
+      }
+    },
+    "settings.colorsAreSavedPerMarkKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors are saved per mark key, so recoloring a key here also changes it in every other tally that uses it."
+          }
+        }
+      }
+    },
+    "settings.colorsBelongToThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors belong to the key, so a new color here shows in every tally that uses it."
+          }
+        }
+      }
+    },
+    "settings.colorsBelongToTheKeyValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors belong to the key: value pair and override the key’s color. Touch and hold a swatch to go back to the key color."
+          }
+        }
+      }
+    },
+    "settings.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "settings.databaseLocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Database Location"
+          }
+        }
+      }
+    },
+    "settings.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "settings.demoMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode"
+          }
+        }
+      }
+    },
+    "settings.demoModeSeededSample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode — seeded sample data, regenerated on every launch"
+          }
+        }
+      }
+    },
+    "settings.eachBreakdownEndsWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each breakdown ends with the time its key can’t place, like “no client”, so the chart adds up to the whole range and missed time stands out. Turn off to chart only the time that carries the key."
+          }
+        }
+      }
+    },
+    "settings.eachDayCardIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each day card in the month view carries the icon of the tally that took the most time that day. Turn off if a month reads cluttered."
+          }
+        }
+      }
+    },
+    "settings.everythingLivesInA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything lives in a database on this device. Export saves every moment, mark, color, and tally as one JSON file."
+          }
+        }
+      }
+    },
+    "settings.everythingLivesInALocalDatabase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything lives in a local database — no server, no account needed. Turn on iCloud sync below to share your data across your devices."
+          }
+        }
+      }
+    },
+    "settings.everythingSyncsThroughYour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything syncs through your iCloud account: moments, mark keys and colors, tallies, and the settings below. End-to-end encrypted — neither Apple nor Street Fortress can read your data."
+          }
+        }
+      }
+    },
+    "settings.exportAsJson": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export as JSON…"
+          }
+        }
+      }
+    },
+    "settings.exportedTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exported to %@"
+          }
+        }
+      }
+    },
+    "settings.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "settings.howManyTalliesThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many tallies the popover lists (0 shows all), in the order from the Tallies tab — drag to reorder there. The rest stay a click away behind a “more…” row."
+          }
+        }
+      }
+    },
+    "settings.icloudSync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync"
+          }
+        }
+      }
+    },
+    "settings.icloudSyncIsntAvailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync isn't available in this build."
+          }
+        }
+      }
+    },
+    "settings.keysAreLowerCased": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keys are lower-cased with spaces turned into “-”. Missing keys are created automatically."
+          }
+        }
+      }
+    },
+    "settings.keysAreLowerCasedAndSpaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keys are lower-cased, and spaces become “-”. A new key is created the first time you use it. %@"
+          }
+        }
+      }
+    },
+    "settings.launcherCard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launcher card"
+          }
+        }
+      }
+    },
+    "settings.launcherCardColor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launcher card color"
+          }
+        }
+      }
+    },
+    "settings.macMenuBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Menu Bar"
+          }
+        }
+      }
+    },
+    "settings.menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu"
+          }
+        }
+      }
+    },
+    "settings.momentsMarkKeysAnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moments, mark keys and colors, tallies, and some settings sync through your iCloud account, end-to-end encrypted. Changes made offline sync when iCloud is reachable."
+          }
+        }
+      }
+    },
+    "settings.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "settings.noSfSymbolWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No SF Symbol with this name"
+          }
+        }
+      }
+    },
+    "settings.notAKnownSf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a known SF Symbols name — the launcher card will show no icon until it is corrected."
+          }
+        }
+      }
+    },
+    "settings.offeredAsOneClick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offered as one-click chips when hovering this tally in the menu or Launcher: click one to start the tally plus that mark. If the tally already carries the same key, the quick mark’s value wins."
+          }
+        }
+      }
+    },
+    "settings.offlineChangesWillSync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline — changes will sync when iCloud is reachable"
+          }
+        }
+      }
+    },
+    "settings.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "settings.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        }
+      }
+    },
+    "settings.pickAColorPer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a color per key: value pair, so e.g. recipe: sourdough and recipe: focaccia look different. Pairs without an override keep their key color."
+          }
+        }
+      }
+    },
+    "settings.quickMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick marks"
+          }
+        }
+      }
+    },
+    "settings.quickStartTallies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick-start tallies"
+          }
+        }
+      }
+    },
+    "settings.saveEveryMomentMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save every moment, mark, color, and tally as a JSON file — an archive of the database above."
+          }
+        }
+      }
+    },
+    "settings.seededSampleDataRegenerated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seeded sample data, regenerated on every demo launch. Your real database and settings are untouched — quit and relaunch without MOMENTTALLY_DEMO to get back to them."
+          }
+        }
+      }
+    },
+    "settings.selectOrAddA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select or add a tally"
+          }
+        }
+      }
+    },
+    "settings.service": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service"
+          }
+        }
+      }
+    },
+    "settings.sfSymbolName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SF Symbol name"
+          }
+        }
+      }
+    },
+    "settings.showKeysOnQuick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show keys on quick label chips"
+          }
+        }
+      }
+    },
+    "settings.showUnmarkedTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show unmarked time"
+          }
+        }
+      }
+    },
+    "settings.status": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "settings.storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage"
+          }
+        }
+      }
+    },
+    "settings.swipeATallyTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe a tally to delete it. Deleting removes only its Launcher card — recorded time keeps its marks."
+          }
+        }
+      }
+    },
+    "settings.symbolName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol name"
+          }
+        }
+      }
+    },
+    "settings.sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        }
+      }
+    },
+    "settings.syncAcrossYourDevices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync across your devices with iCloud — no account setup, end-to-end encrypted. Everything keeps working offline; changes sync in the background."
+          }
+        }
+      }
+    },
+    "settings.syncAcrossYourDevicesWithIcloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync across your devices with iCloud: no account setup, end-to-end encrypted. Everything keeps working offline."
+          }
+        }
+      }
+    },
+    "settings.syncNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Now"
+          }
+        }
+      }
+    },
+    "settings.syncNow2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync now"
+          }
+        }
+      }
+    },
+    "settings.syncedJustNow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced just now"
+          }
+        }
+      }
+    },
+    "settings.syncing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing…"
+          }
+        }
+      }
+    },
+    "settings.tallies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tallies"
+          }
+        }
+      }
+    },
+    "settings.tallyMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tally mark"
+          }
+        }
+      }
+    },
+    "settings.tapThisTallysCard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap this tally’s card in the Launcher to show its quick marks as chips. A chip starts the tally with that mark. If the tally has the same key, the quick mark’s value is used."
+          }
+        }
+      }
+    },
+    "settings.theCardTakesIts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card takes its first mark’s color unless you pick one here. Right-click the swatch to go back. Card colors are saved on this Mac."
+          }
+        }
+      }
+    },
+    "settings.theCardTakesItsFirstMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card takes its first mark’s color unless you pick one here. Touch and hold the swatch to go back. Card colors stay on this device."
+          }
+        }
+      }
+    },
+    "settings.thisWillRemoveThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This will remove the tally. Existing moment marks will be unaffected."
+          }
+        }
+      }
+    },
+    "settings.topDayIcons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top day icons"
+          }
+        }
+      }
+    },
+    "settings.turnOffIcloudSync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn Off iCloud Sync"
+          }
+        }
+      }
+    },
+    "settings.untitled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled"
+          }
+        }
+      }
+    },
+    "settings.useAccentColor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use accent color"
+          }
+        }
+      }
+    },
+    "settings.useIcloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use iCloud"
+          }
+        }
+      }
+    },
+    "settings.useMarkColor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use mark color"
+          }
+        }
+      }
+    },
+    "settings.withNoMarksThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With no marks, the card uses this color. Card colors are saved on this Mac."
+          }
+        }
+      }
+    },
+    "settings.withNoMarksTheCardUses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With no marks, the card uses this color. Card colors stay on this device."
+          }
+        }
+      }
+    },
+    "tagReview.alreadyMarkedSkipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld already marked “%@” — skipped"
+          }
+        }
+      }
+    },
+    "tagReview.approveChanges": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve Changes"
+          }
+        }
+      }
+    },
+    "tagReview.changeOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "change %lld of %lld"
+          }
+        }
+      }
+    },
+    "tagReview.discardThisChange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this change"
+          }
+        }
+      }
+    },
+    "tagReview.dragToMoveDouble": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to move · double-click to edit in the Log"
+          }
+        }
+      }
+    },
+    "tagReview.keyCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld key"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld keys"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.momentCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld moment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld moments"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.moments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(%@ moments)"
+          }
+        }
+      }
+    },
+    "tagReview.momentsTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moments to"
+          }
+        }
+      }
+    },
+    "tagReview.momentsTo2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moments to “%@:”"
+          }
+        }
+      }
+    },
+    "tagReview.move": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@"
+          }
+        }
+      }
+    },
+    "tagReview.newKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New key"
+          }
+        }
+      }
+    },
+    "tagReview.newValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New value"
+          }
+        }
+      }
+    },
+    "tagReview.noMarksInScannedRange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No marks in the scanned range"
+          }
+        }
+      }
+    },
+    "tagReview.nothingStagedDragA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing staged — drag a value (or selected instances) onto another key or value, or stage a rename from a pencil."
+          }
+        }
+      }
+    },
+    "tagReview.ofTheseMomentsAlready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld of these moments already carries a different “%@” mark. Approving leaves it as it is rather than giving it two “%@” marks."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld of these moments already carry a different “%@” mark. Approving leaves them as they are rather than giving them two “%@” marks."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename %@"
+          }
+        }
+      }
+    },
+    "tagReview.renameAValueOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename a value of “%@”"
+          }
+        }
+      }
+    },
+    "tagReview.renameKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename key"
+          }
+        }
+      }
+    },
+    "tagReview.renameMarkKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename mark key “%@”"
+          }
+        }
+      }
+    },
+    "tagReview.renameThisKeyEverywhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename this key everywhere"
+          }
+        }
+      }
+    },
+    "tagReview.renameThisValueEverywhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename this value everywhere"
+          }
+        }
+      }
+    },
+    "tagReview.rescan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescan"
+          }
+        }
+      }
+    },
+    "tagReview.scanning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning…"
+          }
+        }
+      }
+    },
+    "tagReview.stage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage"
+          }
+        }
+      }
+    },
+    "tagReview.staged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld staged change"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld staged changes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.stagesARewriteOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stages a rewrite of %lld scanned moment carrying “%@: %@”. Applied from the Approve Changes pane; moments outside the scanned range keep the old value."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stages a rewrite of %lld scanned moments carrying “%@: %@”. Applied from the Approve Changes pane; moments outside the scanned range keep the old value."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.stagesARewriteOfScannedTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stages a rewrite of %lld scanned moment to “%@”, carrying the color over. Applied from the Approve Changes pane; moments outside the scanned range keep the old key."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Stages a rewrite of %lld scanned moments to “%@”, carrying the color over. Applied from the Approve Changes pane; moments outside the scanned range keep the old key."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReview.stillRunningStopIt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still running — stop it before moving it. Double-click to edit in the Log."
+          }
+        }
+      }
+    },
+    "tagReview.times": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld×"
+          }
+        }
+      }
+    },
+    "tagReview.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to"
+          }
+        }
+      }
+    },
+    "tagReview.valueCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld value"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld values"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tagReviewModel.keptExistingMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld moment kept its existing “%@” mark and was not moved."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld moments kept their existing “%@” mark and were not moved."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "trailingRange.allHistory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All history"
+          }
+        }
+      }
+    },
+    "walkthroughModel.aColorExplosionThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A color explosion — the donut scatters into one-off slices too small to mean anything."
+          }
+        }
+      }
+    },
+    "walkthroughModel.aConsistencyProblemWedding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A consistency problem: wedding-shoot and WeddingShoot count as two, and joins with other systems stop lining up."
+          }
+        }
+      }
+    },
+    "walkthroughModel.aFewRecentMoments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few recent moments say proj, the rest of the week says project. Each chart only sees its own key; history silently splits into two series."
+          }
+        }
+      }
+    },
+    "walkthroughModel.approximateNaming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approximate naming"
+          }
+        }
+      }
+    },
+    "walkthroughModel.driftingKeys": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drifting keys"
+          }
+        }
+      }
+    },
+    "walkthroughModel.fusedFacts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fused facts"
+          }
+        }
+      }
+    },
+    "walkthroughModel.fusedIntoWork": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fused into work:"
+          }
+        }
+      }
+    },
+    "walkthroughModel.hoursGoMissingOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours go missing: only the project half of the week matches — the proj half silently drops out."
+          }
+        }
+      }
+    },
+    "walkthroughModel.mirrorTheExactNames": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror the exact names of systems you join against, letter for letter. Mark Review can merge the strays."
+          }
+        }
+      }
+    },
+    "walkthroughModel.noMarksThisMoment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No marks: this moment can only ever answer “how long?”."
+          }
+        }
+      }
+    },
+    "walkthroughModel.oneFactPerKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One fact per key — project: wedding-shoot, deliverable: album, type: editing — so every question keeps an axis to group by."
+          }
+        }
+      }
+    },
+    "walkthroughModel.oneMarkFusesProject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One mark fuses project, deliverable, and type into a single value — group by any one of them and there is nothing left to join on."
+          }
+        }
+      }
+    },
+    "walkthroughModel.pickKeyNamesOnce": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick key names once and stick to them. Mark Review can merge a drifted key back into one series."
+          }
+        }
+      }
+    },
+    "walkthroughModel.tidierLookingButIncoherent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidier-looking but incoherent: broad questions like “how much meeting time across all projects?” have nothing left to join on."
+          }
+        }
+      }
+    },
+    "walkthroughModel.unboundedValues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbounded values"
+          }
+        }
+      }
+    },
+    "walkthroughModel.valuesBecomeWhateverGot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values become whatever got typed in the moment — keyboard mash that mirrors nothing — so no two moments agree and nothing accumulates."
+          }
+        }
+      }
+    },
+    "walkthroughModel.valuesShouldMirrorSomething": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values should mirror something — a deliverable, an invoice, a system you join against. deliverable: invoice-1041 is great; if it helps you stay organized across systems, go with it. Mash that mirrors nothing belongs in the note."
+          }
+        }
+      }
+    },
+    "walkthroughModel.weddingShootAndWeddingshoot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wedding-shoot and WeddingShoot are the same project to you, but joins are exact — the charts count them as two."
+          }
+        }
+      }
+    },
+    "walkthroughModel.wentToProj": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "went to proj:"
+          }
+        }
+      }
+    },
+    "walkthroughModel.withTheseMarksThis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With these marks, this timer can be found by %@."
+          }
+        }
+      }
+    },
+    "walkthroughPersona.offTheClock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off the Clock"
+          }
+        }
+      }
+    },
+    "walkthroughPersona.pickSomethingReadableLike": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick something readable like %@"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

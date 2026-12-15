@@ -22,10 +22,10 @@ struct IOSStarterTalliesPage: View {
 
     var body: some View {
         IOSWalkthroughPage(page: .create,
-                           title: replay ? "Starter Tallies" : "Create your first Tallies",
+                           title: replay ? "Starter Tallies" : String(localized: .starterTalliesCreateYourFirstTallies),
                            subtitle: replay
-                               ? "Four ways people run Moment Tally. On a first run, this page turns them into real one-tap tallies."
-                               : "Four ways people run Moment Tally. Open one, make it yours — it becomes a real one-tap tally, quick marks and all.") {
+                               ? String(localized: .starterTalliesFourWaysPeopleRun)
+                               : String(localized: .starterTalliesFourWaysPeopleRunMomentTally)) {
             VStack(alignment: .leading, spacing: 12) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 12, alignment: .top)],
                           spacing: 12) {
@@ -34,8 +34,8 @@ struct IOSStarterTalliesPage: View {
                     }
                 }
                 Text(replay
-                     ? "Your tallies stay as they are on a replay — manage them from the ⋯ menu's Tallies."
-                     : "You can add as many tallies as you'd like later, from the ⋯ menu's Tallies.")
+                     ? String(localized: .starterTalliesYourTalliesStayAs)
+                     : String(localized: .starterTalliesYouCanAddAs))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -110,13 +110,13 @@ struct IOSStarterTalliesPage: View {
         .buttonStyle(.plain)
         .disabled(replay)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(set != nil ? "Added" : "")
-        .accessibilityHint(replay ? "" : (set != nil ? "Edits this tally" : "Creates this tally"))
+        .accessibilityValue(set != nil ? String(localized: .starterTalliesAdded) : "")
+        .accessibilityHint(replay ? "" : (set != nil ? String(localized: .starterTalliesEditsThisTally) : String(localized: .starterTalliesCreatesThisTally)))
     }
 
     /// A non-interactive rendition of the launcher's quick-mark chip.
     private func quickChip(_ text: String, color: Color) -> some View {
-        Text("+\(text)")
+        Text(verbatim: "+\(text)")
             .font(.caption2)
             .foregroundStyle(.primary)
             .lineLimit(1)
@@ -151,11 +151,11 @@ private struct IOSStarterTallyEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Tally name", text: $name, prompt: Text(persona.nameHint))
+                    TextField(String(localized: .starterTalliesTallyName), text: $name, prompt: Text(persona.nameHint))
                         .font(.body.weight(.medium))
                 } footer: {
                     if trimmedName.isEmpty {
-                        Button("Use “\(persona.nameExample)”") { name = persona.nameExample }
+                        Button(String(localized: .starterTalliesUse(persona.nameExample))) { name = persona.nameExample }
                             .font(.footnote)
                     }
                 }
@@ -164,19 +164,19 @@ private struct IOSStarterTallyEditor: View {
                         rowEditor($row)
                     }
                     .onDelete { rows.remove(atOffsets: $0) }
-                    Button("Add Mark", systemImage: "plus") {
+                    Button(String(localized: .commonAddMark), systemImage: "plus") {
                         rows.append(StarterTallyRow(key: "", value: "",
                                                     color: WalkthroughModel.keyColor("")))
                     }
                 } header: {
-                    Text("Marks")
+                    Text(.commonMarks)
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         if rows.contains(where: { $0.example != nil && $0.trimmedValue.isEmpty }) {
-                            Text("The grey values are examples — type your own.")
+                            Text(.starterTalliesTheGreyValuesAre)
                         }
                         if rows.contains(where: \.valueless) {
-                            Text("Blank mark values are fine — the tally will prompt for them when starting a timer.")
+                            Text(.starterTalliesBlankMarkValuesAre)
                         }
                     }
                 }
@@ -185,25 +185,25 @@ private struct IOSStarterTallyEditor: View {
                         rowEditor($row)
                     }
                     .onDelete { quickRows.remove(atOffsets: $0) }
-                    Button("Add Quick Mark", systemImage: "plus") {
+                    Button(String(localized: .starterTalliesAddQuickMark), systemImage: "plus") {
                         quickRows.append(StarterTallyRow(
                             key: WalkthroughPersona.quickKey, value: "",
                             color: WalkthroughModel.keyColor(WalkthroughPersona.quickKey)))
                     }
                 } header: {
-                    Text("Quick marks")
+                    Text(.starterTalliesQuickMarks)
                 } footer: {
-                    Text("Offered on the tally's card as one-tap swap-ins — a shared key means they swap with each other.")
+                    Text(.starterTalliesOfferedOnTheTallys)
                 }
             }
             .navigationTitle(persona.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(String(localized: .commonCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isEditing ? "Save" : "Add", action: add)
+                    Button(isEditing ? String(localized: .starterTalliesSave) : String(localized: .starterTalliesAdd), action: add)
                         .disabled(trimmedName.isEmpty)
                 }
             }
@@ -216,9 +216,9 @@ private struct IOSStarterTallyEditor: View {
         let flagged = invalidRows.contains(row.wrappedValue.id)
             && row.wrappedValue.trimmedKey.isEmpty
         return HStack(spacing: 8) {
-            ColorPicker("Color", selection: row.color, supportsOpacity: false)
+            ColorPicker(String(localized: .commonColor), selection: row.color, supportsOpacity: false)
                 .labelsHidden()
-            TextField("key", text: row.key)
+            TextField(String(localized: .commonKey2), text: row.key)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .frame(width: LabelEditorStyle.keyFieldWidth)
@@ -226,8 +226,8 @@ private struct IOSStarterTallyEditor: View {
                 .overlay(RoundedRectangle(cornerRadius: 5)
                     .strokeBorder(.red, lineWidth: 1)
                     .opacity(flagged ? 1 : 0))
-            Text(":").foregroundStyle(.secondary)
-            TextField("value", text: row.value,
+            Text(verbatim: ":").foregroundStyle(.secondary)
+            TextField(String(localized: .commonValue2), text: row.value,
                       prompt: row.wrappedValue.example.map { Text($0) })
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

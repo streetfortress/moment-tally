@@ -33,7 +33,7 @@ struct IOSMomentEditorSheet: View {
             }
             // Drafts belong to one span: a re-anchor starts fresh ones.
             .id(span.id)
-            .navigationTitle(current.isRunning ? "Running Moment" : "Edit Moment")
+            .navigationTitle(current.isRunning ? String(localized: .momentEditorRunningMoment) : String(localized: .commonEditMoment))
             .navigationBarTitleDisplayMode(.inline)
         }
         // Glass at the medium detent lets the grid behind show through the

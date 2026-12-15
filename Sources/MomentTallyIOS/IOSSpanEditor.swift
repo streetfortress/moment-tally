@@ -20,7 +20,7 @@ package struct IOSSpanEditorSheet: View {
             } else {
                 // The session died under the sheet (a sync refresh dropping
                 // the span, say); nothing to edit.
-                ContentUnavailableView("Nothing to edit",
+                ContentUnavailableView(String(localized: .spanEditorNothingToEdit),
                                        systemImage: "circle.dashed")
             }
         }
@@ -30,20 +30,20 @@ package struct IOSSpanEditorSheet: View {
         @Bindable var session = session
         return Form {
             MarkRowsSection(rows: $session.tagDrafts) { commit() }
-            Section("Note") {
-                TextField("Add a note…", text: $session.noteDraft, axis: .vertical)
+            Section(String(localized: .spanEditorNote)) {
+                TextField(String(localized: .commonAddANote), text: $session.noteDraft, axis: .vertical)
                     .lineLimit(1...4)
                     .onSubmit { commit() }
             }
         }
-        .navigationTitle("Edit Moment")
+        .navigationTitle(String(localized: .commonEditMoment))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { model.cancelEditing() }
+                Button(String(localized: .commonCancel)) { model.cancelEditing() }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button("Done") { Task { await model.finishEditing() } }
+                Button(String(localized: .commonDone)) { Task { await model.finishEditing() } }
                     .disabled(model.isBusy)
             }
             ToolbarItem(placement: .topBarTrailing) {

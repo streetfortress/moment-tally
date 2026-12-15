@@ -25,7 +25,7 @@ package struct WalkthroughPersona: Identifiable {
 
     /// The editor's name-field prompt: a directive nudge toward a readable,
     /// chart-legend-friendly set name, phrased around the example labels.
-    package var nameHint: String { "Pick something readable like \(nameExample)" }
+    package var nameHint: String { String(localized: .walkthroughPersonaPickSomethingReadableLike(nameExample)) }
 
     /// The conventional quick-label key — adopted outright on page 6.
     package static let quickKey = "type"
@@ -60,7 +60,7 @@ package struct WalkthroughPersona: Identifiable {
                                          ("type", "editing")]),
         WalkthroughPersona(name: "Leisure", symbol: "sofa",
                            rows: [],
-                           nameExample: "Off the Clock",
+                           nameExample: String(localized: .walkthroughPersonaOffTheClock),
                            quickLabels: [("book", "the-wayfinder"),
                                          ("game", "baldurs-gate"),
                                          ("show", "ted-lasso")]),

@@ -33,14 +33,14 @@ struct IOSMarksPage: View {
     private var anim: Animation? { reduceMotion ? nil : .snappy }
 
     var body: some View {
-        IOSWalkthroughPage(page: .marks, title: "A timer is nothing without its marks",
-                           subtitle: "No folders, no project tree — a timer records a stretch of time plus key: value marks and notes. This one is live: try it.") {
+        IOSWalkthroughPage(page: .marks, title: String(localized: .walkthroughATimerIsNothing),
+                           subtitle: String(localized: .walkthroughNoFoldersNoProject)) {
             VStack(alignment: .leading, spacing: 14) {
                 mockTimerCard
                 Text(walkthrough.mockupSummary)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                Text("You can always start a blank timer and mark it later, if you want.")
+                Text(.walkthroughYouCanAlwaysStart)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -51,20 +51,20 @@ struct IOSMarksPage: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(runningSince == nil ? "Stopped" : "Running")
+                    Text(runningSince == nil ? String(localized: .walkthroughStopped) : String(localized: .commonRunning))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     elapsedText
                 }
                 Spacer(minLength: 0)
-                Button(editing ? "Close Editor" : "Edit Marks and Note",
+                Button(editing ? String(localized: .walkthroughCloseEditor) : String(localized: .walkthroughEditMarksAndNote),
                        systemImage: "pencil") {
                     editing ? cancelEditing() : beginEditing()
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.circle)
-                Button(runningSince == nil ? "Start Again" : "Stop",
+                Button(runningSince == nil ? String(localized: .walkthroughStartAgain) : String(localized: .commonStop),
                        systemImage: runningSince == nil ? "play.fill" : "stop.fill",
                        action: toggleTimer)
                     .labelStyle(.iconOnly)
@@ -73,7 +73,7 @@ struct IOSMarksPage: View {
                     .tint(runningSince == nil ? nil : .orange)
             }
             if walkthrough.mockupLabels.isEmpty {
-                Text("No marks")
+                Text(.commonNoMarks)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -137,7 +137,7 @@ struct IOSMarksPage: View {
             tagDrafts.removeAll { $0.key == label.key && $0.value == label.value }
         } label: {
             HStack(spacing: 5) {
-                Text("\(label.key): \(label.value)")
+                Text(verbatim: "\(label.key): \(label.value)")
                 Image(systemName: "xmark")
                     .font(.caption2.weight(.bold))
                     .opacity(0.7)
@@ -150,8 +150,8 @@ struct IOSMarksPage: View {
             .foregroundStyle(color.contrastingTextColor)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(label.key): \(label.value)")
-        .accessibilityHint("Removes this mark")
+        .accessibilityLabel(Text(verbatim: "\(label.key): \(label.value)"))
+        .accessibilityHint(String(localized: .walkthroughRemovesThisMark))
     }
 
     /// The real editor's rows, minus the color picker — that writes the
@@ -162,21 +162,21 @@ struct IOSMarksPage: View {
             ForEach($tagDrafts) { $tag in
                 HStack(spacing: 6) {
                     TagColorChip(color: WalkthroughModel.color(key: tag.key, value: tag.value))
-                    TextField("key", text: $tag.key)
+                    TextField(String(localized: .commonKey2), text: $tag.key)
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.keyFieldWidth)
                         .focused($focusedField, equals: .key(tag.id))
                         .onSubmit(commitEdits)
-                    Text(":").foregroundStyle(.secondary)
-                    TextField("value", text: $tag.value)
+                    Text(verbatim: ":").foregroundStyle(.secondary)
+                    TextField(String(localized: .commonValue2), text: $tag.value)
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .value(tag.id))
                         .onSubmit(commitEdits)
-                    Button("Remove Mark", systemImage: "minus.circle.fill", role: .destructive) {
+                    Button(String(localized: .walkthroughRemoveMark), systemImage: "minus.circle.fill", role: .destructive) {
                         // Read the id first — reading the binding inside
                         // the predicate re-enters the array's exclusive
                         // access and traps.
@@ -189,18 +189,18 @@ struct IOSMarksPage: View {
                     .buttonStyle(.borderless)
                 }
             }
-            Button("Add Mark", systemImage: "plus") {
+            Button(String(localized: .commonAddMark), systemImage: "plus") {
                 tagDrafts.append(TagRow())
             }
             .buttonStyle(.borderless)
-            TextField("Add a note…", text: $noteDraft)
+            TextField(String(localized: .commonAddANote), text: $noteDraft)
                 .textFieldStyle(.roundedBorder)
                 .focused($focusedField, equals: .note)
                 .onSubmit(saveEdits)
             HStack {
                 Spacer()
-                Button("Cancel", action: cancelEditing)
-                Button("Done", action: saveEdits)
+                Button(String(localized: .commonCancel), action: cancelEditing)
+                Button(String(localized: .commonDone), action: saveEdits)
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -237,11 +237,11 @@ struct IOSAggregatePage: View {
     @Bindable var walkthrough: WalkthroughModel
 
     var body: some View {
-        IOSWalkthroughPage(page: .aggregate, title: "Marks group up",
-                           subtitle: "This is what a typical week of marked moments looks like. See where time was spent simply by grouping these marks together.") {
+        IOSWalkthroughPage(page: .aggregate, title: String(localized: .walkthroughMarksGroupUp),
+                           subtitle: String(localized: .walkthroughThisIsWhatA)) {
             VStack(alignment: .leading, spacing: 18) {
                 IOSMiniCharts(walkthrough: walkthrough)
-                Text("Colors follow marks around: the same color on the marks and in the charts. Customize colors to your liking in Settings!")
+                Text(.walkthroughColorsFollowMarksAround)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                 weekList
@@ -251,7 +251,7 @@ struct IOSAggregatePage: View {
 
     private var weekList: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("The week")
+            Text(.walkthroughTheWeek)
                 .font(.subheadline.weight(.semibold))
             let byDay = Dictionary(grouping: walkthrough.spans, by: \.day)
             ForEach(byDay.keys.sorted(), id: \.self) { day in
@@ -305,13 +305,13 @@ struct IOSMiniCharts: View {
                 if walkthrough.groupableKeys.count <= 4 {
                     groupPicker.pickerStyle(.segmented)
                 } else {
-                    LabeledContent("Group by") {
+                    LabeledContent(String(localized: .walkthroughGroupBy)) {
                         groupPicker.pickerStyle(.menu)
                     }
                     .font(.callout)
                 }
             } else {
-                (Text("Grouped by ").foregroundStyle(.secondary)
+                (Text(.walkthroughGroupedBy).foregroundStyle(.secondary)
                     + Text(key).fontWeight(.semibold))
                     .font(.caption)
             }
@@ -326,7 +326,7 @@ struct IOSMiniCharts: View {
     }
 
     private var groupPicker: some View {
-        Picker("Group by", selection: animatedGroupKey) {
+        Picker(String(localized: .walkthroughGroupBy), selection: animatedGroupKey) {
             ForEach(walkthrough.groupableKeys, id: \.self) { key in
                 Text(key).tag(key)
             }
@@ -343,7 +343,7 @@ struct IOSMiniCharts: View {
     private func donut(_ totals: [SeriesTotal], colors: [String: Color]) -> some View {
         let missing = walkthrough.missingSeconds(for: key)
         return Chart(totals) { item in
-            SectorMark(angle: .value("Time", item.seconds),
+            SectorMark(angle: .value(String(localized: .walkthroughTime), item.seconds),
                        innerRadius: .ratio(0.62),
                        angularInset: 1.5)
                 .foregroundStyle(colors[item.label] ?? .gray)
@@ -354,10 +354,10 @@ struct IOSMiniCharts: View {
         .overlay {
             if missing > 0 {
                 VStack(spacing: 0) {
-                    Text("time missing")
+                    Text(.walkthroughTimeMissing)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text("~\(Int((missing / 3600).rounded()))h")
+                    Text(.walkthroughAbout(Int((missing / 3600).rounded())))
                         .font(.subheadline.monospacedDigit().weight(.semibold))
                 }
             }
@@ -381,7 +381,7 @@ struct IOSMiniCharts: View {
                 }
             }
             if totals.count > 8 {
-                Text("+\(totals.count - 8) more")
+                Text(.walkthroughPlusMore(totals.count - 8))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -391,8 +391,8 @@ struct IOSMiniCharts: View {
 
     private func dailyBar(colors: [String: Color]) -> some View {
         Chart(walkthrough.dailyTotals(by: key)) { item in
-            BarMark(x: .value("Day", item.day, unit: .day),
-                    y: .value("Hours", item.seconds / 3600))
+            BarMark(x: .value(String(localized: .walkthroughDay), item.day, unit: .day),
+                    y: .value(String(localized: .walkthroughHours), item.seconds / 3600))
                 .foregroundStyle(colors[item.label] ?? .gray)
                 .cornerRadius(2)
         }
@@ -420,33 +420,33 @@ struct IOSSchemesPage: View {
 
     private static let schemes: [Scheme] = [
         Scheme(keys: ["book"],
-               caption: "A simple 'book' mark can track any number of books."),
+               caption: String(localized: .walkthroughASimpleBookMark)),
         Scheme(keys: ["project", "type"],
-               caption: "Two marks can cover most general types of work."),
+               caption: String(localized: .walkthroughTwoMarksCanCover)),
         Scheme(keys: ["project", "deliverable", "client", "type"],
-               caption: "Four marks can cover complex workflows."),
+               caption: String(localized: .walkthroughFourMarksCanCover)),
     ]
 
     @State private var schemeIndex = 0
 
     var body: some View {
-        IOSWalkthroughPage(page: .schemes, title: "Marking schemes",
-                           subtitle: "Don't overcomplicate it — a timer that accumulates half a dozen or more marks gets complicated fast.") {
+        IOSWalkthroughPage(page: .schemes, title: String(localized: .walkthroughMarkingSchemes),
+                           subtitle: String(localized: .walkthroughDontOvercomplicateItA)) {
             VStack(alignment: .leading, spacing: 16) {
                 rotatingSchemes
-                Text("Things will pop up that feel like they should be a mark but don't fit your scheme — write those as notes instead:")
+                Text(.walkthroughThingsWillPopUp)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 dilemmaCard
                 Label {
-                    Text("Mark Review shows when notes develop a trend — problem: this, problem: that. If you notice that happening, it's okay to add to your scheme. Decide what works best in your workflow.")
+                    Text(.walkthroughMarkReviewShowsWhen)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } icon: {
                     Image(systemName: "stethoscope")
                         .foregroundStyle(.tint)
                 }
-                Text("Moment Tally lets you save custom marking schemes as Tallies — that's next.")
+                Text(.walkthroughMomentTallyLetsYou)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -487,15 +487,15 @@ struct IOSSchemesPage: View {
 
     private var dilemmaCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("“I'm editing the wedding album but went down a rabbit hole recovering the second shooter's corrupted memory card — should I mark it problem: corrupted-card?”")
+            Text(.walkthroughImEditingTheWedding)
                 .font(.callout.italic())
                 .foregroundStyle(.secondary)
-            (Text("No — ").fontWeight(.semibold)
-                + Text("this information is better suited for a Note. Notes stick with the moment, so the context is preserved without complicating the scheme."))
+            (Text(.walkthroughNo).fontWeight(.semibold)
+                + Text(.walkthroughThisInformationIsBetter))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("1:12:07")
+                Text(verbatim: "1:12:07")
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.tertiary)
                 VStack(alignment: .leading, spacing: 3) {
@@ -505,7 +505,7 @@ struct IOSSchemesPage: View {
                         TagPill(key: "deliverable", value: "album",
                                 color: WalkthroughModel.color(key: "deliverable", value: "album"))
                     }
-                    Text("Rabbit hole: recovering the corrupted memory card.")
+                    Text(.walkthroughRabbitHoleRecoveringThe)
                         .font(.caption)
                         .italic()
                         .foregroundStyle(.secondary)
@@ -519,7 +519,7 @@ struct IOSSchemesPage: View {
 
     private func keyPill(_ key: String) -> some View {
         let color = WalkthroughModel.keyColor(key)
-        return Text("\(key):")
+        return Text(verbatim: "\(key):")
             .font(.callout.weight(.medium))
             .lineLimit(1)
             .padding(.horizontal, 10)
@@ -542,8 +542,8 @@ struct IOSSmellsPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            IOSWalkthroughPage(page: .smells, title: "Why schemes fail",
-                               subtitle: "Four ways a marking scheme goes wrong — Moment Tally helps you dodge all of these by defining your marks up front. Tap a card to corrupt the week; tap it again and the charts heal.") {
+            IOSWalkthroughPage(page: .smells, title: String(localized: .walkthroughWhySchemesFail),
+                               subtitle: String(localized: .walkthroughFourWaysAMarking)) {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 10) {
                         IOSMiniCharts(walkthrough: walkthrough,
@@ -569,7 +569,7 @@ struct IOSSmellsPage: View {
             smellDetail(smell)
         } else {
             Label {
-                Text("A healthy scheme: every mark lands in a slice, and both charts tell one story.")
+                Text(.walkthroughAHealthySchemeEvery)
                     .foregroundStyle(.secondary)
             } icon: {
                 Image(systemName: "checkmark.circle")
@@ -584,7 +584,7 @@ struct IOSSmellsPage: View {
         switch smell {
         case .fusedFacts:
             VStack(alignment: .leading, spacing: 6) {
-                Text("“How much meeting time across all projects?”")
+                Text(.walkthroughHowMuchMeetingTime)
                     .font(.caption.weight(.semibold))
                 FlowLayout(spacing: 4) {
                     ForEach(walkthrough.fusedExamples, id: \.self) { label in
@@ -592,14 +592,14 @@ struct IOSSmellsPage: View {
                                 color: WalkthroughModel.color(key: label.key, value: label.value))
                     }
                 }
-                Text("These meetings sit greyed in the charts — fused inside work:, where type: meeting can't match them.")
+                Text(.walkthroughTheseMeetingsSitGreyed)
                     .font(.caption)
                     .foregroundStyle(.red)
             }
         case .driftingKeys:
             let pct = Int((walkthrough.missingSeconds(for: "project")
                 / max(walkthrough.weekTotalSeconds, 1) * 100).rounded())
-            Text("You queried project: — but \(pct)% of your time was accidentally marked proj:. It rides along here greyed out as missing time; the real History tab would simply drop it.")
+            Text(.walkthroughYouQueriedProjectBut(pct))
                 .font(.caption)
                 .foregroundStyle(.red)
         default:
@@ -646,7 +646,7 @@ struct IOSSmellsPage: View {
                         }
                     }
                 }
-                (Text("Fix  ").foregroundStyle(.tint).bold() + Text(smell.fix))
+                (Text(.walkthroughFix).foregroundStyle(.tint).bold() + Text(smell.fix))
                     .font(.caption)
                     .foregroundStyle(.primary)
             }
@@ -667,7 +667,7 @@ struct IOSSmellsPage: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
-        .accessibilityHint(active ? "Heals the week" : "Corrupts the week")
+        .accessibilityHint(active ? String(localized: .walkthroughHealsTheWeek) : String(localized: .walkthroughCorruptsTheWeek))
     }
 }
 
@@ -700,12 +700,12 @@ struct IOSTalliesConceptPage: View {
 
     var body: some View {
         IOSWalkthroughPage(page: .tallies, title: "Tallies",
-                           subtitle: "Save your marking scheme as named tallies that start with one tap. This mock tally wears all three moving parts — it's live, tap around.") {
+                           subtitle: String(localized: .walkthroughSaveYourMarkingScheme)) {
             VStack(alignment: .leading, spacing: 18) {
                 mockCard
                 preview
                 legend
-                Text("A tally can even be nothing but quick marks — a tidy home for hobbies: book:, game:, show:. Up next: create your own.")
+                Text(.walkthroughATallyCanEven)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -718,7 +718,7 @@ struct IOSTalliesConceptPage: View {
                 start(applying: nil)
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Client Rebrand")
+                    Text(.walkthroughClientRebrand)
                         .font(.headline)
                     FlowLayout(spacing: 4) {
                         badge(1).padding(.trailing, 2)
@@ -734,16 +734,16 @@ struct IOSTalliesConceptPage: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Client Rebrand")
-            .accessibilityHint("Starts with the tally's marks")
+            .accessibilityLabel(String(localized: .walkthroughClientRebrand))
+            .accessibilityHint(String(localized: .walkthroughStartsWithTheTallys))
             FlowLayout(spacing: 6) {
                 badge(3).padding(.trailing, 2)
                 ForEach(Self.quicks, id: \.self) { quick in
-                    Button("+\(quick.value)") { start(applying: quick) }
+                    Button(action: { start(applying: quick) }) { Text(verbatim: "+\(quick.value)") }
                         .buttonStyle(QuickLabelChipStyle(
                             color: WalkthroughModel.color(key: quick.key, value: quick.value),
                             filled: applied == quick))
-                        .accessibilityLabel("Start with \(quick.key): \(quick.value)")
+                        .accessibilityLabel(String(localized: .walkthroughStartWith(quick.key, quick.value)))
                 }
             }
         }
@@ -762,7 +762,7 @@ struct IOSTalliesConceptPage: View {
     }
 
     private func badge(_ number: Int) -> some View {
-        Text("\(number)")
+        Text(verbatim: "\(number)")
             .font(.caption2.weight(.bold).monospacedDigit())
             .frame(width: 17, height: 17)
             .background(Circle().strokeBorder(Color.accentColor, lineWidth: 1))
@@ -772,11 +772,11 @@ struct IOSTalliesConceptPage: View {
     private var legend: some View {
         VStack(alignment: .leading, spacing: 12) {
             legendRow(1, "Baked-in marks",
-                      "The tally's main marks. Tapping the card starts a timer with just the tally's own marks.")
+                      String(localized: .walkthroughTheTallysMainMarks))
             legendRow(2, "A valueless mark",
-                      "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then just type or paste the value when starting a timer.")
-            legendRow(3, "Quick marks",
-                      "An optional extra mark as you start. Useful for dividing up time into sub categories.")
+                      String(localized: .walkthroughSometimesYouDontKnow))
+            legendRow(3, String(localized: .starterTalliesQuickMarks),
+                      String(localized: .walkthroughAnOptionalExtraMark))
         }
     }
 
@@ -798,14 +798,14 @@ struct IOSTalliesConceptPage: View {
     /// field — typing into it proves the prompt-per-start workflow.
     private var preview: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("One tap starts:")
+            Text(.walkthroughOneTapStarts)
                 .font(.caption)
                 .foregroundStyle(.secondary)
             FlowLayout(spacing: 4) {
                 previewPill(key: Self.baked.key, value: Self.baked.value)
                 HStack(spacing: 3) {
-                    Text("\(Self.valuelessKey):")
-                    TextField("logo-v2", text: $valueDraft)
+                    Text(verbatim: "\(Self.valuelessKey):")
+                    TextField(String(localized: .walkthroughLogoV2), text: $valueDraft)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($valueFocused)
@@ -857,24 +857,24 @@ struct IOSSurfacesPage: View {
 
     private static let surfaces: [Surface] = [
         Surface(symbol: "square.grid.2x2", name: "Launch",
-                blurb: "Saved tallies as one-tap cards, plus your running timers — stop them, add notes, or change marks on the fly."),
+                blurb: String(localized: .walkthroughSavedTalliesAsOne)),
         Surface(symbol: "list.bullet.rectangle", name: "Log",
-                blurb: "Review and freely edit moments after the fact: because real work overlaps, gets interrupted, and needs correcting."),
+                blurb: String(localized: .walkthroughReviewAndFreelyEdit)),
         Surface(symbol: "calendar", name: "Calendar",
-                blurb: "Your week laid out hour by hour. Overlapping timers share columns, so multitasking is visible instead of hidden."),
+                blurb: String(localized: .walkthroughYourWeekLaidOut)),
         Surface(symbol: "chart.pie", name: "History",
-                blurb: "Visualize your moments with group-by based aggregations."),
+                blurb: String(localized: .walkthroughVisualizeYourMomentsWith)),
         Surface(symbol: "pencil.line", name: "Marks",
-                blurb: "Merge drifted keys and stray values, under History. Catch these outliers and correct them before they impact downstream."),
+                blurb: String(localized: .walkthroughMergeDriftedKeysAnd)),
         Surface(symbol: TagSet.markSymbol, name: "Tallies",
-                blurb: "Name and edit the tallies behind one-tap timers, from the ⋯ menu. Set up quick marks to fit your workflow."),
+                blurb: String(localized: .walkthroughNameAndEditThe)),
         Surface(symbol: "gear", name: "Settings",
-                blurb: "Sync, colors, and everything else, also in the ⋯ menu."),
+                blurb: String(localized: .walkthroughSyncColorsAndEverything)),
     ]
 
     var body: some View {
-        IOSWalkthroughPage(page: .surfaces, title: "Where things live",
-                           subtitle: "Everything you just did in miniature has a real place in the app.") {
+        IOSWalkthroughPage(page: .surfaces, title: String(localized: .walkthroughWhereThingsLive),
+                           subtitle: String(localized: .walkthroughEverythingYouJustDid)) {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Self.surfaces) { surface in
                     HStack(alignment: .top, spacing: 12) {
@@ -900,13 +900,13 @@ struct IOSSurfacesPage: View {
                     .accessibilityElement(children: .combine)
                 }
                 Link(destination: URL(string: "https://moment-tally.com/docs/marks")!) {
-                    Label("Read the full marking guide", systemImage: "book")
+                    Label(String(localized: .walkthroughReadTheFullMarking), systemImage: "book")
                 }
                 .font(.callout)
                 .padding(.top, 4)
                 Text(replay
-                     ? "Replay the tour any time from Help."
-                     : "Tap Get Started to finish — you'll land on the launcher, with whatever tallies you just created ready to start.")
+                     ? String(localized: .walkthroughReplayTheTourAny)
+                     : String(localized: .walkthroughTapGetStartedTo))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }

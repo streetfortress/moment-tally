@@ -26,7 +26,7 @@ jobs:
       # supply it) and no sqlite3.h (GRDB compiles against the system
       # SQLite on Linux).
       - name: Install build deps
-        run: apt-get update -qq && apt-get install -y -qq nodejs libsqlite3-dev
+        run: apt-get update -qq && apt-get install -y -qq nodejs libsqlite3-dev python3
       - uses: actions/checkout@v6
       # The manifest drops the app layer off-Mac (Package.swift's
       # `#if os(macOS)`), so the test step below never opens two thirds of
@@ -60,6 +60,12 @@ jobs:
           fi
           find . -name '*.swift' -not -path './.build/*' -print0 \
             | xargs -0 -n1 -P4 swiftc -parse
+      # The strings check (#326): no user-facing literal in the Swift
+      # sources, every catalog entry manual, English-valued and referenced
+      # by its generated symbol. Run here because the app layer never
+      # compiles on Linux, so this is the only check the catalogs get.
+      - name: Strings (catalogs and sources agree)
+        run: python3 scripts/check-strings.py
       # No dependency cache: GRDB is the only real fetch, and the runner
       # has no cache server wired up — revisit if this job gets slow.
       - name: Test (core + CLI + MomentTallyCoreTests)

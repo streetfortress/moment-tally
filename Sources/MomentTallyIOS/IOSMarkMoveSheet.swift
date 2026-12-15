@@ -54,14 +54,14 @@ struct IOSMarkMoveSheet: View {
             Form {
                 Section {
                     HStack(spacing: 6) {
-                        Text("Move \(count) \(count == 1 ? "moment" : "moments") marked")
+                        Text(.markMoveMoveMarked(count))
                         TagPill(key: request.key, value: request.value,
                                 color: model.tagColor(for: request.key, value: request.value))
                     }
                 }
-                Section("To Key") {
+                Section(String(localized: .markMoveToKey)) {
                     HStack {
-                        TextField("Key", text: $toKey)
+                        TextField(String(localized: .commonKey), text: $toKey)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         Menu {
@@ -69,13 +69,13 @@ struct IOSMarkMoveSheet: View {
                                 Button(key) { toKey = key }
                             }
                         } label: {
-                            Label("Existing keys", systemImage: "chevron.up.chevron.down")
+                            Label(String(localized: .markMoveExistingKeys), systemImage: "chevron.up.chevron.down")
                                 .labelStyle(.iconOnly)
                         }
                     }
                 }
                 Section {
-                    TextField("Value", text: $toValue)
+                    TextField(String(localized: .commonValue), text: $toValue)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     if !values.isEmpty {
@@ -95,25 +95,25 @@ struct IOSMarkMoveSheet: View {
                                         }
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Use \(value)")
+                                .accessibilityLabel(String(localized: .markMoveUse(value)))
                             }
                         }
                         .padding(.vertical, 4)
                     }
                 } header: {
-                    Text("Value")
+                    Text(.commonValue)
                 } footer: {
                     Text(footer)
                 }
             }
-            .navigationTitle("Move")
+            .navigationTitle(String(localized: .commonMove))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(String(localized: .commonCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Stage") { stage() }
+                    Button(String(localized: .commonStage)) { stage() }
                         .disabled(normalizedKey.isEmpty || isNoOp || count == 0)
                 }
             }
@@ -122,15 +122,15 @@ struct IOSMarkMoveSheet: View {
     }
 
     private var footer: String {
-        if isNoOp { return "Pick another key or value." }
+        if isNoOp { return String(localized: .markMovePickAnotherKeyOr) }
         let existing = model.review.keyStats.first { $0.key == normalizedKey }?
             .values.contains { $0.value == trimmedValue } ?? false
         if existing {
-            return "Merges into “\(normalizedKey): \(trimmedValue)”, which already exists."
+            return String(localized: .markMoveMergesIntoWhichAlready(normalizedKey, trimmedValue))
         }
         return model.tagDefinitions.contains { $0.key == normalizedKey }
-            ? "A new value under “\(normalizedKey)”."
-            : "Creates the key “\(normalizedKey)” on approval."
+            ? String(localized: .markMoveANewValueUnder(normalizedKey))
+            : String(localized: .markMoveCreatesTheKeyOn(normalizedKey))
     }
 
     private func stage() {

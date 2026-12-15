@@ -223,7 +223,7 @@ struct LauncherSurface: View {
             Button {
                 endArranging()
             } label: {
-                Label("Done", systemImage: "checkmark")
+                Label(String(localized: .commonDone), systemImage: "checkmark")
                     .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.borderedProminent)
@@ -257,7 +257,7 @@ struct LauncherSurface: View {
     private var runningSection: some View {
         if !model.activeTimers.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Running")
+                Text(.commonRunning)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 ForEach(model.activeTimers) { timer in
@@ -281,7 +281,7 @@ struct LauncherSurface: View {
             }
         } label: {
             Label {
-                Text("Start blank timer")
+                Text(.launcherStartBlankTimer)
             } icon: {
                 Image(systemName: "circle.dashed")
                     .foregroundStyle(.tint)
@@ -313,7 +313,7 @@ struct LauncherSurface: View {
                     Text(model.elapsedString(since: timer.start))
                         .font(.title3.monospacedDigit())
                     if timer.labels.isEmpty {
-                        Text("No marks")
+                        Text(.commonNoMarks)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -342,7 +342,7 @@ struct LauncherSurface: View {
             .buttonStyle(.bordered)
             .clipShape(Circle())
             .disabled(model.isBusy)
-            .accessibilityLabel("Stop")
+            .accessibilityLabel(String(localized: .commonStop))
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(.fill.tertiary))
@@ -353,10 +353,10 @@ struct LauncherSurface: View {
     private func quickStartSection(columns: Int, columnStride: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Quick start")
+                Text(.launcherQuickStart)
                 Spacer()
                 if arranging {
-                    Text("Drag to move · Tap to edit")
+                    Text(.launcherDragToMoveTap)
                         .transition(.opacity)
                 }
             }
@@ -364,11 +364,11 @@ struct LauncherSurface: View {
             .foregroundStyle(.secondary)
             if model.tagSets.isEmpty {
                 ContentUnavailableView {
-                    Label("No tallies yet", systemImage: "square.grid.2x2")
+                    Label(String(localized: .launcherNoTalliesYet), systemImage: "square.grid.2x2")
                 } description: {
-                    Text("A tally is a one-tap timer for something you do often.")
+                    Text(.launcherATallyIsA)
                 } actions: {
-                    Button("Create a tally") {
+                    Button(String(localized: .launcherCreateATally)) {
                         model.newTagSet()
                         openAppSection(.tagSets)
                     }
@@ -430,7 +430,7 @@ struct LauncherSurface: View {
             // The panel is a small modal: VoiceOver stays on its chips
             // until one starts or the escape gesture closes it.
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(name), quick marks")
+            .accessibilityLabel(String(localized: .launcherQuickMarks(name)))
             .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape) { dismissPanel() }
             // The transition places the panel as well as lifting it: see
@@ -466,13 +466,13 @@ struct LauncherSurface: View {
                             .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Edit \(name)")
+                    .accessibilityLabel(String(localized: .launcherEdit(name)))
                 }
             }
             .accessibilityActions {
-                Button("Edit \(name)") { edit(set) }
-                Button("Move Earlier") { move(set, by: -1) }
-                Button("Move Later") { move(set, by: 1) }
+                Button(String(localized: .launcherEdit(name))) { edit(set) }
+                Button(String(localized: .launcherMoveEarlier)) { move(set, by: -1) }
+                Button(String(localized: .launcherMoveLater)) { move(set, by: 1) }
             }
             .modifier(Jiggle(active: arranging, seed: set.id))
             .modifier(CardReorderGesture(
@@ -592,7 +592,7 @@ package struct IOSLauncherHome: View {
     package var body: some View {
         NavigationStack {
             LauncherSurface()
-                .navigationTitle("Moment Tally")
+                .navigationTitle(String(localized: .commonMomentTally))
                 // One title, in the bar: the script wordmark when the fonts
                 // are injected, else the plain inline title — never a large
                 // title stacked under the wordmark.
@@ -602,7 +602,7 @@ package struct IOSLauncherHome: View {
                     // same degrade-to-system rule as everywhere else.
                     if let script = Brand.script(26) {
                         ToolbarItem(placement: .principal) {
-                            Text("Moment Tally").font(script)
+                            Text(.commonMomentTally).font(script)
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
@@ -610,25 +610,25 @@ package struct IOSLauncherHome: View {
                             Button {
                                 openAppSection(.tagSets)
                             } label: {
-                                Label("Tallies", systemImage: "square.grid.2x2")
+                                Label(String(localized: .launcherTallies), systemImage: "square.grid.2x2")
                             }
                             Button {
                                 openAppSection(.review)
                             } label: {
-                                Label("Marks", systemImage: "pencil.line")
+                                Label(String(localized: .commonMarks), systemImage: "pencil.line")
                             }
                             Button {
                                 openAppSection(.help)
                             } label: {
-                                Label("Help", systemImage: "questionmark.circle")
+                                Label(String(localized: .commonHelp), systemImage: "questionmark.circle")
                             }
                             Button {
                                 openAppSection(.settings)
                             } label: {
-                                Label("Settings", systemImage: "gear")
+                                Label(String(localized: .commonSettings), systemImage: "gear")
                             }
                         } label: {
-                            Label("More", systemImage: "ellipsis.circle")
+                            Label(String(localized: .launcherMore), systemImage: "ellipsis.circle")
                         }
                     }
                 }

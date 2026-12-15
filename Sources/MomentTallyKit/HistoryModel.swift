@@ -956,11 +956,13 @@ package final class HistoryModel {
 }
 
 /// "5h 12m", "42m", "38s" — compact duration for totals and log rows.
+/// The unit choice is ours (hours and minutes past an hour, else minutes,
+/// else seconds); the spelling is the locale's (#326), so a German user
+/// reads "5 Std. 12 Min." where the English one reads "5h 12m".
 package func formatDuration(_ seconds: TimeInterval) -> String {
     let total = Int(seconds.rounded())
-    let hours = total / 3600
-    let minutes = (total % 3600) / 60
-    if hours > 0 { return "\(hours)h \(minutes)m" }
-    if minutes > 0 { return "\(minutes)m" }
-    return "\(total)s"
+    let allowed: Set<Duration.UnitsFormatStyle.Unit> =
+        total >= 3600 ? [.hours, .minutes] : total >= 60 ? [.minutes] : [.seconds]
+    return Duration.seconds(total).formatted(
+        .units(allowed: allowed, width: .narrow, zeroValueUnits: .show(length: 1)))
 }

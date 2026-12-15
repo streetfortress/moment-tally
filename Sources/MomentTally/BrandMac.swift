@@ -11,7 +11,7 @@ extension Brand {
     /// The tally-mark tile, from the bundled icns (works unbundled, where
     /// `NSApp.applicationIconImage` would be the generic executable icon).
     static var appIcon: NSImage? {
-        resources.url(forResource: "AppIcon", withExtension: "icns")
+        Bundle.kit.url(forResource: "AppIcon", withExtension: "icns")
             .flatMap { NSImage(contentsOf: $0) }
     }
 
@@ -40,7 +40,7 @@ extension Brand {
     }
 
     private static func lockup(_ name: String, _ scheme: ColorScheme) -> NSImage? {
-        resources.url(forResource: "\(name)-\(scheme == .dark ? "dark" : "light")",
+        Bundle.kit.url(forResource: "\(name)-\(scheme == .dark ? "dark" : "light")",
                       withExtension: "png")
             .flatMap { NSImage(contentsOf: $0) }
     }

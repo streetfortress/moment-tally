@@ -53,9 +53,14 @@ let appleHostTargets: [Target] = [
         dependencies: appDependencies,
         path: "Sources/MomentTally",
         exclude: ["README.md"],
-        // Resources (brand art, license texts) live in the kit since
-        // #125 — both apps render them. This target carries none.
+        // Brand art and license texts live in the kit since #125 — both
+        // apps render them. This target carries one resource: its string
+        // catalog (#326), the strings only the Mac shell renders, reached
+        // through the symbols the build generates from it. bundle-app.sh
+        // copies the bundle into Contents/Resources, where the Swift Build
+        // backend's `.module` accessor looks (Bundle.main.resourceURL).
         // MAS_BUILD switches Updater.swift to its Sparkle-free stub.
+        resources: [.process("Resources/Localizable.xcstrings")],
         swiftSettings: masBuild ? [.define("MAS_BUILD")] : [],
         linkerSettings: [
             // Sparkle.framework rides in the .app at Contents/Frameworks;
@@ -69,12 +74,15 @@ let appleHostTargets: [Target] = [
     // The iOS shell: the TabView/split roots, the touch launcher home and
     // the span editor sheet, every file whole-file `#if os(iOS)`. On a Mac
     // host `swift build` compiles it to an empty module, which is what
-    // lets one manifest serve both apps. Resources stay in the kit.
+    // lets one manifest serve both apps. Brand art stays in the kit; the
+    // shell's own strings live in its catalog (#326), reached through the
+    // symbols the build generates from it.
     .target(
         name: "MomentTallyIOS",
         dependencies: ["MomentTallyCore", "MomentTallyKit", "MomentTallyActivity"],
         path: "Sources/MomentTallyIOS",
-        exclude: ["README.md"]
+        exclude: ["README.md"],
+        resources: [.process("Resources/Localizable.xcstrings")]
     ),
     // The Live Activity's shared half (#374): whole-file `#if os(iOS)`
     // like the shell, with no package dependency, because the widget
@@ -83,7 +91,10 @@ let appleHostTargets: [Target] = [
     .target(
         name: "MomentTallyActivity",
         path: "Sources/MomentTallyActivity",
-        exclude: ["README.md"]
+        exclude: ["README.md"],
+        // The Lock Screen's few strings (#326), reached through generated
+        // symbols; Xcode copies this bundle into the widget extension.
+        resources: [.process("Resources/Localizable.xcstrings")]
     ),
     // The shared app layer above core (#123/#124): AppModel and its
     // sub-models, the brand, and the portable launcher/popover
@@ -95,12 +106,17 @@ let appleHostTargets: [Target] = [
         dependencies: ["MomentTallyCore", "MomentTallyActivity"],
         path: "Sources/MomentTallyKit",
         exclude: ["README.md"],
-        // The brand font (OFL text rides alongside) and the icon the
-        // onboarding masthead draws. Resolved via Brand.resources, which
-        // handles unbundled builds (swift run), the Mac .app (bundle-app.sh
-        // copies the bundle into Contents/Resources), and the iOS app —
-        // swift build's Bundle.module accessor can't find it there.
+        // The brand font (OFL text rides alongside), the icon the
+        // onboarding masthead draws, and the kit's string catalog (#326).
+        // Resolved via Bundle.kit, which handles unbundled builds (swift
+        // run), the Mac .app (bundle-app.sh copies the bundle into
+        // Contents/Resources), and the iOS app — swift build's
+        // Bundle.module accessor can't find it there.
         resources: [
+            // Every string the kit renders (#326), reached through the
+            // symbols the build generates from it. `.process` so the
+            // toolchain compiles it to <lang>.lproj/Localizable.strings.
+            .process("Resources/Localizable.xcstrings"),
             .copy("Resources/AppIcon.icns"),
             // Masthead lockups: rasterised exports of the real brand
             // faces (the faces themselves stay unlicensed for embedding
@@ -144,6 +160,9 @@ let coreTestDependencies: [Target.Dependency] = ["MomentTallyCore"]
 
 let package = Package(
     name: "MomentTally",
+    // English is the source language of every catalog (#326); SwiftPM
+    // requires the declaration once a target carries a localized resource.
+    defaultLocalization: "en",
     platforms: [
         // macOS 14 gives us MenuBarExtra + the Observation framework (@Observable).
         .macOS(.v14),

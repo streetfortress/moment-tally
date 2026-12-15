@@ -53,11 +53,14 @@ What lives here:
   it over its own sheet.
 - `BrandFonts.swift` — the `public` face of the brand typography for the
   Xcode shell, which cannot see `Brand` (`package` access).
+- `Resources/Localizable.xcstrings` — the shell's string catalog (#326):
+  every string rendered here is an entry, used through the symbol the
+  build generates from its key. The repo `CLAUDE.md` ("Strings") has the
+  rule and the key convention.
 
 Every file is whole-file `#if os(iOS)`. A Mac `swift build` compiles the
 target to an empty module, which is what lets one `Package.swift` declare
-both shells and keeps the Command Line Tools pipeline for the Mac app
-intact.
+both shells and keeps the Mac app a plain `swift build`.
 
 ## Why a package target, not files in the Xcode app
 

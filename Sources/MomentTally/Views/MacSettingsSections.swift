@@ -14,20 +14,20 @@ struct MacSettingsSections: View {
         // there is no bundle to register — see LoginItemModel.
         if appLoginItem.isAvailable {
             @Bindable var loginItem = appLoginItem
-            Section("Login") {
-                Toggle("Start Moment Tally at login", isOn: $loginItem.startsAtLogin)
+            Section(String(localized: .settingsLogin)) {
+                Toggle(String(localized: .settingsStartMomentTallyAt), isOn: $loginItem.startsAtLogin)
                 if loginItem.requiresApproval {
                     // Switched off behind the app's back — only System
                     // Settings can turn it back on.
                     HStack {
-                        Text("Switched off in System Settings › Login Items. Turn it back on there — the toggle above can’t override it.")
+                        Text(.settingsSwitchedOffInSystem)
                             .font(.caption)
                             .foregroundStyle(.orange)
                         Spacer()
-                        Button("Open Login Items…") { loginItem.openSystemSettings() }
+                        Button(String(localized: .settingsOpenLoginItems)) { loginItem.openSystemSettings() }
                     }
                 } else {
-                    Text("Opens Moment Tally in the menu bar when you log in to this Mac. A per-Mac setting — it doesn’t sync.")
+                    Text(.settingsOpensMomentTallyIn)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -43,10 +43,10 @@ struct MacSettingsSections: View {
         // updater to configure.
         if appUpdater.isAvailable {
             @Bindable var updater = appUpdater
-            Section("Updates") {
-                Toggle("Check for updates in the background",
+            Section(String(localized: .settingsUpdates)) {
+                Toggle(String(localized: .settingsCheckForUpdatesIn),
                        isOn: $updater.automaticallyChecksForUpdates)
-                Text("Checks about once a day and offers new versions when they appear. Off means updates only come from “Check for Updates…” in the menu.")
+                Text(.settingsChecksAboutOnceA)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -68,9 +68,9 @@ struct MenuContentView: View {
     /// local database failed to open.
     @ViewBuilder
     private var notReadyBody: some View {
-        Text("Local database unavailable")
+        Text(.menuContentLocalDatabaseUnavailable)
             .font(.headline)
-        Text("Check the error below, then relaunch the app.")
+        Text(.menuContentCheckTheErrorBelow)
             .font(.caption)
             .foregroundStyle(.secondary)
 
@@ -87,14 +87,14 @@ struct MenuContentView: View {
             Button {
                 openSettings(tab: .settings)
             } label: {
-                Label("Settings…", systemImage: "gear")
+                Label(String(localized: .menuContentSettings), systemImage: "gear")
             }
             .buttonStyle(MenuRowButtonStyle())
 
             Button {
                 NSApplication.shared.terminate(nil)
             } label: {
-                Label("Quit Moment Tally", systemImage: "power")
+                Label(String(localized: .menuContentQuitMomentTally), systemImage: "power")
             }
             .buttonStyle(MenuRowButtonStyle())
         }
@@ -107,12 +107,12 @@ struct MenuContentView: View {
 
         Divider()
 
-        Text("Quick start")
+        Text(.commonQuickStart)
             .font(.caption)
             .foregroundStyle(.secondary)
 
         if model.tagSets.isEmpty {
-            Text("No tallies yet — add some in Settings.")
+            Text(.menuContentNoTalliesYetAdd)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
@@ -133,7 +133,7 @@ struct MenuContentView: View {
                     Button {
                         openSettings(tab: .launcher)
                     } label: {
-                        Text("\(candidates.count - visibleSets.count) more…")
+                        Text(.menuContentMore(candidates.count - visibleSets.count))
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(MenuRowButtonStyle())
@@ -158,28 +158,28 @@ struct MenuContentView: View {
             Button {
                 openSettings(tab: .tagSets)
             } label: {
-                Label { Text("Tallies")} icon: { TallyMarkIcon().padding(.leading, 0.9) }
+                Label { Text(.commonTallies)} icon: { TallyMarkIcon().padding(.leading, 0.9) }
             }
             .buttonStyle(MenuRowButtonStyle())
 
             Button {
                 openSettings(tab: .log)
             } label: {
-                Label("Log", systemImage: "list.bullet.rectangle")
+                Label(String(localized: .commonLog), systemImage: "list.bullet.rectangle")
             }
             .buttonStyle(MenuRowButtonStyle())
 
             Button {
                 openSettings(tab: .calendar)
             } label: {
-                Label("Calendar", systemImage: "calendar")
+                Label(String(localized: .commonCalendar), systemImage: "calendar")
             }
             .buttonStyle(MenuRowButtonStyle())
 
             Button {
                 openSettings(tab: .history)
             } label: {
-                Label("History", systemImage: "chart.pie")
+                Label(String(localized: .commonHistory), systemImage: "chart.pie")
             }
             .buttonStyle(MenuRowButtonStyle())
 
@@ -189,7 +189,7 @@ struct MenuContentView: View {
             Button {
                 openSettings(tab: .settings)
             } label: {
-                Label("Settings…", systemImage: "gear")
+                Label(String(localized: .menuContentSettings), systemImage: "gear")
             }
             .buttonStyle(MenuRowButtonStyle())
 
@@ -198,7 +198,7 @@ struct MenuContentView: View {
             Button {
                 openSettings(tab: .help)
             } label: {
-                Label("Help", systemImage: "questionmark.circle")
+                Label(String(localized: .menuContentHelp), systemImage: "questionmark.circle")
             }
             .buttonStyle(MenuRowButtonStyle())
 
@@ -207,7 +207,7 @@ struct MenuContentView: View {
                 Button {
                     updater.checkForUpdates()
                 } label: {
-                    Label("Check for Updates…", systemImage: "arrow.down.circle")
+                    Label(String(localized: .menuContentCheckForUpdates), systemImage: "arrow.down.circle")
                 }
                 .buttonStyle(MenuRowButtonStyle())
                 .disabled(!updater.canCheckForUpdates)
@@ -216,7 +216,7 @@ struct MenuContentView: View {
             Button {
                 NSApplication.shared.terminate(nil)
             } label: {
-                Label("Quit Moment Tally", systemImage: "power")
+                Label(String(localized: .menuContentQuitMomentTally), systemImage: "power")
             }
             .buttonStyle(MenuRowButtonStyle())
         }
@@ -248,7 +248,7 @@ struct MenuContentView: View {
                 HStack(alignment: .top, spacing: 8) {
                     LauncherTileIcon(set: set)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(set.name.isEmpty ? "Untitled" : set.name)
+                        Text(set.name.isEmpty ? String(localized: .menuContentUntitled) : set.name)
                         let tags = set.tags.filter { !$0.key.isEmpty }
                         if !tags.isEmpty {
                             FlowLayout(spacing: 4) {
@@ -331,7 +331,7 @@ struct MenuContentView: View {
     private var activeTimerSection: some View {
         if !model.activeTimers.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Running")
+                Text(.commonRunning)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 ForEach(model.activeTimers) { timer in
@@ -350,7 +350,7 @@ struct MenuContentView: View {
                 }
             }
         } label: {
-            Label("Start blank timer", systemImage: "circle.dashed")
+            Label(String(localized: .menuContentStartBlankTimer), systemImage: "circle.dashed")
         }
         .buttonStyle(MenuRowButtonStyle())
         .disabled(model.isBusy)
@@ -367,7 +367,7 @@ struct MenuContentView: View {
                 .monospacedDigit()
             let tags = timer.labels
             if tags.isEmpty {
-                Text("No marks")
+                Text(.commonNoMarks)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -391,7 +391,7 @@ struct MenuContentView: View {
                 Image(systemName: "pencil")
             }
             .buttonStyle(HoverIconButtonStyle())
-            .help("Edit marks and note")
+            .help(String(localized: .commonEditMarksAndNote))
             Button {
                 Task { await model.stop(id: timer.id) }
             } label: {
@@ -399,7 +399,7 @@ struct MenuContentView: View {
             }
             .buttonStyle(HoverIconButtonStyle())
             .disabled(model.isBusy)
-            .help("Stop")
+            .help(String(localized: .commonStop))
         }
         if let session = model.editSession, session.spanID == timer.id {
             timerEditor(session)
@@ -420,14 +420,14 @@ struct MenuContentView: View {
                     // system panel is unusable from a non-activating window
                     // (#142).
                     PopoverTagColorPicker(key: tag.key, value: tag.value)
-                    TextField("key", text: $tag.key)
+                    TextField(String(localized: .commonKey), text: $tag.key)
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.compactKeyFieldWidth)
                         .focused($focusedField, equals: .key(tag.id))
                         .onSubmit { commit() }
-                    Text(":").foregroundStyle(.secondary)
-                    TextField("value", text: $tag.value)
+                    Text(verbatim: ":").foregroundStyle(.secondary)
+                    TextField(String(localized: .commonValue), text: $tag.value)
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .value(tag.id))
@@ -461,18 +461,18 @@ struct MenuContentView: View {
             Button {
                 session.tagDrafts.append(TagRow())
             } label: {
-                Label("Add Mark", systemImage: "plus")
+                Label(String(localized: .commonAddMark), systemImage: "plus")
             }
             .buttonStyle(.borderless)
-            TextField("Add a note…", text: $session.noteDraft)
+            TextField(String(localized: .commonAddANote), text: $session.noteDraft)
                 .textFieldStyle(.roundedBorder)
                 .focused($focusedField, equals: .note)
                 .onSubmit { Task { await model.finishEditing() } }
             HStack {
                 Spacer()
-                Button("Cancel") { model.cancelEditing() }
+                Button(String(localized: .commonCancel)) { model.cancelEditing() }
                     .buttonStyle(.borderless)
-                Button("Done") { Task { await model.finishEditing() } }
+                Button(String(localized: .commonDone)) { Task { await model.finishEditing() } }
                     .disabled(model.isBusy)
             }
         }

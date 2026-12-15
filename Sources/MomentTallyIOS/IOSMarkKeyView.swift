@@ -26,48 +26,49 @@ struct IOSMarkKeyView: View {
                         valueRow(value)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button("Move", systemImage: "arrow.turn.up.right") {
+                        Button(String(localized: .commonMove), systemImage: "arrow.turn.up.right") {
                             moving = MoveRequest(key: key, value: value.value, spanIDs: nil)
                         }
                         .tint(.accentColor)
                     }
                     .contextMenu {
-                        Button("Move…", systemImage: "arrow.turn.up.right") {
+                        Button(String(localized: .commonMove2), systemImage: "arrow.turn.up.right") {
                             moving = MoveRequest(key: key, value: value.value, spanIDs: nil)
                         }
                     }
                 }
             } header: {
                 if let stat {
-                    Text("\(stat.values.count) \(stat.values.count == 1 ? "value" : "values") · \(stat.spanCount) moments · \(formatDuration(stat.seconds))")
+                    (Text(.commonValueCount(stat.values.count)) + Text(verbatim: " · ")
+                     + Text(.commonMomentCount(stat.spanCount)) + Text(verbatim: " · \(formatDuration(stat.seconds))"))
                         .textCase(nil)
                 }
             } footer: {
-                Text("Swipe a value to respell it or move it to another key or value. Tap it to pick moments.")
+                Text(.markKeySwipeAValueTo)
             }
         }
         .overlay {
             if stat == nil {
-                ContentUnavailableView("No “\(key)” Marks", systemImage: "tag.slash",
-                                       description: Text("Nothing in the scanned range carries this key."))
+                ContentUnavailableView(String(localized: .markKeyNoMarks(key)), systemImage: "tag.slash",
+                                       description: Text(.markKeyNothingInTheScanned))
             }
         }
         .navigationTitle(key)
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Rename Key", systemImage: "pencil") {
+                Button(String(localized: .markKeyRenameKey), systemImage: "pencil") {
                     newSpelling = key
                     renamingKey = true
                 }
             }
         }
-        .alert("Rename Key", isPresented: $renamingKey) {
-            TextField("Key", text: $newSpelling)
+        .alert(String(localized: .markKeyRenameKey), isPresented: $renamingKey) {
+            TextField(String(localized: .commonKey), text: $newSpelling)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-            Button("Cancel", role: .cancel) {}
-            Button("Stage") { stageKeyRename() }
+            Button(String(localized: .commonCancel), role: .cancel) {}
+            Button(String(localized: .commonStage)) { stageKeyRename() }
         } message: {
             Text(keyRenameMessage)
         }
@@ -88,7 +89,7 @@ struct IOSMarkKeyView: View {
                 .foregroundStyle(value.value.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Text("\(value.count) · \(formatDuration(value.seconds))")
+            Text(.markKeyCountAndDuration(value.count, formatDuration(value.seconds)))
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -100,8 +101,7 @@ struct IOSMarkKeyView: View {
     /// outside the scanned range keep the old spelling.
     private var keyRenameMessage: String {
         let count = model.review.movableMatches(key: key, value: nil).count
-        let moments = "\(count) \(count == 1 ? "moment" : "moments")"
-        return "Stages a rewrite of \(moments) to the new key. Moments outside the scanned range keep “\(key)”."
+        return String(localized: .markKeyStagesRewriteToNewKey(count, key))
     }
 
     private func stageKeyRename() {

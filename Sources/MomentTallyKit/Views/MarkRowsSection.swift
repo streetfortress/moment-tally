@@ -22,11 +22,11 @@ package struct MarkRowsSection: View {
     }
 
     package var body: some View {
-        Section("Marks") {
+        Section(String(localized: .commonMarks)) {
             ForEach($rows) { $tag in
                 HStack(spacing: 8) {
                     TagColorPicker(key: tag.key, value: tag.value)
-                    TextField("key", text: $tag.key)
+                    TextField(String(localized: .commonKey), text: $tag.key)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .frame(width: LabelEditorStyle.keyFieldWidth)
@@ -35,8 +35,8 @@ package struct MarkRowsSection: View {
                         // picks on its own.
                         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                         .onSubmit(onCommit)
-                    Text(":").foregroundStyle(.secondary)
-                    TextField("value", text: $tag.value)
+                    Text(verbatim: ":").foregroundStyle(.secondary)
+                    TextField(String(localized: .commonValue), text: $tag.value)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .focused($focusedValueRow, equals: tag.id)
@@ -51,7 +51,7 @@ package struct MarkRowsSection: View {
                 rows.move(fromOffsets: from, toOffset: to)
                 onCommit()
             }
-            Button("Add Mark", systemImage: "plus") {
+            Button(String(localized: .commonAddMark), systemImage: "plus") {
                 rows.append(TagRow())
             }
         }

@@ -18,8 +18,12 @@ What lives here:
 - Window machinery: `SettingsWindowManager` (the NSTabViewController
   settings window), `OnboardingWindowManager`.
 - The Mac halves of split files: `BrandMac.swift` (NSImage brand
-  accessors, `Bundle.module` resources), `MenuComponentsMac.swift`
+  accessors over the kit's bundle), `MenuComponentsMac.swift`
   (`TagColorPicker`, the NSColorPanel sweeper, `KeyViewLoopRefresher`).
+- `Resources/Localizable.xcstrings` — the shell's strings (#326): every
+  string rendered here is an entry, and the code uses the symbol the build
+  generates from its key (`Text(.menuContentQuickStart)`). The repo
+  `CLAUDE.md` ("Strings") has the rule and the key convention.
 - `Views/` — the window-hosted content views (Log, Calendar, Charts,
   Settings, Help, onboarding/walkthrough). Most are portable SwiftUI that
   **#125 moves into the kit**; they're here for now, not by principle.
@@ -30,8 +34,8 @@ What lives here:
 A note on the name: this target is `MomentTally` because it *was* the
 whole app before the split — and the name is load-bearing: it's the
 product/binary name inside `MomentTally.app` and the stem of the resource
-bundle (`MomentTally_MomentTally.bundle`) that `bundle-app.sh` and
-`Brand.resources` both key on. Renaming it to `MomentTallyMac` would be
+bundle (`MomentTally_MomentTally.bundle`, the shell's string catalog since
+#326) that `bundle-app.sh` copies into Contents/Resources. Renaming it to `MomentTallyMac` would be
 churn across the release pipeline for symmetry's sake. The iOS twin is
 [Sources/MomentTallyIOS](../MomentTallyIOS/README.md), a peer target over
 the same kit; its Xcode app target and project live in

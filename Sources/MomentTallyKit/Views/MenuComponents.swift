@@ -136,13 +136,13 @@ package struct QuickLabelChip: View {
                 }
             }
         } label: {
-            Text(value.isEmpty ? "+\(key)"
+            Text(verbatim: value.isEmpty ? "+\(key)"
                  : model.showQuickLabelKeys ? "+\(key): \(value)" : "+\(value)")
         }
         .buttonStyle(QuickLabelChipStyle(color: model.tagColor(for: key, value: value),
                                          filled: filled))
         .disabled(model.isBusy)
-        .help("Start with \(value.isEmpty ? key : "\(key): \(value)")")
+        .help(String(localized: .menuStartWith(value.isEmpty ? key : "\(key): \(value)")))
     }
 }
 
@@ -308,23 +308,23 @@ package struct TagColorPicker: View {
         PopoverTagColorPicker(key: key, value: value)
         #else
         if model.colorTagsByValue && !value.isEmpty {
-            ColorPicker("", selection: Binding(
+            ColorPicker(selection: Binding(
                 get: { model.tagColor(for: key, value: value) },
                 set: { model.setValueColor(key: key, value: value, color: $0) }
-            ), supportsOpacity: false)
+            ), supportsOpacity: false) { EmptyView() }
             .labelsHidden()
             .disabled(keyEmpty)
             .contextMenu {
-                Button("Use key color") {
+                Button(String(localized: .commonUseKeyColor)) {
                     model.clearValueColor(key: key, value: value)
                 }
                 .disabled(model.valueColor(key: key, value: value) == nil)
             }
         } else {
-            ColorPicker("", selection: Binding(
+            ColorPicker(selection: Binding(
                 get: { model.tagColor(for: key) },
                 set: { model.scheduleTagColor(for: key, color: $0) }
-            ), supportsOpacity: false)
+            ), supportsOpacity: false) { EmptyView() }
             .labelsHidden()
             .disabled(keyEmpty)
         }

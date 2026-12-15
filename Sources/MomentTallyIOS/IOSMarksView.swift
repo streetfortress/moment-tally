@@ -28,7 +28,7 @@ struct IOSMarksView: View {
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 10) {
-                    Picker("Range", selection: $review.range) {
+                    Picker(String(localized: .marksRange), selection: $review.range) {
                         ForEach(TrailingRange.allCases) { range in
                             Text(range.shortLabel).tag(range)
                         }
@@ -56,11 +56,11 @@ struct IOSMarksView: View {
         }
         .overlay {
             if review.keyStats.isEmpty && !review.isScanning {
-                ContentUnavailableView("No Marks", systemImage: "tag.slash",
-                                       description: Text("No moment in this range carries a mark."))
+                ContentUnavailableView(String(localized: .marksNoMarks), systemImage: "tag.slash",
+                                       description: Text(.marksNoMomentInThis))
             }
         }
-        .navigationTitle("Marks")
+        .navigationTitle(String(localized: .commonMarks))
         .navigationBarTitleDisplayMode(.large)
         .refreshable { await review.scan() }
         .onChange(of: review.range) {
@@ -78,7 +78,9 @@ struct IOSMarksView: View {
     /// "17 keys · 236 moments · most values first".
     private var summary: String {
         let review = model.review
-        return "\(review.keyStats.count) keys · \(review.scannedCount) moments · most values first"
+        return [String(localized: .commonKeyCount(review.keyStats.count)),
+                String(localized: .commonMomentCount(review.scannedCount)),
+                String(localized: .marksMostValuesFirst)].joined(separator: " · ")
     }
 
     private func keyRow(_ stat: KeyStat) -> some View {
@@ -88,7 +90,8 @@ struct IOSMarksView: View {
                 .frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 1) {
                 Text(stat.key)
-                Text("\(stat.values.count) \(stat.values.count == 1 ? "value" : "values") · \(stat.spanCount) \(stat.spanCount == 1 ? "moment" : "moments")")
+                (Text(.commonValueCount(stat.values.count)) + Text(verbatim: " · ")
+                 + Text(.commonMomentCount(stat.spanCount)))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

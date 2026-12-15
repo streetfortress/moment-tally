@@ -26,6 +26,11 @@ What lives here:
   Settings, Help, Review).
 - The service layer both apps share: `Keychain`, `BuildEntitlements`,
   `LogFilter`.
+- `Bundle+Kit.swift` — the kit's resource bundle, for the brand art.
+  `Resources/Localizable.xcstrings` — every string the kit renders (#326),
+  used through the symbol the build generates from each key
+  (`Text(.settingsMenu)`, `String(localized: .commonCancel)`). The repo
+  `CLAUDE.md` ("Strings") has the rule and the key convention.
 
 What does *not* live here: the shells. The Mac menu-bar app is
 [Sources/MomentTally](../MomentTally/README.md); the iPhone/iPad app is

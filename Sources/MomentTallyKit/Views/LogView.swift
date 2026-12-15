@@ -168,7 +168,7 @@ package struct LogView: View {
                     FilterChip(text: Self.windowLabel(window),
                                symbol: "calendar",
                                color: Color.accentColor,
-                               help: "Moments overlapping this window — click × to show the whole week") {
+                               help: String(localized: .logMomentsOverlappingThisWindow)) {
                         withAnimation(.snappy) { model.history.logFilter.window = nil }
                     }
                 }
@@ -177,7 +177,7 @@ package struct LogView: View {
                                                          : "\(label.key): \(label.value)",
                                symbol: nil,
                                color: model.tagColor(for: label.key, value: label.value),
-                               help: "Moments marked \(label.key): \(label.value) — click × to drop this mark from the filter") {
+                               help: String(localized: .logMomentsMarkedClickTo(label.key, label.value))) {
                         withAnimation(.snappy) {
                             model.history.logFilter.labels.removeAll { $0 == label }
                         }
@@ -188,7 +188,7 @@ package struct LogView: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 6)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Filter chips")
+            .accessibilityLabel(String(localized: .logFilterChips))
         }
     }
 
@@ -207,10 +207,10 @@ package struct LogView: View {
         // A window ending exactly at midnight still belongs to its day.
         let lastMoment = window.end.addingTimeInterval(-1)
         if calendar.isDate(lastMoment, inSameDayAs: window.start) {
-            return "\(window.start.formatted(day)) · \(clock.string(from: window.start)) – \(clock.string(from: window.end))"
+            return "\(window.start.formatted(day)) · \(window.start.formatted(clock)) – \(window.end.formatted(clock))"
         }
-        return "\(window.start.formatted(day)) \(clock.string(from: window.start)) – "
-            + "\(lastMoment.formatted(day)) \(clock.string(from: window.end))"
+        return "\(window.start.formatted(day)) \(window.start.formatted(clock)) – "
+            + "\(lastMoment.formatted(day)) \(window.end.formatted(clock))"
     }
 
     private var filterField: some View {
@@ -218,10 +218,10 @@ package struct LogView: View {
             Image(systemName: "line.3.horizontal.decrease.circle")
                 .foregroundStyle(filter.isEmpty ? AnyShapeStyle(.secondary)
                                                 : AnyShapeStyle(Color.accentColor))
-            TextField("Filter — client:a, or text to search", text: $filterText)
+            TextField(String(localized: .logFilterClientAOr), text: $filterText)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
-                .help("key:value keeps moments whose value for that key starts with the text — quote it (key:\"value\") for an exact match; several AND together; other words search marks and notes.")
+                .help(String(localized: .logKeyValueKeepsMoments))
             if !filterText.isEmpty {
                 Button {
                     filterText = ""
@@ -230,7 +230,7 @@ package struct LogView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .help("Clear filter")
+                .help(String(localized: .logClearFilter2))
             }
         }
         #if os(iOS)
@@ -340,7 +340,7 @@ package struct LogView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Click to edit")
+                .help(String(localized: .logClickToEdit))
 
                 HStack(spacing: 2) {
                     // Lifecycle actions on the collapsed row (#170) — the
@@ -357,7 +357,7 @@ package struct LogView: View {
                         }
                         .buttonStyle(HoverIconButtonStyle())
                         .disabled(model.isBusy)
-                        .help("Stop")
+                        .help(String(localized: .logStop))
                     } else {
                         Button {
                             Task { await model.reopen(id: span.id, start: span.start,
@@ -367,7 +367,7 @@ package struct LogView: View {
                         }
                         .buttonStyle(HoverIconButtonStyle())
                         .disabled(model.isBusy)
-                        .help("Re-open — this becomes the running timer again, absorbing the gap since it stopped")
+                        .help(String(localized: .logReOpenThisBecomes))
 
                         Button {
                             Task { await model.start(tags: span.labels) }
@@ -376,7 +376,7 @@ package struct LogView: View {
                         }
                         .buttonStyle(HoverIconButtonStyle())
                         .disabled(model.isBusy)
-                        .help("Start a new timer with these marks")
+                        .help(String(localized: .commonStartANewTimer))
                     }
 
                     // Tags with no matching saved set can become one, right
@@ -393,7 +393,7 @@ package struct LogView: View {
                             Image(systemName: "plus")
                         }
                         .buttonStyle(HoverIconButtonStyle())
-                        .help("Save these marks as a tally")
+                        .help(String(localized: .logSaveTheseMarksAs))
                     }
                 }
                 .padding(.trailing, 10)
@@ -407,7 +407,7 @@ package struct LogView: View {
             Image(systemName: "list.bullet.rectangle")
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
-            Text("No moments this week")
+            Text(.logNoMomentsThisWeek)
                 .foregroundStyle(.secondary)
             Spacer()
         }
@@ -423,10 +423,10 @@ package struct LogView: View {
             Image(systemName: "line.3.horizontal.decrease.circle")
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
-            Text(text.isEmpty ? "No moments match the filter"
-                              : "No moments match “\(text)”")
+            Text(text.isEmpty ? String(localized: .logNoMomentsMatchThe)
+                              : String(localized: .logNoMomentsMatch(text)))
                 .foregroundStyle(.secondary)
-            Button("Clear Filter") { clearFilter() }
+            Button(String(localized: .logClearFilter)) { clearFilter() }
             Spacer()
         }
         .frame(maxWidth: .infinity, minHeight: 200)
@@ -459,7 +459,7 @@ private struct FilterChip: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Remove \(text) from the filter")
+            .accessibilityLabel(String(localized: .logRemoveFromTheFilter(text)))
         }
         .padding(.leading, 7)
         .padding(.trailing, 4)

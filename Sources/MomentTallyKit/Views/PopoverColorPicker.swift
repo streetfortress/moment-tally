@@ -42,7 +42,7 @@ package struct PopoverTagColorPicker: View {
     package var body: some View {
         PopoverColorSwatch(selection: selection) {
             if valueMode {
-                Button("Use key color") {
+                Button(String(localized: .commonUseKeyColor)) {
                     model.clearValueColor(key: key, value: value)
                 }
                 .disabled(model.valueColor(key: key, value: value) == nil)
@@ -81,7 +81,7 @@ package struct PopoverColorSwatch<Menu: View>: View {
             TagColorChip(color: selection.wrappedValue)
         }
         .buttonStyle(.plain)
-        .help("Choose color")
+        .help(String(localized: .popoverColorPickerChooseColor))
         .contextMenu { menu }
         .popover(isPresented: $isShowingPicker, arrowEdge: arrowEdge) {
             ColorPickerPanel(selection: selection)
@@ -147,7 +147,7 @@ private struct ColorPickerPanel: View {
                     Image(systemName: "eyedropper")
                 }
                 .buttonStyle(.borderless)
-                .help("Pick color from screen")
+                .help(String(localized: .popoverColorPickerPickColorFromScreen))
                 #endif
             }
         }

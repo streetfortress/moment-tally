@@ -122,7 +122,7 @@ package struct TagReviewView: View {
     private var controls: some View {
         @Bindable var review = model.review
         return HStack(spacing: 8) {
-            Picker("Range", selection: $review.range) {
+            Picker(String(localized: .commonRange), selection: $review.range) {
                 ForEach(TrailingRange.allCases) { range in
                     Text(range.label).tag(range)
                 }
@@ -137,7 +137,7 @@ package struct TagReviewView: View {
             } label: {
                 Image(systemName: "arrow.clockwise")
             }
-            .help("Rescan")
+            .help(String(localized: .tagReviewRescan))
             .disabled(review.isScanning)
 
             if review.isScanning {
@@ -146,7 +146,8 @@ package struct TagReviewView: View {
 
             Spacer()
 
-            Text("\(review.keyStats.count) keys · \(review.scannedCount) moments")
+            (Text(.tagReviewKeyCount(review.keyStats.count)) + Text(verbatim: " · ")
+                + Text(.tagReviewMomentCount(review.scannedCount)))
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
@@ -182,13 +183,13 @@ package struct TagReviewView: View {
                 .frame(width: 9, height: 9)
             Text(stat.key)
                 .fontWeight(.medium)
-            Text("\(stat.values.count) \(stat.values.count == 1 ? "value" : "values")")
+            Text(.tagReviewValueCount(stat.values.count))
                 .font(.caption)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1)
                 .background(Capsule().fill(.quaternary))
             Spacer()
-            Text("\(stat.spanCount)×")
+            Text(.tagReviewTimes(stat.spanCount))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             Text(formatDuration(stat.seconds))
@@ -201,7 +202,7 @@ package struct TagReviewView: View {
                 Image(systemName: "pencil")
             }
             .buttonStyle(HoverIconButtonStyle())
-            .help("Rename this key everywhere")
+            .help(String(localized: .tagReviewRenameThisKeyEverywhere))
         }
         // Key rows accept dragged values/instances: dropping stages a move
         // under this key, with the value spelling editable while staged.
@@ -241,7 +242,7 @@ package struct TagReviewView: View {
                     instanceRow(span, key: key, value: value.value)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { openInLog(span) })
                         .selectionDisabled()
-                        .help("Still running — stop it before moving it. Double-click to edit in the Log.")
+                        .help(String(localized: .tagReviewStillRunningStopIt))
                 } else {
                     // Selection and drag initiation belong to the underlying
                     // NSTableView, which only sees presses the row content
@@ -256,7 +257,7 @@ package struct TagReviewView: View {
                         }
                         .simultaneousGesture(TapGesture(count: 2).onEnded { openInLog(span) })
                         .tag(instance.rowID)
-                        .help("Drag to move · double-click to edit in the Log")
+                        .help(String(localized: .tagReviewDragToMoveDouble))
                 }
             }
         } label: {
@@ -306,7 +307,7 @@ package struct TagReviewView: View {
             Text(value.value.isEmpty ? "(no value)" : value.value)
                 .foregroundStyle(value.value.isEmpty ? .secondary : .primary)
             Spacer()
-            Text("\(value.count)×")
+            Text(.tagReviewTimes(value.count))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             Text(formatDuration(value.seconds))
@@ -319,7 +320,7 @@ package struct TagReviewView: View {
                 Image(systemName: "pencil")
             }
             .buttonStyle(HoverIconButtonStyle())
-            .help("Rename this value everywhere")
+            .help(String(localized: .tagReviewRenameThisValueEverywhere))
         }
     }
 
@@ -393,7 +394,7 @@ package struct TagReviewView: View {
                 .font(.system(size: 32))
                 .foregroundStyle(.secondary)
             Text(model.review.isScanning
-                 ? "Scanning…" : "No marks in the scanned range")
+                 ? String(localized: .tagReviewScanning) : String(localized: .tagReviewNoMarksInScannedRange))
                 .foregroundStyle(.secondary)
             Spacer()
         }
@@ -410,7 +411,7 @@ package struct TagReviewView: View {
             if review.staged.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: "tray")
-                    Text("Nothing staged — drag a value (or selected instances) onto another key or value, or stage a rename from a pencil.")
+                    Text(.tagReviewNothingStagedDragA)
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -432,20 +433,20 @@ package struct TagReviewView: View {
                         HStack(spacing: 8) {
                             ProgressView(value: Double(review.renameDone),
                                          total: Double(max(1, review.renameTotal)))
-                            Text("change \(review.applyIndex + 1) of \(review.staged.count)")
+                            Text(.tagReviewChangeOf(review.applyIndex + 1, review.staged.count))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                                 .fixedSize()
-                            Button("Cancel") { review.cancelApply() }
+                            Button(String(localized: .commonCancel)) { review.cancelApply() }
                         }
                     } else {
                         HStack {
-                            Text("\(review.staged.count) staged \(review.staged.count == 1 ? "change" : "changes")")
+                            Text(.tagReviewStaged(review.staged.count))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
-                            Button("Approve Changes") {
+                            Button(String(localized: .tagReviewApproveChanges)) {
                                 Task { await review.applyStaged() }
                             }
                             .keyboardShortcut(.defaultAction)
@@ -473,14 +474,14 @@ package struct TagReviewView: View {
             if collisions > 0 {
                 // Predict the skip (#229): these already carry the target
                 // key with another value, and the move leaves them alone.
-                Text("\(collisions) already marked “\(toKey)” — skipped")
+                Text(.tagReviewAlreadyMarkedSkipped(collisions, toKey))
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .lineLimit(1)
-                    .help("\(collisions) of these moments already carry a different “\(toKey)” mark. Approving leaves them as they are rather than giving them two “\(toKey)” marks.")
+                    .help(String(localized: .tagReviewOfTheseMomentsAlready(collisions, toKey, toKey)))
             }
             if value.toValue != nil {
-                TextField("value", text: Binding(
+                TextField(String(localized: .commonValue), text: Binding(
                     get: { change.wrappedValue.toValue ?? "" },
                     set: { change.wrappedValue.toValue = $0 }))
                     .textFieldStyle(.roundedBorder)
@@ -495,7 +496,7 @@ package struct TagReviewView: View {
             }
             .buttonStyle(HoverIconButtonStyle())
             .disabled(model.review.isApplying)
-            .help("Discard this change")
+            .help(String(localized: .tagReviewDiscardThisChange))
         }
         .font(.callout)
         .padding(.horizontal, 4)
@@ -519,19 +520,19 @@ package struct TagReviewView: View {
         return HStack(spacing: 4) {
             if change.fromValue == nil {
                 // Key rename: values ride along, so no value field follows.
-                Text("Rename key")
+                Text(.tagReviewRenameKey)
                 TagPill(key: change.fromKey, value: "", color: fromColor)
-                Text("to")
+                Text(.tagReviewTo)
                 TagPill(key: toKey, value: "", color: toColor)
-                Text("(\(count) moments)").foregroundStyle(.secondary)
+                Text(.tagReviewMoments(count)).foregroundStyle(.secondary)
             } else if toKey == change.fromKey {
-                Text("Rename \(count)")
+                Text(.tagReviewRename(count))
                 TagPill(key: change.fromKey, value: fromValue, color: fromColor)
-                Text("moments to “\(toKey):”")
+                Text(.tagReviewMomentsTo2(toKey))
             } else {
-                Text("Move \(count)")
+                Text(.tagReviewMove(count))
                 TagPill(key: change.fromKey, value: fromValue, color: fromColor)
-                Text("moments to")
+                Text(.tagReviewMomentsTo)
                 TagPill(key: toKey, value: "", color: toColor)
             }
         }
@@ -570,23 +571,23 @@ private struct RenameSheet: View {
         let count = review.movableMatches(key: key, value: value).count
         VStack(alignment: .leading, spacing: 12) {
             Text(isKeyRename
-                 ? "Rename mark key “\(key)”"
-                 : "Rename a value of “\(key)”")
+                 ? String(localized: .tagReviewRenameMarkKey(key))
+                 : String(localized: .tagReviewRenameAValueOf(key)))
                 .font(.headline)
 
-            TextField(isKeyRename ? "New key" : "New value", text: $newSpelling)
+            TextField(isKeyRename ? String(localized: .tagReviewNewKey) : String(localized: .tagReviewNewValue), text: $newSpelling)
                 .textFieldStyle(.roundedBorder)
 
             Text(isKeyRename
-                 ? "Stages a rewrite of \(count) scanned \(count == 1 ? "moment" : "moments") to “\(normalizeKey(newSpelling))”, carrying the color over. Applied from the Approve Changes pane; moments outside the scanned range keep the old key."
-                 : "Stages a rewrite of \(count) scanned \(count == 1 ? "moment" : "moments") carrying “\(key): \(value ?? "")”. Applied from the Approve Changes pane; moments outside the scanned range keep the old value.")
+                 ? String(localized: .tagReviewStagesARewriteOfScannedTo(count, normalizeKey(newSpelling)))
+                 : String(localized: .tagReviewStagesARewriteOf(count, key, value ?? "")))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             HStack {
                 Spacer()
-                Button("Cancel") { onDone() }
-                Button("Stage") { stage() }
+                Button(String(localized: .commonCancel)) { onDone() }
+                Button(String(localized: .tagReviewStage)) { stage() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(invalid || count == 0)
             }

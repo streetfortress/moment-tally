@@ -383,7 +383,7 @@ package final class TagReviewModel {
         }
         staged = keep
         skipNotice = skipped.isEmpty ? nil : skipped.map { count, toKey in
-            "\(count) \(count == 1 ? "moment" : "moments") kept \(count == 1 ? "its" : "their") existing “\(toKey)” mark and \(count == 1 ? "was" : "were") not moved."
+            String(localized: .tagReviewModelKeptExistingMark(count, toKey))
         }.joined(separator: " ")
     }
 

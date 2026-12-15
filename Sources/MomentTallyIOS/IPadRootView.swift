@@ -60,7 +60,7 @@ struct IPadSplitRoot: View {
                     HistoryChartsView()
                         .toolbar {
                             ToolbarItem(placement: .primaryAction) {
-                                Button("Marks", systemImage: "pencil.line") { canvas = .marks }
+                                Button(String(localized: .commonMarks), systemImage: "pencil.line") { canvas = .marks }
                             }
                         }
                 }
@@ -78,13 +78,13 @@ struct IPadSplitRoot: View {
         // their shortcut.
         .overlay {
             Group {
-                Button("") { canvas = .launcher }
+                Button(String()) { canvas = .launcher }
                     .keyboardShortcut("1", modifiers: .command)
-                Button("") { showLog() }
+                Button(String()) { showLog() }
                     .keyboardShortcut("2", modifiers: .command)
-                Button("") { canvas = .calendar }
+                Button(String()) { canvas = .calendar }
                     .keyboardShortcut("3", modifiers: .command)
-                Button("") { canvas = .history }
+                Button(String()) { canvas = .history }
                     .keyboardShortcut("4", modifiers: .command)
             }
             .opacity(0)
@@ -195,7 +195,7 @@ struct IPadSplitRoot: View {
     private func titleRow(collapsible: Bool) -> some View {
         HStack {
             if let script = Brand.script(30) {
-                Text("Moment Tally").font(script)
+                Text(.commonMomentTally).font(script)
             } else {
                 Brand.wordmark(size: 24)
             }
@@ -206,7 +206,7 @@ struct IPadSplitRoot: View {
                 } label: {
                     Image(systemName: "sidebar.trailing")
                 }
-                .accessibilityLabel(paneCollapsed ? "Show pane" : "Hide pane")
+                .accessibilityLabel(paneCollapsed ? String(localized: .rootShowPane) : String(localized: .rootHidePane))
             }
         }
         .padding(.horizontal, 16)
@@ -257,7 +257,7 @@ struct IPadSplitRoot: View {
 
     private func paneHeader(collapsible: Bool) -> some View {
         HStack {
-            Text("Log")
+            Text(.commonLog)
                 .font(.headline)
             Spacer()
             if collapsible {
@@ -266,7 +266,7 @@ struct IPadSplitRoot: View {
                 } label: {
                     Image(systemName: "chevron.right.2")
                 }
-                .accessibilityLabel("Hide pane")
+                .accessibilityLabel(String(localized: .rootHidePane))
             }
         }
         .padding(.horizontal, 12)
@@ -292,7 +292,7 @@ struct IPadSplitRoot: View {
                         Button {
                             canvas = .launcher
                         } label: {
-                            Label("Launcher", systemImage: "chevron.left")
+                            Label(String(localized: .rootLauncher), systemImage: "chevron.left")
                                 .labelStyle(.titleAndIcon)
                         }
                     }

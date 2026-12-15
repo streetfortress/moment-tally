@@ -28,7 +28,7 @@ package struct RowReorderGrip: View {
     package var body: some View {
         Image(systemName: "line.3.horizontal")
             .foregroundStyle(.tertiary)
-            .help("Drag to reorder")
+            .help(String(localized: .rowReorderDragToReorder))
             .onDrag {
                 dragged = tag.id
                 return NSItemProvider(object: tag.id.uuidString as NSString)
@@ -104,7 +104,7 @@ package struct GestureReorderGrip: View {
     package var body: some View {
         Image(systemName: "line.3.horizontal")
             .foregroundStyle(.tertiary)
-            .help("Drag to reorder")
+            .help(String(localized: .rowReorderDragToReorder))
             .gesture(
                 DragGesture(minimumDistance: 2)
                     .onChanged { value in

@@ -1,0 +1,9 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Stop Timer": {},
+    "Stops a running Moment Tally timer.": {},
+    "Timer": {}
+  },
+  "version": "1.0"
+}

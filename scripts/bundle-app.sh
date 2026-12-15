@@ -49,35 +49,29 @@ if [[ "$VARIANT" == mas ]]; then
     BUILD_FLAGS=(--scratch-path "$SCRATCH")
 fi
 
-# Universal binary (#114): one build per slice, stitched with lipo. SwiftPM's
-# native multi-arch mode (--arch arm64 --arch x86_64 in one invocation) needs
-# XCBuild from full Xcode; separate single-arch builds are the recipe that
-# also works on a Command Line Tools-only machine. Only the two Mach-O
-# executables need stitching — Sparkle's prebuilt XCFramework and the
-# resource bundle are already universal/arch-independent, so those come
-# from the first arch's build dir.
+# Universal binary (#114, #391): one `swift build` with every slice. The
+# Swift Build backend — SwiftPM's default since the Swift 6.4 toolchain,
+# and the only one that generates the string catalogs' symbols (#326) —
+# links a universal binary itself when given several --arch flags, so the
+# per-arch builds and the lipo stitch of the old native backend are gone.
+# Products land in <scratch>/out/Products/Release whatever the arch list;
+# ARCHS=arm64 still gives a faster native-only dev bundle.
 ARCHS="${ARCHS:-arm64 x86_64}"
-for ARCH in $ARCHS; do
-    env ${BUILD_ENV[@]+"${BUILD_ENV[@]}"} \
-        swift build --package-path "$ROOT" -c release --arch "$ARCH" \
-        ${BUILD_FLAGS[@]+"${BUILD_FLAGS[@]}"}
-done
-# --arch builds land in <scratch>/<arch>-apple-macosx/release, not .build/release.
-REL="$SCRATCH/${ARCHS%% *}-apple-macosx/release"
+ARCH_FLAGS=()
+for ARCH in $ARCHS; do ARCH_FLAGS+=(--arch "$ARCH"); done
+env ${BUILD_ENV[@]+"${BUILD_ENV[@]}"} \
+    swift build --package-path "$ROOT" -c release "${ARCH_FLAGS[@]}" \
+    ${BUILD_FLAGS[@]+"${BUILD_FLAGS[@]}"}
+REL="$SCRATCH/out/Products/Release"
 
-# lipo <product> into <dest> from every arch's build dir (a single-arch
-# ARCHS just produces a thin binary — lipo -create is fine with one input).
-lipo_bin() {
-    local slices=()
-    for ARCH in $ARCHS; do
-        slices+=("$SCRATCH/$ARCH-apple-macosx/release/$1")
-    done
-    lipo -create "${slices[@]}" -output "$2"
+# Copy <product> to <dest>: the build already made it universal.
+install_bin() {
+    cp "$REL/$1" "$2"
 }
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-lipo_bin "$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
+install_bin "$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 if [[ "$VARIANT" == direct ]]; then
     # The scriptable CLI (#80) rides in the bundle under its user-facing name —
     # the SwiftPM product is moment-tally-cli to preserve the guard against a
@@ -87,7 +81,7 @@ if [[ "$VARIANT" == direct ]]; then
     # Direct-only: sandboxed store apps can't install CLI tools, so the cask
     # channel owns the CLI (#115).
     mkdir -p "$APP/Contents/Helpers"
-    lipo_bin moment-tally-cli "$APP/Contents/Helpers/moment-tally"
+    install_bin moment-tally-cli "$APP/Contents/Helpers/moment-tally"
     # Sparkle rides along for auto-update (#46) — SwiftPM drops the framework
     # next to the binary; the bundled binary reaches this copy via the
     # @executable_path/../Frameworks rpath set in Package.swift.
@@ -101,11 +95,33 @@ cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 # it — whichever channel a user upgrades through migrates their data.
 cp "$ROOT/scripts/container-migration.plist" \
    "$APP/Contents/Resources/container-migration.plist"
-# The SwiftPM resource bundle (brand font + masthead icon). Brand.resources
-# looks here — swift build's Bundle.module accessor does NOT check
-# Contents/Resources, only the .app root and the builder's absolute .build path.
+# The SwiftPM resource bundles: the kit's (brand art, license texts, its
+# string catalog) and the Mac shell's (its string catalog, #326). Bundle.kit
+# and the generated string symbols look here: the Swift Build backend's
+# Bundle.module accessor checks Bundle.main.resourceURL, which on the Mac
+# is Contents/Resources.
 ditto "$REL/MomentTally_MomentTallyKit.bundle" \
       "$APP/Contents/Resources/MomentTally_MomentTallyKit.bundle"
+ditto "$REL/MomentTally_MomentTally.bundle" \
+      "$APP/Contents/Resources/MomentTally_MomentTally.bundle"
+# String catalogs (#326). Xcode's swift build compiles each
+# Localizable.xcstrings into <lang>.lproj/Localizable.strings inside its
+# resource bundle. The Command Line Tools' swift build copies the catalog
+# raw, and Foundation does not read a raw catalog — the app would run in
+# English whatever the user's language. Compile any raw catalog here when
+# xcstringstool (full Xcode) is on the path; otherwise say so and ship
+# English. (With the string symbols of #326 the app layers no longer
+# build on the Command Line Tools at all, so this is belt and braces.)
+while IFS= read -r -d '' catalog; do
+    if xcrun --find xcstringstool >/dev/null 2>&1; then
+        xcrun xcstringstool compile "$catalog" \
+            --output-directory "$(dirname "$catalog")"
+        rm "$catalog"
+    else
+        echo "warning: $catalog was not compiled (no xcstringstool on this" \
+             "toolchain); the app ships English only" >&2
+    fi
+done < <(find "$APP/Contents/Resources" -name '*.xcstrings' -print0)
 # Licensed brand fonts (PR #202): live in the private sfi/brand-assets repo —
 # never in this one, which mirrors to public GitHub — and inject at bundle
 # time when the build machine has a checkout. Brand.registerFonts() scans
@@ -125,6 +141,24 @@ if [[ -d "$FONTS_DIR" ]]; then
 fi
 sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" \
     "$ROOT/scripts/Info.plist.in" > "$APP/Contents/Info.plist"
+# The languages the app declares (#326): English, the development region,
+# plus every .lproj folder in its resource bundles — so adding a language
+# to the catalogs is the whole step. English is listed by hand rather than
+# read from the bundles: xcstringstool emits an .lproj per language that
+# has *values*, and an entry keyed by its English text with no value (the
+# App Intents exception) contributes none. Without
+# CFBundleLocalizations the app bundle declares English alone, and a
+# catalog nested in a resource bundle never resolves to another language,
+# whatever the user asked for (verified with a German string, #326). The
+# same key is what lists the app under System Settings › Language & Region
+# › Applications once it has a second language.
+/usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" \
+    "$APP/Contents/Info.plist"
+{ echo en; find "$APP/Contents/Resources" -name '*.lproj' \
+    -exec basename {} .lproj \; ; } | sort -u | while IFS= read -r lang; do
+    /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string $lang" \
+        "$APP/Contents/Info.plist"
+done
 if [[ "$VARIANT" == mas ]]; then
     # No Sparkle in the store build — its Info.plist keys go too (a feed URL
     # in a store binary would only confuse App Review).
@@ -139,7 +173,7 @@ if [[ "$VARIANT" == mas ]]; then
     # serves the direct channel uploads fine but renders as the generic
     # placeholder in Transporter/ASC. Rebuild the catalog from the canonical
     # .icns at bundle time. actool ships with full Xcode, which only this
-    # variant requires — the direct channel stays CLT-only buildable.
+    # variant requires.
     ICON_SCRATCH="$(mktemp -d)"
     iconutil --convert iconset "$ROOT/Resources/AppIcon.icns" \
         --output "$ICON_SCRATCH/AppIcon.iconset"

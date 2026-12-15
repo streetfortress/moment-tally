@@ -47,8 +47,8 @@ Everything Xcode-specific in one directory, deliberately *outside*
 ## Why top-level, not under Sources/?
 
 `Sources/` is SwiftPM territory: each directory there is a target declared
-in `Package.swift`, buildable by `swift build` with Command Line Tools
-alone — the Mac pipeline's deliberate property. An iOS app bundle can't be
+in `Package.swift`, buildable by the Xcode toolchain's `swift build` with
+no project — the Mac pipeline's deliberate property. An iOS app bundle can't be
 a SwiftPM product (simulator, device deploy, and App Store upload all
 require Xcode), so the app shell and project spec sit outside the package
 in their own tree, keeping the boundary legible: if it's under `ios/`,

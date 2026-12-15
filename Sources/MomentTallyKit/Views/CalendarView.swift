@@ -198,7 +198,7 @@ package struct CalendarView: View {
 
     private var modePicker: some View {
         @Bindable var history = model.history
-        return Picker("View", selection: $history.calendarSetup.mode) {
+        return Picker(String(localized: .calendarView), selection: $history.calendarSetup.mode) {
             ForEach(CalendarMode.allCases) { mode in
                 Text(mode.label).tag(mode)
             }
@@ -221,8 +221,8 @@ package struct CalendarView: View {
             } label: {
                 Image(systemName: "chevron.left")
             }
-            .accessibilityLabel("Previous")
-            Button("Today") { history.goToToday() }
+            .accessibilityLabel(String(localized: .calendarPrevious))
+            Button(String(localized: .commonToday)) { history.goToToday() }
                 .disabled(isOnToday)
             Button {
                 switch setup.mode {
@@ -233,7 +233,7 @@ package struct CalendarView: View {
             } label: {
                 Image(systemName: "chevron.right")
             }
-            .accessibilityLabel("Next")
+            .accessibilityLabel(String(localized: .calendarNext))
         }
     }
 
@@ -265,19 +265,19 @@ package struct CalendarView: View {
         return Menu {
             if setup.mode != .month {
                 ControlGroup {
-                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { zoom(by: 1 / 1.25) }
+                    Button(String(localized: .calendarZoomOut), systemImage: "minus.magnifyingglass") { zoom(by: 1 / 1.25) }
                         .disabled(setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound,
                                                           fillHourHeight))
-                    Button("Zoom In", systemImage: "plus.magnifyingglass") { zoom(by: 1.25) }
+                    Button(String(localized: .calendarZoomIn), systemImage: "plus.magnifyingglass") { zoom(by: 1.25) }
                         .disabled(setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound)
                 }
-                Toggle("Show All 24 Hours", systemImage: "clock", isOn: $history.calendarSetup.fullDay)
+                Toggle(String(localized: .calendarShowAll24Hours), systemImage: "clock", isOn: $history.calendarSetup.fullDay)
             }
-            Button("Refresh", systemImage: "arrow.clockwise") {
+            Button(String(localized: .commonRefresh), systemImage: "arrow.clockwise") {
                 Task { await refresh() }
             }
         } label: {
-            Label("View Options", systemImage: "slider.horizontal.3")
+            Label(String(localized: .calendarViewOptions), systemImage: "slider.horizontal.3")
         }
     }
 
@@ -294,22 +294,22 @@ package struct CalendarView: View {
                 // floor: a smaller zoom would draw the same grid.
                 .disabled(setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound,
                                                   fillHourHeight))
-                .accessibilityLabel("Zoom out")
-                .help("Zoom out (⌘−)")
+                .accessibilityLabel(String(localized: .calendarZoomOut2))
+                .help(String(localized: .calendarZoomOut3))
                 Button { zoom(by: 1.25) } label: {
                     Image(systemName: "plus.magnifyingglass")
                 }
                 .keyboardShortcut("=", modifiers: .command)
                 .disabled(setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound)
-                .accessibilityLabel("Zoom in")
-                .help("Zoom in (⌘=)")
+                .accessibilityLabel(String(localized: .calendarZoomIn2))
+                .help(String(localized: .calendarZoomIn3))
             }
             Toggle(isOn: $history.calendarSetup.fullDay) {
-                Text("24h")
+                Text(verbatim: "24h")
                     .font(.caption.weight(.semibold))
             }
             .toggleStyle(.button)
-            .help(setup.fullDay ? "Show the working day" : "Show all 24 hours")
+            .help(setup.fullDay ? String(localized: .calendarShowTheWorkingDay) : String(localized: .calendarShowAll24Hours2))
         }
         if history.isLoading || history.isLoadingMonth {
             ProgressView().controlSize(.small)
@@ -319,7 +319,7 @@ package struct CalendarView: View {
         } label: {
             Image(systemName: "arrow.clockwise")
         }
-        .help("Refresh")
+        .help(String(localized: .commonRefresh))
     }
 
     /// Steps from the effective scale, not the stored zoom: with the grid
@@ -399,9 +399,9 @@ package struct CalendarView: View {
                     label
                 }
                 .buttonStyle(.plain)
-                .help(tappable ? "Show this day" : "Show this day in the Log")
+                .help(tappable ? String(localized: .calendarShowThisDay) : String(localized: .calendarShowThisDayIn))
                 .contextMenu {
-                    Button("Show in Log", systemImage: "list.bullet.rectangle") {
+                    Button(String(localized: .commonShowInLog), systemImage: "list.bullet.rectangle") {
                         showInLog(day)
                     }
                 }
@@ -410,12 +410,12 @@ package struct CalendarView: View {
                         Button {
                             showInLog(day)
                         } label: {
-                            Label("Show in Log", systemImage: "list.bullet.rectangle")
+                            Label(String(localized: .commonShowInLog), systemImage: "list.bullet.rectangle")
                                 .font(.caption)
                         }
                         .buttonStyle(.borderless)
                         .padding(.trailing, 8)
-                        .help("Show this day's moments in the Log")
+                        .help(String(localized: .calendarShowThisDaysMoments))
                     }
                 }
             }
@@ -853,14 +853,16 @@ package struct CalendarView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(durationLabel(segment.span)), \(segment.span.timeRangeLabel), \(tagText(segment.span))")
-        .accessibilityHint(editSpan == nil ? "Edits the moment in the Log" : "Edits the moment")
+        .accessibilityLabel(Text(verbatim: "\(durationLabel(segment.span)), \(segment.span.timeRangeLabel), \(tagText(segment.span))"))
+        .accessibilityHint(editSpan == nil ? String(localized: .calendarEditsTheMomentIn) : String(localized: .calendarEditsTheMoment))
         .frame(width: max(blockWidth - 1.5, 6), height: height)
         .padding(.leading, x)
         .padding(.top, top)
-        .help("\(segment.span.timeRangeLabel)  \(tagText(segment.span))"
-              + (segment.span.note.isEmpty ? "" : "\n\(segment.span.note)")
-              + (editSpan == nil ? "\nClick to edit in the Log" : ""))
+        .help(Text(verbatim: [
+            "\(segment.span.timeRangeLabel)  \(tagText(segment.span))",
+            segment.span.note.isEmpty ? nil : segment.span.note,
+            editSpan == nil ? String(localized: .calendarClickToEditIn) : nil
+        ].compactMap { $0 }.joined(separator: "\n")))
         // The tooltip's content on a right-click, with the Log hops. Mac
         // only: on touch a tap opens the moment sheet, and that is enough —
         // the long-press menu duplicated it. Jumping to a day in the Log
@@ -873,17 +875,17 @@ package struct CalendarView: View {
                 Text(segment.span.note)
             }
             Divider()
-            Button("Edit in Log") {
+            Button(String(localized: .calendarEditInLog)) {
                 model.history.requestLog(editing: segment.span)
                 openAppSection(.log)
             }
             // The filtered hops (#298): the block's day, or every moment
             // carrying the block's marks — the "what else was this" question.
-            Button("Show Day in Log", systemImage: "calendar") {
+            Button(String(localized: .calendarShowDayInLog), systemImage: "calendar") {
                 showInLog(day)
             }
             if !segment.span.labels.isEmpty {
-                Button("Show Moments with These Marks in Log", systemImage: "tag") {
+                Button(String(localized: .calendarShowMomentsWithThese), systemImage: "tag") {
                     model.history.requestLog(filter: LogFilter(labels: segment.span.labels))
                     openAppSection(.log)
                 }
@@ -989,7 +991,7 @@ package struct CalendarView: View {
                                 Button {
                                     extendMonths(proxy)
                                 } label: {
-                                    Label("Earlier months", systemImage: "chevron.up")
+                                    Label(String(localized: .calendarEarlierMonths), systemImage: "chevron.up")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity)
@@ -1216,7 +1218,7 @@ private struct PositionedMonthScroll: View {
                 Button {
                     extendMonths(months)
                 } label: {
-                    Label("Earlier months", systemImage: "chevron.up")
+                    Label(String(localized: .calendarEarlierMonths), systemImage: "chevron.up")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
@@ -1425,9 +1427,9 @@ private struct MonthSection: View {
         .buttonStyle(.plain)
         .accessibilityLabel(dayStart.formatted(.dateTime.weekday(.wide).month().day()))
         .accessibilityValue(total > 0 ? CalendarLayout.durationLabel(total) : "nothing marked")
-        .help("Show this day")
+        .help(String(localized: .calendarShowThisDay))
         .contextMenu {
-            Button("Show in Log", systemImage: "list.bullet.rectangle") {
+            Button(String(localized: .commonShowInLog), systemImage: "list.bullet.rectangle") {
                 model.history.requestLog(filter: LogFilter(window: day))
                 openAppSection(.log)
             }

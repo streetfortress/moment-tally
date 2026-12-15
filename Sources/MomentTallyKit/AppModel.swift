@@ -255,7 +255,7 @@ package final class AppModel {
             // the real database is never even opened.
             localStore = isDemo ? try LocalBackend.demo() : try LocalBackend()
         } catch {
-            errorMessage = "Could not open the local database: \(error.localizedDescription)"
+            errorMessage = String(localized: .appModelCouldNotOpenThe(error.localizedDescription))
         }
         if let store = localStore {
             tagSets = (try? store.loadTagSets()) ?? []
@@ -346,7 +346,7 @@ package final class AppModel {
             let account = try await CKContainer(identifier: CloudKitSchema.containerId)
                 .accountStatus()
             guard account == .available else {
-                syncConnectError = "Sign in to iCloud in System Settings to use iCloud sync."
+                syncConnectError = String(localized: .appModelSignInToIcloud)
                 return
             }
             try store.connectCloudKit(accountLabel: "iCloud",
@@ -494,7 +494,7 @@ package final class AppModel {
     /// demo mode too — it just snapshots the demo store.
     package func exportJSON() throws -> Data {
         guard let store = localStore else {
-            throw LocalBackend.Error(message: "The local database isn't open.")
+            throw LocalBackend.Error(message: String(localized: .appModelTheLocalDatabaseIsnt))
         }
         return try store.exportJSON()
     }

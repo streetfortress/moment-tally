@@ -62,11 +62,11 @@ struct IOSOnboardingView: View {
             .toolbar {
                 if index > 0 {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Back", systemImage: "chevron.backward", action: goBack)
+                        Button(String(localized: .onboardingBack), systemImage: "chevron.backward", action: goBack)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(replay ? "Close" : "Skip", action: onFinish)
+                    Button(replay ? String(localized: .commonClose) : String(localized: .onboardingSkip), action: onFinish)
                 }
             }
         }
@@ -132,7 +132,7 @@ struct IOSOnboardingView: View {
                 }
             }
             .accessibilityElement()
-            .accessibilityLabel("Page \(index + 1) of \(pages.count)")
+            .accessibilityLabel(String(localized: .onboardingPageOf(index + 1, pages.count)))
             Button(action: goNext) {
                 Text(primaryTitle)
                     .font(.headline)
@@ -242,17 +242,17 @@ private struct IOSWelcomePage: View {
                         .interpolation(.high)
                         .scaledToFit()
                         .frame(maxWidth: 320, maxHeight: 54)
-                        .accessibilityLabel("Count what counts.")
+                        .accessibilityLabel(String(localized: .onboardingCountWhatCounts))
                 } else {
-                    Text("Count what counts.")
+                    Text(.onboardingCountWhatCounts)
                         .font(Brand.promo(36))
                 }
-                Text("Mark the moments of your day and see where the effort goes")
+                Text(.onboardingMarkTheMomentsOf)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 14)
-                Text("Welcome to Moment Tally")
+                Text(.onboardingWelcomeToMomentTally)
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 44)
@@ -261,13 +261,13 @@ private struct IOSWelcomePage: View {
                     // The card stays visible in demo mode, just disabled —
                     // a demo never reaches a real server.
                     if model.isDemo {
-                        Label("Demo mode — running on seeded sample data; connections are disabled.",
+                        Label(String(localized: .onboardingDemoModeRunningOn),
                               systemImage: "sparkles")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     SyncCard()
-                    Text("Optional, and always available in Settings — everything works on this device out of the box.")
+                    Text(.onboardingOptionalAndAlwaysAvailable)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -297,20 +297,20 @@ private struct SyncCard: View {
                     .frame(width: 32)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Using Moment Tally on more than one device?")
+                    Text(.onboardingUsingMomentTallyOn)
                         .font(.body.weight(.medium))
-                    Text("Sync moments, marks, and colors through iCloud — end-to-end encrypted. No account setup: the iCloud account on this device is the account.")
+                    Text(.onboardingSyncMomentsMarksAnd)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if model.cloudSync != nil {
-                Label("iCloud sync is on", systemImage: "checkmark.circle.fill")
+                Label(String(localized: .onboardingIcloudSyncIsOn), systemImage: "checkmark.circle.fill")
                     .font(.callout)
                     .foregroundStyle(.green)
             } else if !BuildEntitlements.cloudKitAvailable {
-                Text("iCloud sync isn't available in this build.")
+                Text(.onboardingIcloudSyncIsntAvailable)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -319,7 +319,7 @@ private struct SyncCard: View {
                 } label: {
                     HStack {
                         if model.isConnectingSync { ProgressView() }
-                        Text(model.isDemo ? "Disabled in Demo Mode" : "Use iCloud")
+                        Text(model.isDemo ? String(localized: .onboardingDisabledInDemoMode) : String(localized: .onboardingUseIcloud))
                     }
                     .frame(maxWidth: .infinity)
                 }

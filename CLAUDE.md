@@ -27,12 +27,63 @@ if only one does, that platform's shell; if it touches process or window
 machinery, the shell.
 
 **Entry points.** The Mac app is pure SwiftPM and must stay buildable with
-`swift build` alone — do not add a Mac target to the Xcode project; two
+the Xcode toolchain's `swift build` alone — do not add a Mac target to the Xcode project; two
 build paths for one app drift. The iOS app is entered through
 `ios/MomentTally.xcodeproj`, which is generated from `ios/project.yml` and
 committed. After editing the spec, run `just ios-project` and commit both.
 Version numbers come from git at build time (bundle-app.sh for the Mac,
 the project's post-build script for iOS); never hand-edit one.
+
+## Strings
+
+Every string a user reads is an entry in a string catalog, and the code
+refers to it through a symbol the build generates from the entry's key
+(#326). English exists once, as the entry's `en` value; nothing a user
+reads is a literal in Swift.
+
+- **Catalogs.** One per target that owns a bundle:
+  `Sources/<Target>/Resources/Localizable.xcstrings` for the kit, the two
+  shells and the activity module; `ios/App` and `ios/Widgets` each have a
+  `Localizable.xcstrings` (the Stop intent, which compiles into both) and
+  an `InfoPlist.xcstrings` (the display name). Core and the CLI have none:
+  their output is English by policy.
+- **Entries are manual, keyed `area.camelSlug`**: `menuContent.quickStart`,
+  `tagReview.valueCount`, and `common.cancel` for a string several files of
+  one target share. The area is the file stem with the `IOS`/`Mac` prefix
+  and the `View`/`Sheet`/`Page`/`Sections` suffix dropped. The build
+  generates `LocalizedStringResource.menuContentQuickStart` from the key
+  (camel-cased at the dots); a format argument becomes a typed parameter,
+  `%lld` an `Int`, `%@` a `String`.
+- **Call sites**: `Text(.menuContentQuickStart)`. A control whose
+  initializer takes no `LocalizedStringResource` on our deployment targets
+  (`Button`, `Label`, `Toggle`, `Section`, `TextField`, `.help`, a chart's
+  `.value` label) takes `String(localized: .menuContentQuickStart)`. Data
+  — a bare number, a `key: value` pair, a separator, a user's own text —
+  is `Text(verbatim:)`, never an entry.
+- **Plurals are catalog variants**: `one`/`other` under
+  `variations.plural`, the count as the first `%lld`, and the call passes
+  the `Int`. Two counts in one sentence are two entries joined with
+  `Text(verbatim: " · ")`.
+- **To add or change a string**: write the entry in the catalog JSON by
+  hand (key, `"extractionState" : "manual"`, the `en` value), then use the
+  symbol; the compiler fails on a symbol with no entry. `just strings` runs
+  `scripts/check-strings.py`, which CI also runs: no localizable literal in
+  the sources, every entry manual with an `en` value and referenced from
+  its target. The symbol generation needs the Swift Build backend — the
+  Xcode toolchain's `swift build` (SwiftPM's default since Swift 6.4) or
+  Xcode — so the Command Line Tools alone no longer build the app layers.
+- **The App Intents exception.** An intent's title, description and
+  parameter titles must be string literals, or the metadata processor
+  halts the build. So `ios/Shared/StopTimerIntent.swift` keeps its three
+  English literals, and `ios/App` and `ios/Widgets` hold them keyed by
+  their own text, with no symbol; the check knows the file. Nothing else
+  gets this exception.
+- **Languages are added in the catalogs only, and a language is declared
+  only when complete**: an untranslated key renders as its identifier, not
+  as English. bundle-app.sh writes `CFBundleLocalizations` from English
+  plus every `.lproj` the build emits; the iOS app declares its languages
+  through its own catalogs. There is no in-app picker: iOS and macOS offer
+  a per-app language in Settings once the app declares two.
 
 ## Verifying UI work
 

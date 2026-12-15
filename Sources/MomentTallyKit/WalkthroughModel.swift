@@ -101,10 +101,10 @@ package final class WalkthroughModel {
 
         package var title: String {
             switch self {
-            case .unboundedValues: "Unbounded values"
-            case .fusedFacts: "Fused facts"
-            case .driftingKeys: "Drifting keys"
-            case .approximateNaming: "Approximate naming"
+            case .unboundedValues: String(localized: .walkthroughModelUnboundedValues)
+            case .fusedFacts: String(localized: .walkthroughModelFusedFacts)
+            case .driftingKeys: String(localized: .walkthroughModelDriftingKeys)
+            case .approximateNaming: String(localized: .walkthroughModelApproximateNaming)
             }
         }
 
@@ -112,13 +112,13 @@ package final class WalkthroughModel {
         package var symptom: String {
             switch self {
             case .unboundedValues:
-                "Values become whatever got typed in the moment — keyboard mash that mirrors nothing — so no two moments agree and nothing accumulates."
+                String(localized: .walkthroughModelValuesBecomeWhateverGot)
             case .fusedFacts:
-                "One mark fuses project, deliverable, and type into a single value — group by any one of them and there is nothing left to join on."
+                String(localized: .walkthroughModelOneMarkFusesProject)
             case .driftingKeys:
-                "A few recent moments say proj, the rest of the week says project. Each chart only sees its own key; history silently splits into two series."
+                String(localized: .walkthroughModelAFewRecentMoments)
             case .approximateNaming:
-                "wedding-shoot and WeddingShoot are the same project to you, but joins are exact — the charts count them as two."
+                String(localized: .walkthroughModelWeddingShootAndWeddingshoot)
             }
         }
 
@@ -126,13 +126,13 @@ package final class WalkthroughModel {
         package var fix: String {
             switch self {
             case .unboundedValues:
-                "Values should mirror something — a deliverable, an invoice, a system you join against. deliverable: invoice-1041 is great; if it helps you stay organized across systems, go with it. Mash that mirrors nothing belongs in the note."
+                String(localized: .walkthroughModelValuesShouldMirrorSomething)
             case .fusedFacts:
-                "One fact per key — project: wedding-shoot, deliverable: album, type: editing — so every question keeps an axis to group by."
+                String(localized: .walkthroughModelOneFactPerKey)
             case .driftingKeys:
-                "Pick key names once and stick to them. Mark Review can merge a drifted key back into one series."
+                String(localized: .walkthroughModelPickKeyNamesOnce)
             case .approximateNaming:
-                "Mirror the exact names of systems you join against, letter for letter. Mark Review can merge the strays."
+                String(localized: .walkthroughModelMirrorTheExactNames)
             }
         }
 
@@ -167,13 +167,13 @@ package final class WalkthroughModel {
         package var sideEffect: String {
             switch self {
             case .unboundedValues:
-                "A color explosion — the donut scatters into one-off slices too small to mean anything."
+                String(localized: .walkthroughModelAColorExplosionThe)
             case .fusedFacts:
-                "Tidier-looking but incoherent: broad questions like “how much meeting time across all projects?” have nothing left to join on."
+                String(localized: .walkthroughModelTidierLookingButIncoherent)
             case .driftingKeys:
-                "Hours go missing: only the project half of the week matches — the proj half silently drops out."
+                String(localized: .walkthroughModelHoursGoMissingOnly)
             case .approximateNaming:
-                "A consistency problem: wedding-shoot and WeddingShoot count as two, and joins with other systems stop lining up."
+                String(localized: .walkthroughModelAConsistencyProblemWedding)
             }
         }
     }
@@ -266,8 +266,8 @@ package final class WalkthroughModel {
     /// The pseudo-series that make lost hours *visible*: History would
     /// silently drop them, but the walkthrough shows the gap as greyed-out
     /// missing time so each counter-example lands.
-    package static let driftedSeriesLabel = "went to proj:"
-    package static let fusedSeriesLabel = "fused into work:"
+    package static let driftedSeriesLabel = String(localized: .walkthroughModelWentToProj)
+    package static let fusedSeriesLabel = String(localized: .walkthroughModelFusedIntoWork)
     package static let missingSeriesLabels: Set<String> = [driftedSeriesLabel,
                                                   fusedSeriesLabel]
 
@@ -490,10 +490,10 @@ package final class WalkthroughModel {
     /// The mockup's one-line moral: what the span *is*, given its labels.
     package var mockupSummary: String {
         guard !mockupLabels.isEmpty else {
-            return "No marks: this moment can only ever answer “how long?”."
+            return String(localized: .walkthroughModelNoMarksThisMoment)
         }
         let keys = mockupLabels.map(\.key)
-        return "With these marks, this timer can be found by \(keys.formatted(.list(type: .or)))."
+        return String(localized: .walkthroughModelWithTheseMarksThis(keys.formatted(.list(type: .or))))
     }
 
     // MARK: Created label sets (the create page)

@@ -29,7 +29,7 @@ struct IOSMarkValueView: View {
         List(selection: $selection) {
             if model.colorTagsByValue && !value.isEmpty {
                 Section {
-                    LabeledContent("Color") {
+                    LabeledContent(String(localized: .commonColor)) {
                         TagColorPicker(key: key, value: value)
                     }
                 }
@@ -49,9 +49,9 @@ struct IOSMarkValueView: View {
             // Every moment moved or edited away from this value — what an
             // edit in the moment sheet or another tab can leave behind.
             if moments.isEmpty && !model.review.isScanning {
-                ContentUnavailableView("No Moments",
+                ContentUnavailableView(String(localized: .markValueNoMoments),
                                        systemImage: "tag.slash",
-                                       description: Text("No moment in this range carries “\(key): \(value)” now."))
+                                       description: Text(.markValueNoMomentInThis(key, value)))
             }
         }
         .environment(\.editMode, $editMode)
@@ -59,7 +59,7 @@ struct IOSMarkValueView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(isSelecting ? "Done" : "Select") {
+                Button(isSelecting ? String(localized: .commonDone) : String(localized: .markValueSelect)) {
                     withAnimation(.snappy) {
                         editMode = isSelecting ? .inactive : .active
                         if !isSelecting { selection.removeAll() }
@@ -89,8 +89,8 @@ struct IOSMarkValueView: View {
     /// "6 moments · 3h 0m", with the pick count while selecting.
     private func summary(_ moments: [TimeSpan]) -> String {
         let seconds = moments.reduce(0) { $0 + max(0, ($1.end ?? Date()).timeIntervalSince($1.start)) }
-        var text = "\(moments.count) \(moments.count == 1 ? "moment" : "moments") · \(formatDuration(seconds)) · \(key)"
-        if isSelecting { text += " · \(selection.count) selected" }
+        var text = String(localized: .commonMomentCount(moments.count)) + " · \(formatDuration(seconds)) · \(key)"
+        if isSelecting { text += " · " + String(localized: .markValueSelected(selection.count)) }
         return text
     }
 
@@ -132,10 +132,10 @@ struct IOSMarkValueView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(isSelecting ? "" : "Edits the moment")
+        .accessibilityHint(isSelecting ? "" : String(localized: .markValueEditsTheMoment))
         // The Log shows the moment among its neighbours; the sheet doesn't.
         .contextMenu {
-            Button("Edit in Log", systemImage: "list.bullet.rectangle") {
+            Button(String(localized: .markValueEditInLog), systemImage: "list.bullet.rectangle") {
                 showInLog(span)
             }
         }
@@ -150,7 +150,7 @@ struct IOSMarkValueView: View {
         let movable = moments.filter { !$0.isRunning }.map(\.id)
         let allPicked = !movable.isEmpty && Set(movable).isSubset(of: selection)
         return HStack {
-            Button(allPicked ? "Deselect All" : "Select All") {
+            Button(allPicked ? String(localized: .markValueDeselectAll) : String(localized: .markValueSelectAll)) {
                 selection = allPicked ? [] : Set(movable)
             }
             .disabled(movable.isEmpty)
@@ -158,8 +158,8 @@ struct IOSMarkValueView: View {
             Button {
                 moving = MoveRequest(key: key, value: value, spanIDs: selection.sorted())
             } label: {
-                Text(selection.isEmpty ? "Move…"
-                     : "Move \(selection.count) \(selection.count == 1 ? "Moment" : "Moments")…")
+                Text(selection.isEmpty ? String(localized: .commonMove2)
+                     : String(localized: .markValueMove(selection.count)))
                     .fontWeight(.semibold)
             }
             .disabled(selection.isEmpty)

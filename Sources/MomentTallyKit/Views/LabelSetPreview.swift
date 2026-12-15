@@ -68,7 +68,7 @@ private struct QuickStartRowPreview: View {
                 } else if bare, let onAddMark {
                     Button(action: onAddMark) {
                         // TagPill's metrics in placeholder grey.
-                        Text("+")
+                        Text(verbatim: "+")
                             .font(.caption2)
                             .lineLimit(1)
                             .padding(.horizontal, 7)
@@ -77,7 +77,7 @@ private struct QuickStartRowPreview: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Add Mark")
+                    .accessibilityLabel(String(localized: .commonAddMark))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

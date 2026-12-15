@@ -138,36 +138,36 @@ public struct MomentTallyRootView: View {
     private var tabView: some View {
         TabView(selection: $selection) {
             IOSLauncherHome()
-                .tabItem { Label("Launch", systemImage: "square.grid.2x2") }
+                .tabItem { Label(String(localized: .rootLaunch), systemImage: "square.grid.2x2") }
                 .tag(Pane.launcher)
             NavigationStack {
                 LogView()
-                    .navigationTitle("Log")
+                    .navigationTitle(String(localized: .commonLog))
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .tabItem { Label("Log", systemImage: "list.bullet.rectangle") }
+            .tabItem { Label(String(localized: .commonLog), systemImage: "list.bullet.rectangle") }
             .tag(Pane.log)
             NavigationStack {
                 CalendarView()
-                    .navigationTitle("Calendar")
+                    .navigationTitle(String(localized: .rootCalendar))
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .tabItem { Label("Calendar", systemImage: "calendar") }
+            .tabItem { Label(String(localized: .rootCalendar), systemImage: "calendar") }
             .tag(Pane.calendar)
             NavigationStack(path: $historyPath) {
                 HistoryChartsView()
-                    .navigationTitle("History")
+                    .navigationTitle(String(localized: .rootHistory))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .primaryAction) {
                             NavigationLink(value: MarksRoute.keys) {
-                                Label("Marks", systemImage: "pencil.line")
+                                Label(String(localized: .commonMarks), systemImage: "pencil.line")
                             }
                         }
                     }
                     .marksDestinations()
             }
-            .tabItem { Label("History", systemImage: "chart.pie") }
+            .tabItem { Label(String(localized: .rootHistory), systemImage: "chart.pie") }
             .tag(Pane.history)
         }
     }
@@ -183,11 +183,11 @@ public struct MomentTallyRootView: View {
         case .help:
             NavigationStack {
                 HelpView()
-                    .navigationTitle("Help")
+                    .navigationTitle(String(localized: .commonHelp))
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { sheet = nil }
+                            Button(String(localized: .commonDone)) { sheet = nil }
                         }
                     }
             }
@@ -204,11 +204,11 @@ public struct MomentTallyRootView: View {
                 GeneralSettingsView {
                     onboardingSection
                 }
-                .navigationTitle("Settings")
+                .navigationTitle(String(localized: .commonSettings))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { sheet = nil }
+                        Button(String(localized: .commonDone)) { sheet = nil }
                     }
                 }
             }
@@ -230,13 +230,13 @@ public struct MomentTallyRootView: View {
     /// onboarding on a device without a reinstall.
     private var onboardingSection: some View {
         Section {
-            Button("Show Onboarding Again", systemImage: "sparkles.rectangle.stack") {
+            Button(String(localized: .rootShowOnboardingAgain), systemImage: "sparkles.rectangle.stack") {
                 rerunningOnboarding = true
             }
         } header: {
-            Text("Onboarding")
+            Text(.rootOnboarding)
         } footer: {
-            Text("Runs the first-launch welcome and walkthrough again. Tallies you add on its create page are real.")
+            Text(.rootRunsTheFirstLaunch)
         }
     }
 

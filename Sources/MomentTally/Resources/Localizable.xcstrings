@@ -1,0 +1,1425 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "common.addANote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a note…"
+          }
+        }
+      }
+    },
+    "common.addMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Mark"
+          }
+        }
+      }
+    },
+    "common.calendar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
+    "common.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "common.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "common.editMarksAndNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit marks and note"
+          }
+        }
+      }
+    },
+    "common.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        }
+      }
+    },
+    "common.key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "key"
+          }
+        }
+      }
+    },
+    "common.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log"
+          }
+        }
+      }
+    },
+    "common.noMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No marks"
+          }
+        }
+      }
+    },
+    "common.quickStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick start"
+          }
+        }
+      }
+    },
+    "common.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    },
+    "common.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "common.tallies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tallies"
+          }
+        }
+      }
+    },
+    "common.value": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "value"
+          }
+        }
+      }
+    },
+    "menuContent.checkForUpdates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        }
+      }
+    },
+    "menuContent.checkTheErrorBelow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the error below, then relaunch the app."
+          }
+        }
+      }
+    },
+    "menuContent.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "menuContent.localDatabaseUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local database unavailable"
+          }
+        }
+      }
+    },
+    "menuContent.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more…"
+          }
+        }
+      }
+    },
+    "menuContent.noTalliesYetAdd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tallies yet — add some in Settings."
+          }
+        }
+      }
+    },
+    "menuContent.quitMomentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Moment Tally"
+          }
+        }
+      }
+    },
+    "menuContent.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
+    "menuContent.startBlankTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start blank timer"
+          }
+        }
+      }
+    },
+    "menuContent.untitled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untitled"
+          }
+        }
+      }
+    },
+    "onboarding.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "onboarding.countWhatCounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count what counts."
+          }
+        }
+      }
+    },
+    "onboarding.demoModeRunningOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode — running on seeded sample data; connections are disabled."
+          }
+        }
+      }
+    },
+    "onboarding.disabledInDemoMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled in demo mode"
+          }
+        }
+      }
+    },
+    "onboarding.icloudSyncIsOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync is on"
+          }
+        }
+      }
+    },
+    "onboarding.icloudSyncIsntAvailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync isn't available in this build."
+          }
+        }
+      }
+    },
+    "onboarding.markTheMomentsOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark the moments of your day and see where the effort goes"
+          }
+        }
+      }
+    },
+    "onboarding.noAccountSetupThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account setup: the iCloud account this Mac is signed into is the account."
+          }
+        }
+      }
+    },
+    "onboarding.optionalAndAlwaysAvailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional, and always available in Settings — everything works locally out of the box."
+          }
+        }
+      }
+    },
+    "onboarding.syncMomentsMarksAnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync moments, marks, and colors through iCloud — end-to-end encrypted."
+          }
+        }
+      }
+    },
+    "onboarding.useIcloud": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use iCloud"
+          }
+        }
+      }
+    },
+    "onboarding.usingMomentTallyOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using Moment Tally on more than one device?"
+          }
+        }
+      }
+    },
+    "onboarding.welcomeToMomentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Moment Tally"
+          }
+        }
+      }
+    },
+    "settings.checkForUpdatesIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for updates in the background"
+          }
+        }
+      }
+    },
+    "settings.checksAboutOnceA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks about once a day and offers new versions when they appear. Off means updates only come from “Check for Updates…” in the menu."
+          }
+        }
+      }
+    },
+    "settings.login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Login"
+          }
+        }
+      }
+    },
+    "settings.openLoginItems": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Login Items…"
+          }
+        }
+      }
+    },
+    "settings.opensMomentTallyIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens Moment Tally in the menu bar when you log in to this Mac. A per-Mac setting — it doesn’t sync."
+          }
+        }
+      }
+    },
+    "settings.startMomentTallyAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Moment Tally at login"
+          }
+        }
+      }
+    },
+    "settings.switchedOffInSystem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switched off in System Settings › Login Items. Turn it back on there — the toggle above can’t override it."
+          }
+        }
+      }
+    },
+    "settings.updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        }
+      }
+    },
+    "walkthrough.aHealthySchemeEvery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A healthy scheme: every mark lands in a slice, and both charts tell one story."
+          }
+        }
+      }
+    },
+    "walkthrough.aSimpleBookMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A simple 'book' mark can track any number of books."
+          }
+        }
+      }
+    },
+    "walkthrough.aTallyCanEven": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tally can even be nothing but quick marks — a tidy home for hobbies: book:, game:, show:. Up next: create your own."
+          }
+        }
+      }
+    },
+    "walkthrough.aTimerIsNothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A timer is nothing without its marks"
+          }
+        }
+      }
+    },
+    "walkthrough.aValuelessMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A valueless mark"
+          }
+        }
+      }
+    },
+    "walkthrough.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lldh"
+          }
+        }
+      }
+    },
+    "walkthrough.addQuickMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Quick Mark"
+          }
+        }
+      }
+    },
+    "walkthrough.addTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tally"
+          }
+        }
+      }
+    },
+    "walkthrough.anOptionalExtraMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An optional extra mark as you start. Useful for dividing up time into sub categories"
+          }
+        }
+      }
+    },
+    "walkthrough.bakedInMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baked-in marks"
+          }
+        }
+      }
+    },
+    "walkthrough.blankMarkValuesAre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blank mark values are fine — the tally will prompt for them when starting a timer."
+          }
+        }
+      }
+    },
+    "walkthrough.clientRebrand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client Rebrand"
+          }
+        }
+      }
+    },
+    "walkthrough.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "walkthrough.colorsFollowMarksAround": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors follow marks around: the same color on the marks and in the charts. Customize colors to your liking in Settings!"
+          }
+        }
+      }
+    },
+    "walkthrough.createYourFirstTallies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first Tallies"
+          }
+        }
+      }
+    },
+    "walkthrough.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "walkthrough.dontOvercomplicateItA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't overcomplicate it — a timer that accumulates half a dozen or more marks gets complicated fast."
+          }
+        }
+      }
+    },
+    "walkthrough.everythingYouJustDid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything you just did in miniature has a real surface in the app."
+          }
+        }
+      }
+    },
+    "walkthrough.fix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix  "
+          }
+        }
+      }
+    },
+    "walkthrough.fourMarksCanCover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four marks can cover complex workflows."
+          }
+        }
+      }
+    },
+    "walkthrough.fourWaysAMarking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four ways a marking scheme goes wrong — Moment Tally helps you dodge all of these by defining your marks up front. Click a card to corrupt the week; click it again and the charts heal."
+          }
+        }
+      }
+    },
+    "walkthrough.fourWaysPeopleRun": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four ways people run Moment Tally. On a first run, this page turns them into real one-click tallies."
+          }
+        }
+      }
+    },
+    "walkthrough.fourWaysPeopleRunMomentTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four ways people run Moment Tally. Open one, make it yours — it becomes a real one-click tally, quick marks and all."
+          }
+        }
+      }
+    },
+    "walkthrough.groupBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group by"
+          }
+        }
+      }
+    },
+    "walkthrough.groupedBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grouped by "
+          }
+        }
+      }
+    },
+    "walkthrough.hitContinueToFinish": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hit Continue to finish — you'll land in the Tallies tab, next to whatever you just created."
+          }
+        }
+      }
+    },
+    "walkthrough.hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours"
+          }
+        }
+      }
+    },
+    "walkthrough.howMuchMeetingTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“How much meeting time across all projects?”"
+          }
+        }
+      }
+    },
+    "walkthrough.imEditingTheWedding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“I'm editing the wedding album but went down a rabbit hole recovering the second shooter's corrupted memory card — should I mark it problem: corrupted-card?”"
+          }
+        }
+      }
+    },
+    "walkthrough.launcher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launcher"
+          }
+        }
+      }
+    },
+    "walkthrough.logoV2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "logo-v2"
+          }
+        }
+      }
+    },
+    "walkthrough.manageThemInSettings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "manage them in Settings → Tallies"
+          }
+        }
+      }
+    },
+    "walkthrough.markReview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark Review"
+          }
+        }
+      }
+    },
+    "walkthrough.markReviewShowsWhen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark Review shows when notes develop a trend — problem: this, problem: that. If you notice that happening, it's okay to add to your scheme. Decide what works best in your workflow."
+          }
+        }
+      }
+    },
+    "walkthrough.markingSchemes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marking schemes"
+          }
+        }
+      }
+    },
+    "walkthrough.marksGroupUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks group up"
+          }
+        }
+      }
+    },
+    "walkthrough.menuBarPopover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu-bar popover"
+          }
+        }
+      }
+    },
+    "walkthrough.mergeDriftedKeysAnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge drifted keys and stray values. With Moment Tally it's easy to catch these outliers and correct them before they impact downstream."
+          }
+        }
+      }
+    },
+    "walkthrough.momentTallyLetsYou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment Tally lets you save custom marking schemes as Tallies — that's next."
+          }
+        }
+      }
+    },
+    "walkthrough.nameAndEditThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name and edit the tallies behind one-click timers. Set up quick marks to fit your workflow."
+          }
+        }
+      }
+    },
+    "walkthrough.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "walkthrough.no": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No — "
+          }
+        }
+      }
+    },
+    "walkthrough.noFoldersNoProject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No folders, no project tree — a timer records a stretch of time plus key: value marks and notes. This one is live: try it."
+          }
+        }
+      }
+    },
+    "walkthrough.offeredOnTheTallys": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offered on the tally's row as one-click swap-ins — a shared key means they swap with each other."
+          }
+        }
+      }
+    },
+    "walkthrough.oneClickStarts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One click starts:"
+          }
+        }
+      }
+    },
+    "walkthrough.pageOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %lld of %lld"
+          }
+        }
+      }
+    },
+    "walkthrough.quickMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick marks"
+          }
+        }
+      }
+    },
+    "walkthrough.rabbitHoleRecoveringThe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rabbit hole: recovering the corrupted memory card."
+          }
+        }
+      }
+    },
+    "walkthrough.readTheFullMarking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the full marking guide"
+          }
+        }
+      }
+    },
+    "walkthrough.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@: %@"
+          }
+        }
+      }
+    },
+    "walkthrough.reviewAndFreelyEdit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review and freely edit moments after-the-fact: because real work overlaps, gets interrupted, and needs correcting."
+          }
+        }
+      }
+    },
+    "walkthrough.saveTally": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save tally"
+          }
+        }
+      }
+    },
+    "walkthrough.saveYourMarkingScheme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your marking scheme as named tallies that start with one click. This mock tally wears all three moving parts — it's live, click around."
+          }
+        }
+      }
+    },
+    "walkthrough.savedTalliesAsOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved tallies as one-click cards — icons and colors for the way you actually organize work. Tallies that are already running light up."
+          }
+        }
+      }
+    },
+    "walkthrough.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "walkthrough.skipTour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip Tour"
+          }
+        }
+      }
+    },
+    "walkthrough.sometimesYouDontKnow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then just type or paste the value when starting a timer"
+          }
+        }
+      }
+    },
+    "walkthrough.startAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start again"
+          }
+        }
+      }
+    },
+    "walkthrough.startAndStopTimers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start and stop timers, add notes or change marks on the fly."
+          }
+        }
+      }
+    },
+    "walkthrough.startWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with %@: %@"
+          }
+        }
+      }
+    },
+    "walkthrough.startWithTheTallys": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with the tally's marks"
+          }
+        }
+      }
+    },
+    "walkthrough.starterTallies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starter Tallies"
+          }
+        }
+      }
+    },
+    "walkthrough.stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        }
+      }
+    },
+    "walkthrough.syncColorsAndEverything": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync, colors, and everything else."
+          }
+        }
+      }
+    },
+    "walkthrough.tallyName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tally name"
+          }
+        }
+      }
+    },
+    "walkthrough.theGreyValuesAre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The grey values are examples — type your own, or press Tab to keep one."
+          }
+        }
+      }
+    },
+    "walkthrough.theTallysMainMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tally's main marks. Clicking the row starts a timer with just the tally's own marks."
+          }
+        }
+      }
+    },
+    "walkthrough.theseMeetingsSitGreyed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These meetings sit greyed in the charts — fused inside work:, where type: meeting can't match them."
+          }
+        }
+      }
+    },
+    "walkthrough.thingsWillPopUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Things will pop up that feel like they should be a mark but don't fit your scheme — write those as notes instead:"
+          }
+        }
+      }
+    },
+    "walkthrough.thisInformationIsBetter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "this information is better suited for a Note. Notes stick with the moment, so the context is preserved without complicating the scheme."
+          }
+        }
+      }
+    },
+    "walkthrough.thisIsWhatA": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is what a typical week of marked moments looks like. See where time was spent simply by grouping these marks together."
+          }
+        }
+      }
+    },
+    "walkthrough.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "walkthrough.timeMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "time missing"
+          }
+        }
+      }
+    },
+    "walkthrough.twoMarksCanCover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two marks can cover most general types of work."
+          }
+        }
+      }
+    },
+    "walkthrough.visualizeYourMomentsWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualize your moments with group-by based aggregations."
+          }
+        }
+      }
+    },
+    "walkthrough.whereThingsLive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where things live"
+          }
+        }
+      }
+    },
+    "walkthrough.whySchemesFail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why schemes fail"
+          }
+        }
+      }
+    },
+    "walkthrough.youCanAddAs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can add as many Tallies as you'd like in Settings after onboarding."
+          }
+        }
+      }
+    },
+    "walkthrough.youCanAlwaysStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can always start a blank timer and mark it later, if you want."
+          }
+        }
+      }
+    },
+    "walkthrough.youQueriedProjectBut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You queried project: — but %lld%% of your time was accidentally marked proj:. It rides along here greyed out as missing time; the real History tab would simply drop it."
+          }
+        }
+      }
+    },
+    "walkthrough.yourTalliesStayAs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your tallies stay as they are on a replay —"
+          }
+        }
+      }
+    },
+    "walkthrough.yourWeekLaidOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week laid out hour by hour. Overlapping timers share columns, so multi-tasking is visible instead of hidden."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

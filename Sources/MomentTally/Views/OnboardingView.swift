@@ -68,7 +68,7 @@ struct OnboardingFooter<Secondary: View>: View {
     var body: some View {
         HStack {
             if let back {
-                Button("Back", action: back)
+                Button(String(localized: .onboardingBack), action: back)
             }
             Spacer()
             secondary
@@ -112,18 +112,18 @@ private struct WelcomeStep: View {
                             .interpolation(.high)
                             .scaledToFit()
                             .frame(height: 54)
-                            .accessibilityLabel("Count what counts.")
+                            .accessibilityLabel(String(localized: .onboardingCountWhatCounts))
                     } else {
-                        Text("Count what counts.")
+                        Text(.onboardingCountWhatCounts)
                             .font(Brand.promo(40))
                     }
-                    Text("Mark the moments of your day and see where the effort goes")
+                    Text(.onboardingMarkTheMomentsOf)
                         .font(.title3)
                         .foregroundStyle(.secondary)
                         .padding(.top, 14)
 
                     // The welcome line
-                        Text("Welcome to Moment Tally")
+                        Text(.onboardingWelcomeToMomentTally)
                             .font(.system(size: 18))
                             .foregroundStyle(.secondary)
                     .padding(.top, 56)
@@ -133,13 +133,13 @@ private struct WelcomeStep: View {
                     // disabled controls, not hidden UI.
                     VStack(spacing: 10) {
                         if model.isDemo {
-                            Label("Demo mode — running on seeded sample data; connections are disabled.",
+                            Label(String(localized: .onboardingDemoModeRunningOn),
                                   systemImage: "sparkles")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         SyncConnectCard()
-                        Text("Optional, and always available in Settings — everything works locally out of the box.")
+                        Text(.onboardingOptionalAndAlwaysAvailable)
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                     }
@@ -154,7 +154,7 @@ private struct WelcomeStep: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             Divider()
-            OnboardingFooter(primaryTitle: "Continue", primaryAction: onContinue)
+            OnboardingFooter(primaryTitle: String(localized: .commonContinue), primaryAction: onContinue)
         }
     }
 }
@@ -166,8 +166,8 @@ private struct SyncConnectCard: View {
     @State private var expanded = false
 
     var body: some View {
-        WelcomeActionCard(title: Text("Using Moment Tally on more than one device?"),
-                          subtitle: "Sync moments, marks, and colors through iCloud — end-to-end encrypted.",
+        WelcomeActionCard(title: Text(.onboardingUsingMomentTallyOn),
+                          subtitle: String(localized: .onboardingSyncMomentsMarksAnd),
                           expanded: $expanded) {
             if let icon = Brand.appIcon {
                 Image(nsImage: icon)
@@ -181,26 +181,26 @@ private struct SyncConnectCard: View {
             }
         } content: {
             if model.isDemo {
-                Text("Disabled in demo mode")
+                Text(.onboardingDisabledInDemoMode)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             if model.cloudSync != nil {
-                Label("iCloud sync is on", systemImage: "checkmark.circle.fill")
+                Label(String(localized: .onboardingIcloudSyncIsOn), systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
                     .font(.callout)
             } else if !BuildEntitlements.cloudKitAvailable {
-                Text("iCloud sync isn't available in this build.")
+                Text(.onboardingIcloudSyncIsntAvailable)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
                 HStack {
-                    Text("No account setup: the iCloud account this Mac is signed into is the account.")
+                    Text(.onboardingNoAccountSetupThe)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if model.isConnectingSync { ProgressView().controlSize(.small) }
                     Spacer()
-                    Button("Use iCloud") { Task { await model.connectCloudKit() } }
+                    Button(String(localized: .onboardingUseIcloud)) { Task { await model.connectCloudKit() } }
                         .disabled(model.isConnectingSync)
                 }
                 .disabled(model.isDemo)

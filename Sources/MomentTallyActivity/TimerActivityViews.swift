@@ -140,7 +140,7 @@ public struct TimerActivityRows<Stop: AppIntent>: View {
                 .frame(height: 56)
             }
             if state.moreRunning > 0 {
-                Text("+\(state.moreRunning) more running")
+                Text(.timerActivityPlusMoreRunning(state.moreRunning))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 46)
@@ -166,12 +166,12 @@ public struct TimerActivityCompactLeading: View {
             }
             let others = state.rows.count - 1 + state.moreRunning
             if others > 0 {
-                Text("+\(others)")
+                Text(verbatim: "+\(others)")
                     .font(.system(size: 12, weight: .semibold))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
                     .background(.white.opacity(0.16), in: .capsule)
-                    .accessibilityLabel("\(others) more running")
+                    .accessibilityLabel(String(localized: .timerActivityMoreRunning(others)))
             }
         }
         .padding(.leading, 2)
@@ -229,7 +229,7 @@ struct TimerActivityStopButton<Stop: AppIntent>: View {
                 .background(.white.opacity(0.16), in: .circle)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Stop \(label)")
+        .accessibilityLabel(String(localized: .timerActivityStop(label)))
     }
 }
 
@@ -298,7 +298,7 @@ struct ChipLine: View {
 
     var body: some View {
         if row.chips.isEmpty {
-            Text("Blank timer")
+            Text(.timerActivityBlankTimer)
                 .font(.system(size: fontSize + 3, weight: .semibold))
                 .lineLimit(1)
         } else {
@@ -436,7 +436,7 @@ extension TimerActivityAttributes.Row {
     /// The span as a screen reader names it: the tally, else its marks.
     var spokenName: String {
         if let title { return title }
-        if chips.isEmpty { return "blank timer" }
+        if chips.isEmpty { return String(localized: .timerActivityBlankTimer2) }
         return chips.map(\.text).joined(separator: ", ")
     }
 }
