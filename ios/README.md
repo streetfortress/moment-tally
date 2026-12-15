@@ -30,12 +30,19 @@ Everything Xcode-specific in one directory, deliberately *outside*
   (Development) and the App Store export claims Production, and
   `BuildEntitlements` reads whichever the binary carries.
 - `App/MomentTallyApp.swift` — the Xcode app target's `@main`: font
-  registration and `MomentTallyRootView()`. It's ~20 lines because the iOS
+  registration, the launch hook and `MomentTallyRootView()`. It's ~20 lines because the iOS
   app itself is the package target
   [Sources/MomentTallyIOS](../Sources/MomentTallyIOS/README.md), the peer
   of the Mac shell `Sources/MomentTally`. This file can only see that
-  target's two `public` symbols — the package-access boundary stops at the
-  package edge.
+  target's three `public` symbols — the package-access boundary stops at
+  the package edge.
+- `Widgets/` — the widget extension `MomentTallyWidgets` (#374): its
+  `@main` bundle and the `NSExtension` plist. The running timer's Live
+  Activity is all it holds today; the views come from the package's
+  [MomentTallyActivity](../Sources/MomentTallyActivity/README.md).
+- `Shared/StopTimerIntent.swift` — the Live Activity's Stop intent,
+  compiled into both the app and the extension, so each bundle carries
+  its App Intents metadata.
 
 ## Why top-level, not under Sources/?
 

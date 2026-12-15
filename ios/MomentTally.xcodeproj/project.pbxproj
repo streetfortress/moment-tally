@@ -7,19 +7,60 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		08C01A45788875E45FE4A744 /* StopTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */; };
+		178DC3A789578761227C06E4 /* MomentTallyWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8DD13883BA5D9699BE764AF8 /* MomentTallyWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		26F584A73ECBA549D6028D22 /* MomentTallyIOS in Frameworks */ = {isa = PBXBuildFile; productRef = 48110345D466BB57EA660FDF /* MomentTallyIOS */; };
+		49EE597B793240F2C87A8EDD /* StopTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */; };
 		5E31A0A67C42845B4E01C10A /* MomentTallyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */; };
 		6681BC9E57081FE2ABF7F225 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */; };
+		84A47842288AB5A891D46ED9 /* MomentTallyActivity in Frameworks */ = {isa = PBXBuildFile; productRef = 1966EA7FAB5E624DE7A66283 /* MomentTallyActivity */; };
+		93F4F4150BA212492466DFA3 /* MomentTallyWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		752BE4DFB1130C71C464287F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 55D51E80C2665380EF043461 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0E93CF28656716961E0124BD;
+			remoteInfo = MomentTallyWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EFEDFF52603FEAD9CD96AF93 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				178DC3A789578761227C06E4 /* MomentTallyWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3B9A4018A4C0771A28253C37 /* Package */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Package; path = Package; sourceTree = SOURCE_ROOT; };
+		4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentTallyWidgets.swift; sourceTree = "<group>"; };
 		52820224ADB3C49191ACEAA8 /* MomentTallyIOSApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MomentTallyIOSApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8DD13883BA5D9699BE764AF8 /* MomentTallyWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MomentTallyWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopTimerIntent.swift; sourceTree = "<group>"; };
+		B1223BB1EB303355729EE573 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BD36CA1769F3561BA8DFDBF9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FE8B3D9BB731DD2EBFC9E22E /* MomentTallyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MomentTallyApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		9AA97A0B6804EAE712B55BDE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				84A47842288AB5A891D46ED9 /* MomentTallyActivity in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E3C8AF87659B1CA8D0BF68C6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -52,8 +93,17 @@
 			isa = PBXGroup;
 			children = (
 				52820224ADB3C49191ACEAA8 /* MomentTallyIOSApp.app */,
+				8DD13883BA5D9699BE764AF8 /* MomentTallyWidgets.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A13EEF23AF30CD56B661C713 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A36D5D4D5E2EBDFBBB2F4ACD /* StopTimerIntent.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		D2AE48B5CD7CD5F9F43FA53F = {
@@ -61,13 +111,44 @@
 			children = (
 				3A6784DBC616947A5036E602 /* App */,
 				1B573F33B91BFFAE1C764305 /* Packages */,
+				A13EEF23AF30CD56B661C713 /* Shared */,
+				EA00C943786DADD31FC2D657 /* Widgets */,
 				5432A3E9267B298C345B2DE2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		EA00C943786DADD31FC2D657 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				B1223BB1EB303355729EE573 /* Info.plist */,
+				4684C0F7EFE43D1F365A023F /* MomentTallyWidgets.swift */,
+			);
+			path = Widgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0E93CF28656716961E0124BD /* MomentTallyWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 928A140D111EC26616EA82D4 /* Build configuration list for PBXNativeTarget "MomentTallyWidgets" */;
+			buildPhases = (
+				D9671FDF8EB2647784B61B7A /* Sources */,
+				9AA97A0B6804EAE712B55BDE /* Frameworks */,
+				E11A9F5E9219910D984F7911 /* Stamp version from git */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MomentTallyWidgets;
+			packageProductDependencies = (
+				1966EA7FAB5E624DE7A66283 /* MomentTallyActivity */,
+			);
+			productName = MomentTallyWidgets;
+			productReference = 8DD13883BA5D9699BE764AF8 /* MomentTallyWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		E35F7BEE9844A20677D973B4 /* MomentTallyIOSApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 89AD3F8316E4E61B257DA1A6 /* Build configuration list for PBXNativeTarget "MomentTallyIOSApp" */;
@@ -76,11 +157,13 @@
 				C99AC354C571FD7ABCF0A545 /* Sources */,
 				BCB585F7FEBA174736945958 /* Resources */,
 				E3C8AF87659B1CA8D0BF68C6 /* Frameworks */,
+				EFEDFF52603FEAD9CD96AF93 /* Embed Foundation Extensions */,
 				92250C9451CD86C95B142DED /* Stamp version from git */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0899B98D74CC3F0C36CE5EB0 /* PBXTargetDependency */,
 			);
 			name = MomentTallyIOSApp;
 			packageProductDependencies = (
@@ -99,6 +182,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					0E93CF28656716961E0124BD = {
+						DevelopmentTeam = 2GY54R95TD;
+						ProvisioningStyle = Automatic;
+					};
 					E35F7BEE9844A20677D973B4 = {
 						DevelopmentTeam = 2GY54R95TD;
 						ProvisioningStyle = Automatic;
@@ -123,6 +210,7 @@
 			projectRoot = "";
 			targets = (
 				E35F7BEE9844A20677D973B4 /* MomentTallyIOSApp */,
+				0E93CF28656716961E0124BD /* MomentTallyWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -178,6 +266,26 @@
 			shellPath = /bin/bash;
 			shellScript = "set -euo pipefail\nROOT=\"${SRCROOT}/..\"\nVERSION=\"$(\"$ROOT/scripts/marketing-version.sh\" \"$ROOT\")\"\nBUILD=\"$(git -C \"$ROOT\" rev-list --count HEAD)\"\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$PLIST\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD\" \"$PLIST\"\necho \"Stamped $VERSION (build $BUILD) into $(basename \"$PLIST\")\"\n";
 		};
+		E11A9F5E9219910D984F7911 /* Stamp version from git */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Stamp version from git";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -euo pipefail\nROOT=\"${SRCROOT}/..\"\nVERSION=\"$(\"$ROOT/scripts/marketing-version.sh\" \"$ROOT\")\"\nBUILD=\"$(git -C \"$ROOT\" rev-list --count HEAD)\"\nPLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$PLIST\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleVersion $BUILD\" \"$PLIST\"\necho \"Stamped $VERSION (build $BUILD) into $(basename \"$PLIST\")\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -186,10 +294,28 @@
 			buildActionMask = 2147483647;
 			files = (
 				5E31A0A67C42845B4E01C10A /* MomentTallyApp.swift in Sources */,
+				49EE597B793240F2C87A8EDD /* StopTimerIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9671FDF8EB2647784B61B7A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93F4F4150BA212492466DFA3 /* MomentTallyWidgets.swift in Sources */,
+				08C01A45788875E45FE4A744 /* StopTimerIntent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0899B98D74CC3F0C36CE5EB0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0E93CF28656716961E0124BD /* MomentTallyWidgets */;
+			targetProxy = 752BE4DFB1130C71C464287F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		3BC14D797ED9DA32379FD876 /* Release */ = {
@@ -205,6 +331,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Moment Tally";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = (
 					UIInterfaceOrientationPortrait,
@@ -244,6 +371,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Moment Tally";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = (
 					UIInterfaceOrientationPortrait,
@@ -325,6 +453,54 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
+		};
+		97612A8165D63FF4ABDF28C8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 2GY54R95TD;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Moment Tally Widgets";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally.widgets;
+				PRODUCT_NAME = MomentTallyWidgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A4C0C8340C15412C5E4FBB9C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 2GY54R95TD;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Moment Tally Widgets";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.streetfortress.MomentTally.widgets;
+				PRODUCT_NAME = MomentTallyWidgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		F6103EF3F117F878F4058725 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -410,6 +586,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		928A140D111EC26616EA82D4 /* Build configuration list for PBXNativeTarget "MomentTallyWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A4C0C8340C15412C5E4FBB9C /* Debug */,
+				97612A8165D63FF4ABDF28C8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -420,6 +605,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		1966EA7FAB5E624DE7A66283 /* MomentTallyActivity */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MomentTallyActivity;
+		};
 		48110345D466BB57EA660FDF /* MomentTallyIOS */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MomentTallyIOS;

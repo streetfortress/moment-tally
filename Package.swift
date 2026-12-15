@@ -41,7 +41,11 @@ let appleHostProducts: [Product] = [
     // target *is* inside the boundary, so the iOS surfaces use the kit's
     // `package` API directly and only the root view and the font
     // registration are `public`, for the ~20-line @main in ios/App.
-    .library(name: "MomentTallyIOS", targets: ["MomentTallyIOS"])
+    .library(name: "MomentTallyIOS", targets: ["MomentTallyIOS"]),
+    // The running timer as a Live Activity (#374): its attributes, views
+    // and stop seam. The widget extension (ios/Widgets) links this alone,
+    // so it stays free of GRDB, CloudKit and the kit.
+    .library(name: "MomentTallyActivity", targets: ["MomentTallyActivity"])
 ]
 let appleHostTargets: [Target] = [
     .executableTarget(
@@ -68,8 +72,17 @@ let appleHostTargets: [Target] = [
     // lets one manifest serve both apps. Resources stay in the kit.
     .target(
         name: "MomentTallyIOS",
-        dependencies: ["MomentTallyCore", "MomentTallyKit"],
+        dependencies: ["MomentTallyCore", "MomentTallyKit", "MomentTallyActivity"],
         path: "Sources/MomentTallyIOS",
+        exclude: ["README.md"]
+    ),
+    // The Live Activity's shared half (#374): whole-file `#if os(iOS)`
+    // like the shell, with no package dependency, because the widget
+    // extension links it. One file builds on both platforms: the brand
+    // mark's shape, which the widget draws and the kit imports from here.
+    .target(
+        name: "MomentTallyActivity",
+        path: "Sources/MomentTallyActivity",
         exclude: ["README.md"]
     ),
     // The shared app layer above core (#123/#124): AppModel and its
@@ -79,7 +92,7 @@ let appleHostTargets: [Target] = [
     // window-hosted views (#125 moves those too).
     .target(
         name: "MomentTallyKit",
-        dependencies: ["MomentTallyCore"],
+        dependencies: ["MomentTallyCore", "MomentTallyActivity"],
         path: "Sources/MomentTallyKit",
         exclude: ["README.md"],
         // The brand font (OFL text rides alongside) and the icon the

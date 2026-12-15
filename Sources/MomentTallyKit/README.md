@@ -16,8 +16,10 @@ What lives here:
 
 - `AppModel` and its sub-models (`HistoryModel`, `TagReviewModel`,
   `SpanEditSession`) — the observable state both apps drive.
-- `Brand` — colors, gradients, typography, `TallyMarkShape` (the favicon
-  geometry both platforms draw).
+- `Brand` — colors, gradients, typography, `TallyMarkIcon` and
+  `TagSetIcon`. The favicon geometry under them, `TallyMarkShape`, lives
+  in [MomentTallyActivity](../MomentTallyActivity/README.md): the Live
+  Activity draws it too.
 - The portable components and views (`Views/`): the launcher grid,
   menu/chip primitives, reorder grips, the anchored color picker, and the
   window/tab-hosted sections both apps show (Log, Calendar, Charts,
@@ -42,7 +44,7 @@ Rules of the module:
 - **`package` access** throughout, no `public` symbols. Both shells are
   targets inside the package and see the `package` API directly; the
   Xcode app target in `ios/`, which sits outside the boundary, reaches the
-  app through the iOS shell target's two `public` symbols, not through
+  app through the iOS shell target's three `public` symbols, not through
   this module (see that README for why the boundary can't be joined).
 - Navigation stays abstract: portable views route through the
   `openAppSection` environment action (`Navigation.swift`); each shell

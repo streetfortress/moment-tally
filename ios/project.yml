@@ -83,10 +83,15 @@ targets:
     platform: iOS
     sources:
       - path: App
+      # The Stop intent of the Live Activity (#374), compiled into the app
+      # and the widget extension alike; see StopTimerIntent.swift.
+      - path: Shared
     dependencies:
       # The iOS shell target; it links the kit and core transitively.
       - package: MomentTally
         product: MomentTallyIOS
+      # The widget extension, embedded in PlugIns.
+      - target: MomentTallyWidgets
     settings:
       base:
         # iCloud sync (#317): the CloudKit container claim, hand-written
@@ -114,6 +119,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Moment Tally
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # The running timer as a Live Activity (#374). Updates come only
+        # on start, stop and edit, so no frequent-updates key.
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         # The app icon: one 1024px image in App/Assets.xcassets, rendered
         # from Resources/AppIcon-iOS.svg by `just ios-icon`; actool derives
         # the sized icons and CFBundleIconName from it. xcodegen sets this
@@ -185,7 +193,8 @@ targets:
       # next incremental build re-runs the step after the script and ships
       # the placeholders again (seen: a clean build stamped, the following
       # `just ios-run` build reverted to 0.0.0).
-      - name: Stamp version from git
+      - &stampVersion
+        name: Stamp version from git
         shell: /bin/bash
         basedOnDependencyAnalysis: false
         inputFiles:
@@ -199,3 +208,37 @@ targets:
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" "$PLIST"
           echo "Stamped $VERSION (build $BUILD) into $(basename "$PLIST")"
+
+  # The widget extension (#374): the running timer's Live Activity today,
+  # the Home Screen launcher (#375) next. A thin shell like the app: the
+  # views and attributes live in the package's MomentTallyActivity, which
+  # is all it links. Its versions must equal the app's or ASC rejects the
+  # upload, so it stamps its own Info.plist with the same script.
+  MomentTallyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Shared
+    dependencies:
+      - package: MomentTally
+        product: MomentTallyActivity
+    settings:
+      base:
+        # Nested under the app's id, as an extension must be.
+        PRODUCT_BUNDLE_IDENTIFIER: com.streetfortress.MomentTally.widgets
+        PRODUCT_NAME: MomentTallyWidgets
+        MARKETING_VERSION: "0.0.0"
+        CURRENT_PROJECT_VERSION: "0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 2GY54R95TD
+        GENERATE_INFOPLIST_FILE: YES
+        # NSExtension only; Xcode merges the generated keys in.
+        INFOPLIST_FILE: Widgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Moment Tally Widgets
+        # The stamp script reads git outside the project.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_VERSION: "5.10"
+    postBuildScripts:
+      - *stampVersion

@@ -6,13 +6,14 @@ import MomentTallyKit
 /// The iOS app's root: compact width gets the #124 TabView (launcher
 /// first, parity views on the remaining tabs); regular width gets the
 /// #126 split layout (launcher column + collapsible Log pane, with
-/// Calendar and History as full-canvas sections). Owns the `AppModel`,
-/// exactly like the Mac's `MomentTallyApp`.
+/// Calendar and History as full-canvas sections). Renders the process's
+/// one `AppModel` (`IOSAppSession`), exactly like the Mac's
+/// `MomentTallyApp`.
 ///
 /// The regular arrangement persists per scene (#126): what the canvas
 /// shows and whether the Log pane is collapsed.
 public struct MomentTallyRootView: View {
-    @State private var model = AppModel()
+    @State private var model = IOSAppSession.model
     @State private var selection: Pane = .launcher
     @State private var sheet: SheetRoute?
     /// The History tab's stack: Marks (the review) pushes onto it (#69 on
@@ -86,7 +87,12 @@ public struct MomentTallyRootView: View {
         // foreground; pushes (#243) are the latency optimization on top,
         // never the floor. A no-op when sync is off (cloudSync is nil).
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { model.cloudSync?.kick(after: 0) }
+            guard phase == .active else { return }
+            model.cloudSync?.kick(after: 0)
+            // The system may have ended the Live Activity at its 8-hour
+            // cap, or a synced span may have started while the app slept
+            // (#374): the foreground is where a new one can start.
+            IOSAppSession.liveActivities.reconcile()
         }
         // Once per install, like the Mac's welcome window: finishing or
         // skipping both count as seen. MOMENTTALLY_ONBOARDING=1 forces it,

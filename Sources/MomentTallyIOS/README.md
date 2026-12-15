@@ -12,7 +12,16 @@ What lives here:
 
 - `IOSRootView.swift` — `MomentTallyRootView`, the root: compact width
   gets the TabView (#124), regular width gets the split layout (#126).
-  Owns the `AppModel`, exactly like the Mac's `MomentTallyApp`.
+  Renders the process's one `AppModel`.
+- `IOSAppSession.swift` — that `AppModel`, held for the life of the
+  process outside any scene (#374): the Live Activity's Stop button can
+  launch the app in the background with no scene. `IOSAppLaunch` is the
+  `@main`'s hook to start what must run before any scene.
+- `LiveActivityController.swift` — keeps the running timers' one Live
+  Activity (#374) in step with `activeTimers`, builds its rows (tally
+  icon and name, mark chips in their synced colors), and installs the
+  Stop seam. The activity's views and data live in
+  [MomentTallyActivity](../MomentTallyActivity/README.md).
 - `IPadRootView.swift` — the regular-width arrangement: launcher column
   beside the pane in landscape, launcher grid over the pane in portrait
   (#280).
@@ -54,15 +63,16 @@ existed the iOS surfaces lived inside the kit, prefixed `IOS`, so they
 could reach the kit's API; the kit then had to export a `public` façade
 for the shell. Moving them into their own target inside the package gives
 them the kit's `package` API for free, makes the iOS app a directory you
-can point at, and shrinks the public surface to the two symbols the
-twenty-line `@main` needs: `MomentTallyRootView` and `BrandFonts`.
+can point at, and shrinks the public surface to the three symbols the
+twenty-line `@main` needs: `MomentTallyRootView`, `BrandFonts` and
+`IOSAppLaunch`.
 
 Rules of the module:
 
 - **SwiftUI, and UIKit only behind the smallest fork that works.** UIKit
   machinery the whole app observes belongs in the kit behind `#if
   os(iOS)`, like the Mac's AppKit forks.
-- **`package` access** throughout, except the two `public` symbols above.
+- **`package` access** throughout, except the three `public` symbols above.
 - **No resources.** Brand art, fonts and license texts ride in the kit's
   resource bundle; `Brand.resources` finds it from the iOS app too.
 - Navigation stays abstract: surfaces route through the `openAppSection`
