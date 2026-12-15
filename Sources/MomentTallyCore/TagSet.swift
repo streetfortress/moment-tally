@@ -32,12 +32,12 @@ package struct TagSet: Identifiable, Codable, Hashable {
     /// set). Local-only — not part of the sync payload. Optional so older
     /// saves keep decoding; nil means the accent color.
     package var colorHex: String?
-    /// Whether the launcher card (and the popover's mini tile) draws the
-    /// Studio tile gradient (#201) rather than a flat fill. Per-card (#226):
-    /// some colors don't benefit, and neighbouring hues clash as gradients
-    /// side by side. Local-only like `colorHex`. Optional so older saves keep
-    /// decoding; nil means on — the default of the global preference this
-    /// replaced (see `showsGradient`).
+    /// Whether the launcher card (and the popover's mini tile) draws a
+    /// gradient rather than a flat fill. Per-card (#226), local-only like
+    /// `colorHex`. Optional so older saves keep decoding; nil means on.
+    /// Nothing renders it today: the automatic recipe (#201) left the apps
+    /// until the gradient editor lands (#369), and the stored choice waits
+    /// for it as the on/off switch.
     package var gradient: Bool?
 
     package init(id: UUID = UUID(), name: String = "", tags: [TagRow] = [],
@@ -51,7 +51,7 @@ package struct TagSet: Identifiable, Codable, Hashable {
         self.gradient = gradient
     }
 
-    /// The gradient choice to render — unset means gradient on.
+    /// The stored gradient choice — unset means gradient on.
     package var showsGradient: Bool { gradient ?? true }
 
     /// Reserved `symbolName` standing for the Moment Tally mark rather than

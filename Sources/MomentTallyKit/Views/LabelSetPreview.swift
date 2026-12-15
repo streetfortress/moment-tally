@@ -25,24 +25,8 @@ package struct TagSetPreview: View {
     package var body: some View {
         HStack(alignment: .center, spacing: 32) {
             Spacer(minLength: 0)
-            VStack(spacing: 10) {
-                TagSetCard(set: tagSet, isPreview: true)
-                // The gradient is this card's own effect, so its switch
-                // lives with the preview it changes (#260), not down the
-                // form near nothing it touches. Per-card since #226 —
-                // one gradient per grid read fine, a whole grid of
-                // neighbouring hues did not. Unset means on.
-                Toggle("Gradient", isOn: Binding(
-                    get: { tagSet.gradient ?? true },
-                    set: { tagSet.gradient = $0 }))
-                    .font(.caption)
-                    // The switch look it had in the grouped Form — out
-                    // here the default resolves to a checkbox on macOS.
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .help("The card (and the menu's quick-start tile) takes the moment-tally.com tile gradient derived from its color. Off keeps a flat fill. Saved on this Mac.")
-            }
-            .frame(width: 150)
+            TagSetCard(set: tagSet, isPreview: true)
+                .frame(width: 150)
             QuickStartRowPreview(set: tagSet, onAddMark: onAddMark)
                 .frame(maxWidth: 280)
             Spacer(minLength: 0)

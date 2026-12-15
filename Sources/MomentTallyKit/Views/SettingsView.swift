@@ -739,9 +739,6 @@ package struct TagSetDetailView: View {
             }
 
             Section {
-                Toggle("Gradient", isOn: Binding(
-                    get: { tagSet.gradient ?? true },
-                    set: { tagSet.gradient = $0 }))
                 // Always offered (#384): two tallies whose first marks share
                 // a color need a way apart on the Launcher and in Live
                 // Activities.
@@ -911,8 +908,6 @@ package struct TagSetDetailView: View {
             // Last deliberately: the card's look is cosmetic next to the
             // labels and quick labels that define what the set *does*.
             Section("Launcher card") {
-                // The gradient toggle rides with the card preview above
-                // (#260) — here it sat a whole form away from its effect.
                 // The card color is always offered (#384), not only for a
                 // set without marks: two tallies whose first marks share a
                 // color need a way apart.

@@ -289,9 +289,8 @@ package struct FlowLayout: Layout {
 /// tag key's server-side color. Disabled when the key is blank. Shared by the
 /// Tag Sets settings pane and the running-timer tag editor. On iOS it is the
 /// popover picker's plain chip: the system well draws a rainbow ring around
-/// the color, which buries the mark's own color (#380 review) and reads as
-/// the card-gradient control (#369). The Mac's panel-sweeping lives in
-/// MenuComponentsMac.swift.
+/// the color, which buries the mark's own color (#380 review). The Mac's
+/// panel-sweeping lives in MenuComponentsMac.swift.
 package struct TagColorPicker: View {
     @Environment(AppModel.self) private var model
     package let key: String

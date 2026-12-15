@@ -141,66 +141,6 @@ package enum Brand {
             startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
-    // MARK: Launcher tile gradient (#201)
-
-    /// The Studio launcher-tile recipe, ported verbatim from the website's
-    /// `src/lib/launcher.ts` (design doc section 05): stop A is the card's
-    /// color, stop B rotates hue +28° with a small saturation push and a
-    /// lightness step down; low-chroma colors ramp lightness instead, so a
-    /// grey tile doesn't pick up a phantom hue. CSS's 135deg is topLeading →
-    /// bottomTrailing here. Keep the two files in sync.
-    package static func tileGradient(for color: Color) -> LinearGradient {
-        let (h, s, l) = hsl(of: color)
-        let stops: [Color] = s < 14
-            ? [hslColor(h, s, min(l + 16, 92)), color]
-            : [color, hslColor((h + 28).truncatingRemainder(dividingBy: 360),
-                               min(s + 6, 96), max(l - 8, 14))]
-        return LinearGradient(colors: stops,
-                              startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-
-    /// The recipe's glyph color: ink on light tiles, white otherwise. Only
-    /// for tiles drawn with `tileGradient` — flat fills keep
-    /// `contrastingTextColor`, whose threshold matches a solid background.
-    package static func tileGlyph(for color: Color) -> Color {
-        hsl(of: color).l > 70 ? .black.opacity(0.68) : .white
-    }
-
-    /// CSS-convention HSL (h 0–360, s/l 0–100), matching the web recipe's
-    /// `hexToHsl` so both ends derive the same stop B.
-    private static func hsl(of color: Color) -> (h: Double, s: Double, l: Double) {
-        let (r, g, b) = color.srgbComponents
-        let mx = max(r, g, b), mn = min(r, g, b)
-        var h = 0.0, s = 0.0
-        let l = (mx + mn) / 2
-        if mx != mn {
-            let d = mx - mn
-            s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn)
-            if mx == r { h = (g - b) / d + (g < b ? 6 : 0) }
-            else if mx == g { h = (b - r) / d + 2 }
-            else { h = (r - g) / d + 4 }
-            h *= 60
-        }
-        return (h, s * 100, l * 100)
-    }
-
-    private static func hslColor(_ h: Double, _ s: Double, _ l: Double) -> Color {
-        let s = s / 100, l = l / 100
-        let c = (1 - abs(2 * l - 1)) * s
-        let hp = h / 60
-        let x = c * (1 - abs(hp.truncatingRemainder(dividingBy: 2) - 1))
-        let (r1, g1, b1): (Double, Double, Double) = switch hp {
-        case ..<1: (c, x, 0)
-        case ..<2: (x, c, 0)
-        case ..<3: (0, c, x)
-        case ..<4: (0, x, c)
-        case ..<5: (x, 0, c)
-        default: (c, 0, x)
-        }
-        let m = l - c / 2
-        return Color(.sRGB, red: r1 + m, green: g1 + m, blue: b1 + m)
-    }
-
     /// The inset that makes the mark read at the same size as an SF Symbol
     /// sitting beside it, tuned against the settings toolbar. One dial, so
     /// every spot that mixes the mark in with symbols stays consistent.

@@ -284,13 +284,8 @@ package struct TagSetCard: View {
         }
         .buttonStyle(.plain)
         .disabled(busy)
-        .foregroundStyle(set.showsGradient
-                         ? Brand.tileGlyph(for: tint)
-                         : tint.contrastingTextColor)
-        .background(RoundedRectangle(cornerRadius: 10).fill(
-            set.showsGradient
-            ? AnyShapeStyle(Brand.tileGradient(for: tint))
-            : AnyShapeStyle(tint)))
+        .foregroundStyle(tint.contrastingTextColor)
+        .background(RoundedRectangle(cornerRadius: 10).fill(tint))
         .overlay {
             if isRunning && (hovering || Self.touchIdioms) {
                 RoundedRectangle(cornerRadius: 10)
@@ -463,10 +458,9 @@ package struct TagSetQuickMarks: View {
     }
 }
 
-/// A launcher card in miniature — the same icon on the same tile treatment
-/// (gradient or flat, per the card, #226) at row scale, so the popover's
-/// quick-start rows read as the same objects as the Launcher grid's cards
-/// (#201).
+/// A launcher card in miniature — the same icon on the same flat tile at
+/// row scale, so the popover's quick-start rows read as the same objects as
+/// the Launcher grid's cards (#201).
 package struct LauncherTileIcon: View {
     @Environment(AppModel.self) private var model
     package let set: TagSet
@@ -480,13 +474,8 @@ package struct LauncherTileIcon: View {
     package var body: some View {
         let tint = model.cardTint(for: set)
         TagSetIcon(set: set, size: size * 0.5, weight: .medium)
-            .foregroundStyle(set.showsGradient
-                             ? Brand.tileGlyph(for: tint)
-                             : tint.contrastingTextColor)
+            .foregroundStyle(tint.contrastingTextColor)
             .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.27).fill(
-                set.showsGradient
-                ? AnyShapeStyle(Brand.tileGradient(for: tint))
-                : AnyShapeStyle(tint)))
+            .background(RoundedRectangle(cornerRadius: size * 0.27).fill(tint))
     }
 }
