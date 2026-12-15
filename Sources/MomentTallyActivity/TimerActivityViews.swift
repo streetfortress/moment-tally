@@ -82,13 +82,14 @@ struct SingleTimer<Stop: AppIntent>: View {
     }
 
     /// The timer text always claims its frame's full width, so the frame
-    /// is sized for "1:12:05", not the widest clock: past ten hours the
-    /// digits tighten rather than push the name out.
+    /// is sized for "0:00:00" (105 pt at 28 pt semibold), not the widest
+    /// clock: past ten hours the digits shrink rather than push the name
+    /// out. The system ends an activity at 8 hours, so that takes a span
+    /// that started long before its activity.
     private var clockAndStop: some View {
         HStack(spacing: 10) {
             ElapsedClock(start: row.start)
-                .font(.system(size: 30, weight: .semibold))
-                .minimumScaleFactor(0.85)
+                .font(.system(size: 28, weight: .semibold))
                 .frame(maxWidth: 112, alignment: .trailing)
             TimerActivityStopButton(stop: stop, label: row.spokenName, side: 40)
         }
@@ -129,9 +130,10 @@ public struct TimerActivityRows<Stop: AppIntent>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // "0:00:00" is 89 pt at this size.
                     ElapsedClock(start: row.start)
                         .font(.system(size: 24, weight: .semibold))
-                        .frame(maxWidth: 100, alignment: .trailing)
+                        .frame(maxWidth: 96, alignment: .trailing)
                     TimerActivityStopButton(stop: stop(row.spanID),
                                             label: row.spokenName, side: 34)
                 }
@@ -233,13 +235,18 @@ struct TimerActivityStopButton<Stop: AppIntent>: View {
 
 /// The elapsed clock. `Text(timerInterval:)` counts up on its own, so
 /// nothing updates the activity per second. Monospaced digits keep its
-/// width steady while it ticks.
+/// width steady while it ticks. One line, always: the timer text wraps
+/// at the colon before it shrinks, so a span past an hour read "1:47:" over
+/// "51" on an iPhone 12 Pro. The callers size their frames for "0:00:00"
+/// (measured, not guessed); the scale factor covers ten hours and more.
 struct ElapsedClock: View {
     var start: Date
 
     var body: some View {
         Text(timerInterval: start...Date.distantFuture, countsDown: false)
             .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .multilineTextAlignment(.trailing)
     }
 }
