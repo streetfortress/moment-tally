@@ -5,12 +5,7 @@
 <p align="center"><strong>Mark the moments of your day and see where the effort goes</strong></p>
 
 > [!IMPORTANT]
-> **Moment Tally Server is going away in 2.0.** Moment Tally is an exploration
-> of good UX design, and 2.0 brings it to iPhone and iPad (and iPhone Duo).
-> Delivering that experience well means keeping the app simple, so
-> the self-hosted sync option is being removed: from 2.0 on, sync goes through
-> iCloud only. 1.2.2 is the last release that includes the server. Thank you
-> to everyone who ran one!
+> **Moment Tally for iOS** is now available in testflight! Give it a try if you're interested, and thanks for being an early user of Moment Tally! [Moment Tally 2.0.0 in TestFlight](https://testflight.apple.com/join/kvWpWNAW)
 
 Moment Tally is a macOS menu-bar time tracker that marks and divides your time exactly how you want. Attach `key: value` marks to every moment — inspired by Prometheus metrics — and your time becomes queryable data, not entries filed into one rigid hierarchy. Start a timer in one keystroke, run several at once, then see where the day actually went. Offline-first: no account, no server, no network required.
 
