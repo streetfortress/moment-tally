@@ -767,21 +767,33 @@ package struct TagSetDetailView: View {
         }
     }
 
-    /// The card as the Launcher draws it: opened across two slots with its
-    /// chips when there are quick marks, a single slot's width otherwise —
-    /// so adding the first quick mark grows it the way the grid will.
+    /// The card as the Launcher draws it: a single slot's width, or, when
+    /// there are quick marks, opened — the quick-mark panel on its glass
+    /// across two slots, over the card's own color and a little past its
+    /// edges (#299) — so adding the first quick mark grows it the way a
+    /// tap in the grid will.
     /// Inert: `isPreview` drops the card tap and the chips start nothing.
     @ViewBuilder
     private var touchPreview: some View {
         let opened = !model.quickLabels(for: tagSet).isEmpty
-        TagSetCard(set: tagSet, isPreview: true, expansion: opened
-                   ? CardExpansion(isExpanded: true, expand: {}, collapse: {},
-                                   start: { _ in })
-                   : nil)
-            .frame(maxWidth: opened ? .infinity : 180)
-            .frame(maxWidth: .infinity)
-            .animation(.snappy, value: opened)
-            .padding(.vertical, 8)
+        let outset = QuickMarkPanel.outset
+        ZStack {
+            TagSetCard(set: tagSet, isPreview: true)
+                .frame(maxHeight: .infinity)
+                .padding(opened ? outset : 0)
+            if opened {
+                TagSetQuickMarks(set: tagSet) { _ in }
+                    .padding(.horizontal, outset)
+                    .frame(minHeight: 96 + outset * 2)
+                    .quickMarkGlass(in: RoundedRectangle(
+                        cornerRadius: QuickMarkPanel.radius))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: opened ? .infinity : 180)
+        .frame(maxWidth: .infinity)
+        .animation(.snappy, value: opened)
+        .padding(.vertical, 8)
     }
 
     /// One key: value row, the span editor sheet's anatomy: swatch, plain

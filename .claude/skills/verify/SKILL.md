@@ -11,10 +11,11 @@ description: Build, launch, and verify Moment Tally changes — the Mac app AX-d
 > chain, or its variables in `env`), the harness's build, simulator,
 > screenshot and tap facilities **are** the loop — use them, and do not start
 > `just build` / `just ios-run` cycles beside them. Field note (2026-12, a
-> Bitrig session on macmini): the agent read this skill and reproduced its
+> Bitrig session): the agent read this skill and reproduced its
 > loop instead of using the harness's simulator; that is the failure this
 > gate names. Everything below the gate still applies as reference (demo
-> mode flags, the device matrix, the AX caveats) whichever loop runs.
+> mode flags, the AX caveats) whichever loop runs. iOS work is in Bitrig
+> day to day, so for iOS this skill is the fallback, not the default.
 >
 > There is no machine gate: the loop runs on any Mac with the toolchain.
 > Device loads on a plugged-in iPhone stay Steven's call.
@@ -26,7 +27,7 @@ just build          # swift build + codesign with "TraggoMenuApp Dev"
 ./.build/debug/MomentTally > /tmp/app.log 2>&1 &   # plain bash background; wait ~5-10s
 ```
 
-On a machine with no codesigning identity (e.g. macbook-air), skip `just
+On a machine with no codesigning identity, skip `just
 build` and use plain `swift build`. Demo mode (`--demo` or `MOMENTTALLY_DEMO=1`)
 never touches the Keychain — token reads and sync connects are guarded by
 `!isDemo` — so the unsigned binary launches with zero prompts and is the
@@ -63,7 +64,7 @@ sources the capture drivers' lib.zsh too) and use:
   (`mac-week-1000x950.png` → "mac week 1000x950"), so name them for the
   reader, and prefer a `vsheet` per surface to a comment per shot.
 
-**Keychain gotcha (fixed 2026-07-23 on macmini):** if launches prompt for the
+**Keychain gotcha (first fixed 2026-07-23):** if launches prompt for the
 login-keychain password after every rebuild, the "TraggoMenuApp Dev" cert has
 no codeSign trust entry (`security find-identity -v -p codesigning` shows 0
 valid), so the ACL's cert-anchored requirement can never validate. Fix once
@@ -117,20 +118,22 @@ xcrun simctl io "iPhone 17 Pro" screenshot /tmp/shot.png   # evidence, per devic
 xcrun simctl ui "iPhone 17 Pro" appearance dark            # theme flips (light|dark)
 ```
 
-- **The device matrix is the gate (#269):** `just ios-matrix` boots an
-  iPhone 17 Pro, an iPad mini (the stand-in for the unfolded iPhone Duo —
-  Xcode 27.0 has no Duo device type; `MT_MATRIX="A|B|C"` swaps devices in)
-  and an iPad Pro 11-inch, and tiles one Device Hub window per device across
-  the display, PolyPane-style. `ios-matrix-run` adds one build and an install
-  + launch on every booted simulator. Re-running re-tiles. The root branches
-  on `horizontalSizeClass` (IOSRootView) — compact gets the TabView, regular
-  gets IPadSplitRoot — so a UI change isn't verified until it's been seen on
-  the phone *and* both tablets; orientation flips are Controls › Rotate in
-  each window.
+- **The device matrix is a tool, not a gate.** It was the gate (#269)
+  before iOS work moved into Bitrig; the repo `CLAUDE.md` now says what
+  counts as verified: the iPhone always, the iPad when the change depends
+  on width. The tool is still here for a side-by-side look: `just
+  ios-matrix` boots an iPhone 17 Pro, an iPad mini and an iPad Pro 11-inch
+  (`MT_MATRIX="A|B|C"` swaps devices in) and tiles one Device Hub window
+  per device across the display, PolyPane-style. `ios-matrix-run` adds one
+  build and an install + launch on every booted simulator. Re-running
+  re-tiles. The root branches on `horizontalSizeClass` (IOSRootView) —
+  compact gets the TabView, regular gets IPadSplitRoot — which is why a
+  width-dependent change needs the iPad as well as the phone.
 - **Portrait iPad is its own arrangement (#280):** the split root keys
   its axis on geometry (width < height), not size class — landscape is the
   launcher column beside the pane, portrait is the launcher grid over the
-  pane in one screen-long scroll. Verify both orientations per tablet.
+  pane in one screen-long scroll. A change to the split root or to the
+  launcher's columns needs both orientations.
   Device Hub has no Rotate menu item: the rotate control is the last
   button in the device window's bottom toolbar (`cliclick` it — window
   origin + ~366,1023 at the matrix tiling), and `simctl` can't rotate.
@@ -155,7 +158,7 @@ xcrun simctl ui "iPhone 17 Pro" appearance dark            # theme flips (light|
   For a tap when there is no other way, the Device Hub window *is* a Mac
   window: `cliclick` at the screen point of the device's UI element works
   (map simulator points onto the window's device frame from a screenshot).
-- **Physical devices are mini-only** (`just ios-device`; signing + Xcode
-  Apple ID session live there). It takes the first plugged-in device — one
-  cable at a time is fine. Device loads are an explicit-ask step, never part
-  of unprompted verification.
+- **Physical devices** (`just ios-device`, or Bitrig's Run on…) need the
+  signing team and an Xcode Apple ID session on the Mac in use. The recipe
+  takes the first plugged-in device — one cable at a time is fine. Device
+  loads are an explicit-ask step, never part of unprompted verification.

@@ -36,26 +36,37 @@ the project's post-build script for iOS); never hand-edit one.
 
 ## Verifying UI work
 
-- `just build` / `swift build` then launch in demo mode for the Mac;
-  `just ios-run`, `just ios-matrix-run` and `just ios-test` for iOS. The
-  `verify` skill holds the full loop and the AX caveats; the `capture`
-  skill produces release assets. Both run on any Mac with the toolchain;
-  neither is tied to a host. Both carry **one gate — read it**:
-  - *Harness gate.* In a Bitrig session (its app in the parent-process
-    chain, or its variables in `env`), Bitrig's build, simulator and
-    screenshot facilities are the loop. Do not run the skills' cycles
-    beside it. To see the seeded demo data (the quick-start grid with
-    cards), run `just bitrig-demo` after the simulator boots and before
-    `bitrig preview`. It sets the demo variables in the launchd of every
-    booted Bitrig simulator, and every app launched after that inherits
-    them, until that simulator reboots. A simulator booted later (the iPad
-    after the iPhone) needs another run; `just bitrig-demo off` clears. The
-    `MomentTallyIOSApp Demo` scheme does not help here: Bitrig lists one
-    scheme per app target and never offers it. Bitrig's branch-and-PR flow
-    is GitHub-only; see below.
-- A UI change is verified when it has been seen on the Mac popover and on
-  the iOS device matrix (phone, both tablets, both orientations) — the
-  verify skill explains why.
+iOS work happens in Bitrig (since 2026-12), and Bitrig is the loop for it:
+`bitrig preview` builds and launches in its simulator, and its simulator
+tools tap, screenshot and record. The Mac app stays `swift build` and a
+demo-mode launch.
+
+- **In a Bitrig session** (its app in the parent-process chain, or its
+  variables in `env`), do not run `just ios-run` or the `verify` skill's
+  cycles beside it. To see the seeded demo data (the quick-start grid with
+  cards), run `just bitrig-demo` after the simulator boots and before
+  `bitrig preview`. It sets the demo variables in the launchd of every
+  booted Bitrig simulator, and every app launched after that inherits
+  them, until that simulator reboots. A simulator booted later (the iPad
+  after the iPhone) needs another run; `just bitrig-demo off` clears. The
+  `MomentTallyIOSApp Demo` scheme does not help here: Bitrig lists one
+  scheme per app target and never offers it. `bitrig preview` launches
+  where the user's preview is; to see another device, `bitrig build` and
+  `bitrig run … -destination id=builtin/ipad`.
+- **In a plain terminal**, `just build` / `swift build` then launch in
+  demo mode for the Mac; `just ios-run` and `just ios-test` for iOS. The
+  `verify` skill holds that loop and the AX caveats; the `capture` skill
+  produces release assets. Neither is tied to a host.
+- **What counts as verified.** An iOS change: seen in the simulator on the
+  iPhone. Look at the iPad too when the change depends
+  on width (the launcher grid's columns, the split root, anything
+  size-class-keyed). A change to what the Mac renders: seen in the Mac
+  popover or window. There is no device matrix to clear any more — the
+  phone-plus-two-tablets-in-both-orientations gate (#269) predates Bitrig;
+  `just ios-matrix*` remain as tools, not as a requirement.
+- An animation is verified from a recording, not a screenshot: record the
+  simulator, then read the frames (`ffmpeg … fps=20,tile=…`). A still
+  shows where a transition ends, not what it does on the way.
 
 ## Git and the forge
 
@@ -66,6 +77,13 @@ the project's post-build script for iOS); never hand-edit one.
 - Feature work in a worktree under `~/worktrees/moment-tally/<branch>`.
   The capture pipeline writes README assets into the tree it runs from and
   needs its own worktree too.
+- **Bitrig is the exception.** Bitrig loads a project from one directory,
+  and a new worktree per branch means a reload of the project per branch.
+  So it stays opened on one standing directory,
+  `~/worktrees/moment-tally/bitrig-branch` (the primary checkout is
+  `~/oss/moment-tally`), and a session there switches branches in place:
+  `git fetch`, then `git switch -c issue-<n> origin/main`. The directory
+  name is not a branch name; it can sit on a detached HEAD between tasks.
 - Licensed brand fonts never enter this repo (it mirrors publicly); they
   inject at build time from `~/.sfi/brand-assets/fonts` on both platforms.
 
@@ -74,4 +92,5 @@ the project's post-build script for iOS); never hand-edit one.
 The Gitea Actions job runs on Linux: the core suite plus a parse of every
 Swift file. Neither app is compiled in CI — a Mac runner is a separate
 decision. Until then, a change to the kit or either shell is only known to
-build when a Mac has built it, so say which host built what in the PR.
+build when a Mac has built it, so say in the PR what was built and how
+(Bitrig for iOS, `swift build` for the Mac).

@@ -119,8 +119,8 @@ ios-test sim="iPhone 17 Pro": _ios-project-check
 # from `xcrun devicectl list devices`, or pass its identifier). One-time
 # device prep: unlock + Trust This Computer, then enable Settings › Privacy
 # & Security › Developer Mode. Automatic signing registers the device and
-# re-mints the profile on first build (needs the Xcode Apple ID session —
-# whichever Mac holds it; see CLAUDE.md for the machine roles).
+# re-mints the profile on first build (needs the Xcode Apple ID session on
+# this Mac).
 ios-device device="": _ios-project-check
   #!/usr/bin/env bash
   set -euo pipefail

@@ -189,24 +189,19 @@ private struct NewTagSetCard: View {
     }
 }
 
-/// How a touch launcher grid expands a card in place (#255): the grid owns
-/// which card is open (it gives that card its whole row), the card asks to
-/// open and routes its starts. Absent on the Mac, where hover intent floats
-/// the chips over the card instead.
+/// How a touch launcher grid opens a card's quick marks (#255, #299): the
+/// grid owns which card is open and floats the quick-mark panel over it;
+/// the card only asks to open, and routes its plain start. Absent on the
+/// Mac, where hover intent floats the chips over the card instead.
 package struct CardExpansion {
-    package var isExpanded: Bool
     package var expand: () -> Void
-    package var collapse: () -> Void
-    /// Every start from the card goes through here — the plain start and
-    /// the chips' — so the grid can collapse and hand off in one place.
+    /// The card's plain start goes through here, as the panel's chips do,
+    /// so the grid can close the panel and hand off in one place.
     package var start: ([SpanLabel]) async -> Void
 
-    package init(isExpanded: Bool, expand: @escaping () -> Void,
-                 collapse: @escaping () -> Void,
+    package init(expand: @escaping () -> Void,
                  start: @escaping ([SpanLabel]) async -> Void) {
-        self.isExpanded = isExpanded
         self.expand = expand
-        self.collapse = collapse
         self.start = start
     }
 }
@@ -222,11 +217,11 @@ package struct CardExpansion {
 /// also floats the quick-label chips over it — same one-click "set plus
 /// honing label" as the popover's quick-start rows.
 ///
-/// Touch has no hover, so a card with quick labels expands on tap instead
-/// (#255, via `expansion`): the tap opens the card in place with the chips
-/// laid out as separate targets, and a second tap on a chip starts; a tap
-/// on the open card itself only folds it back. A card without quick labels
-/// starts on the one tap.
+/// Touch has no hover, so a card with quick labels opens on tap instead
+/// (#255, via `expansion`): the grid floats `TagSetQuickMarks` over the
+/// card on a glass panel (#299), and a tap on a chip there starts. The card
+/// itself keeps its one face. A card without quick labels starts on the
+/// one tap.
 package struct TagSetCard: View {
     @Environment(AppModel.self) private var model
     package let set: TagSet
@@ -238,7 +233,7 @@ package struct TagSetCard: View {
     /// the dragged card under the cursor and sweeps others past it, so the
     /// chip reveal stays suppressed until the drop.
     package var reordering = false
-    /// The touch grid's expand-in-place seam (#255); nil on the Mac.
+    /// The touch grid's open-the-quick-marks seam (#255); nil on the Mac.
     package var expansion: CardExpansion?
     @State private var hovering = false
     /// Chips reveal on hover *intent* — the popover rows' 180ms pause — not
@@ -260,7 +255,7 @@ package struct TagSetCard: View {
 
     /// Touch platforms get standing affordances where the Mac uses hover
     /// (#124): the running card's stop scrim stays on, and quick-label
-    /// chips come from the tap-to-expand face (#255) instead of hover intent.
+    /// chips come from the tap-to-open panel (#255) instead of hover intent.
     private static var touchIdioms: Bool {
         #if os(iOS)
         true
@@ -274,84 +269,21 @@ package struct TagSetCard: View {
     private var isRunning: Bool { !isPreview && model.isRunning(set) }
     private var busy: Bool { !isPreview && model.isBusy }
 
-    private var isExpanded: Bool { expansion?.isExpanded ?? false }
-
     package var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                tapped()
-            } label: {
-                if isExpanded {
-                    // The expanded identity row: icon beside the name,
-                    // leading, so the chips read as belonging to it. The
-                    // tally's own marks sit under the name (#360) — the
-                    // onboarding concept card's anatomy: what one tap on
-                    // the card starts, valueless marks as bare keys, then
-                    // the quick-mark chips below.
-                    HStack(spacing: 10) {
-                        TagSetIcon(set: set, size: 28)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(set.name.isEmpty ? "Untitled" : set.name)
-                                .font(.headline)
-                                .lineLimit(1)
-                            if !set.labels.isEmpty {
-                                FlowLayout(spacing: 4) {
-                                    ForEach(set.labels, id: \.self) { tag in
-                                        // The card takes its tint from the
-                                        // first mark's color, so that pill
-                                        // would melt into the tile without
-                                        // an edge of its own.
-                                        TagPill(key: tag.key, value: tag.value,
-                                                color: model.tagColor(for: tag.key,
-                                                                      value: tag.value))
-                                            .overlay(Capsule()
-                                                .strokeBorder(.white.opacity(0.7),
-                                                              lineWidth: 1))
-                                    }
-                                }
-                            }
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, set.labels.isEmpty ? 0 : 10)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .contentShape(Rectangle())
-                } else {
-                    VStack(spacing: 8) {
-                        TagSetIcon(set: set, size: 28)
-                        Text(set.name.isEmpty ? "Untitled" : set.name)
-                            .font(.headline)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 96)
-                    .contentShape(Rectangle())
-                }
+        Button {
+            tapped()
+        } label: {
+            VStack(spacing: 8) {
+                TagSetIcon(set: set, size: 28)
+                Text(set.name.isEmpty ? "Untitled" : set.name)
+                    .font(.headline)
+                    .lineLimit(1)
             }
-            .buttonStyle(.plain)
-            .disabled(busy)
-
-            // The chips as their own row of full-size targets below the
-            // identity, on the scrim the hover overlay uses — outside the
-            // card's button so a chip tap is a chip tap, never a card tap.
-            if isExpanded, let expansion {
-                let quicks = model.quickLabels(for: set)
-                FlowLayout(spacing: 6) {
-                    ForEach(quicks) { quick in
-                        QuickLabelChip(set: set, quick: quick, filled: true) {
-                            await expansion.start($0)
-                        }
-                    }
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8)
-                    .fill(.black.opacity(0.25)))
-                .environment(\.colorScheme, .dark)
-                .padding([.horizontal, .bottom], 8)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .disabled(busy)
         .foregroundStyle(set.showsGradient
                          ? Brand.tileGlyph(for: tint)
                          : tint.contrastingTextColor)
@@ -372,7 +304,7 @@ package struct TagSetCard: View {
         }
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(.white.opacity((hovering && !busy) || isExpanded ? 0.6 : 0),
+                .strokeBorder(.white.opacity(hovering && !busy ? 0.6 : 0),
                               lineWidth: 2)
         )
         .opacity(busy || (isRunning && !hovering && !Self.touchIdioms) ? 0.5 : 1)
@@ -422,9 +354,9 @@ package struct TagSetCard: View {
     }
 
     /// The tap (#255): a running card stops; a startable card with quick
-    /// labels and a grid that can expand it opens instead of starting, and
-    /// once open the tap only folds it back — the chips are the open card's
-    /// only starts; the rest — no quick labels, or the Mac — start plain.
+    /// labels and a grid that can open them asks the grid for its panel
+    /// instead of starting — the chips there are its only starts; the rest
+    /// — no quick labels, or the Mac — start plain.
     private func tapped() {
         guard !isPreview else { return }
         if let running = model.runningTimer(for: set) {
@@ -433,9 +365,7 @@ package struct TagSetCard: View {
             return
         }
         if let expansion {
-            if expansion.isExpanded {
-                expansion.collapse()
-            } else if !model.quickLabels(for: set).isEmpty {
+            if !model.quickLabels(for: set).isEmpty {
                 expansion.expand()
             } else {
                 Task { await expansion.start(set.labels) }
@@ -466,6 +396,70 @@ package struct TagSetCard: View {
         } else {
             withAnimation(.snappy(duration: 0.18)) { chipsShown = false }
         }
+    }
+}
+
+/// What a touch launcher card opens to (#255, #299): the tally's identity
+/// — icon beside the name, its own marks under it, valueless marks as bare
+/// keys — then the quick-mark chips as full-size targets. This is the
+/// onboarding concept card's anatomy: what one tap starts, then what a chip
+/// adds to it. It draws no background of its own: the launcher floats it
+/// over the grid on `quickMarkGlass`, and the Tallies editor previews it
+/// the same way.
+package struct TagSetQuickMarks: View {
+    @Environment(AppModel.self) private var model
+    package let set: TagSet
+    /// Every chip's start. The editor's preview passes a no-op.
+    package var start: ([SpanLabel]) async -> Void
+
+    package init(set: TagSet, start: @escaping ([SpanLabel]) async -> Void) {
+        self.set = set
+        self.start = start
+    }
+
+    package var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                TagSetIcon(set: set, size: 24)
+                    .frame(width: 30)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(set.name.isEmpty ? "Untitled" : set.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    if !set.labels.isEmpty {
+                        FlowLayout(spacing: 4) {
+                            ForEach(set.labels, id: \.self) { tag in
+                                // The card takes its color from the first
+                                // mark, and the glass over it shows that
+                                // color: the pill would melt into the
+                                // panel without an edge of its own.
+                                TagPill(key: tag.key, value: tag.value,
+                                        color: model.tagColor(for: tag.key,
+                                                              value: tag.value))
+                                    .overlay(Capsule()
+                                        .strokeBorder(.white.opacity(0.7),
+                                                      lineWidth: 1))
+                            }
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            FlowLayout(spacing: 6) {
+                ForEach(model.quickLabels(for: set)) { quick in
+                    QuickLabelChip(set: set, quick: quick, filled: true,
+                                   start: start)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The label color itself, not the hierarchical `.primary`: the
+        // editor shows this in a section header, and `.primary` there is
+        // the header's grey. The glass is light in light mode and dark in
+        // dark mode, so the label color reads on it in both.
+        .foregroundStyle(Color.primary)
     }
 }
 
