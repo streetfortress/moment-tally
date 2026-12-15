@@ -789,15 +789,27 @@ package final class AppModel {
         return Color(hex: "#2196f3") ?? .blue
     }
 
-    /// The color a set's launcher card carries: the first mark's color,
-    /// then the set's own fallback (the quick-marks-only case), then accent.
-    /// Shared by the Launcher cards and the popover rows' mini tiles, so the
-    /// two surfaces always agree.
+    /// The color a set's launcher card carries: the set's own card color when
+    /// one is picked (an override since #384, so two tallies whose first
+    /// marks share a color can still be told apart), then the first mark's
+    /// color, then accent. Shared by the Launcher cards, the popover rows'
+    /// mini tiles, the Charts legend and the Live Activity, so every surface
+    /// agrees.
     package func cardTint(for set: TagSet) -> Color {
+        if let override = set.colorHex.flatMap(Color.init(hex:)) {
+            return override
+        }
+        return markTint(for: set)
+    }
+
+    /// The card color a set gets without an override: its first mark's
+    /// color, else accent. What the editor's swatch shows (and goes back to)
+    /// before a card color is picked.
+    package func markTint(for set: TagSet) -> Color {
         if let first = set.labels.first {
             return tagColor(for: first.key, value: first.value)
         }
-        return set.colorHex.flatMap(Color.init(hex:)) ?? .accentColor
+        return .accentColor
     }
 
     // MARK: Per-value color overrides

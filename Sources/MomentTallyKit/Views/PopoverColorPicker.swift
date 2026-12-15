@@ -22,7 +22,6 @@ package struct PopoverTagColorPicker: View {
     @Environment(AppModel.self) private var model
     package let key: String
     package let value: String
-    @State private var isShowingPicker = false
 
     package init(key: String, value: String) {
         self.key = key
@@ -41,16 +40,7 @@ package struct PopoverTagColorPicker: View {
     }
 
     package var body: some View {
-        Button {
-            isShowingPicker.toggle()
-        } label: {
-            TagColorChip(color: selection.wrappedValue)
-        }
-        .buttonStyle(.plain)
-        .opacity(keyEmpty ? 0.5 : 1)
-        .disabled(keyEmpty)
-        .help("Choose color")
-        .contextMenu {
+        PopoverColorSwatch(selection: selection) {
             if valueMode {
                 Button("Use key color") {
                     model.clearValueColor(key: key, value: value)
@@ -58,7 +48,42 @@ package struct PopoverTagColorPicker: View {
                 .disabled(model.valueColor(key: key, value: value) == nil)
             }
         }
-        .popover(isPresented: $isShowingPicker, arrowEdge: .leading) {
+        .opacity(keyEmpty ? 0.5 : 1)
+        .disabled(keyEmpty)
+    }
+}
+
+/// The chip-and-popover half of `PopoverTagColorPicker`, for any color: the
+/// chip opens `ColorPickerPanel` anchored to its leading edge, and `menu`
+/// fills the chip's context menu (a reset, usually). The tag picker binds it
+/// to the mark palette; the iOS tally editor binds it to the card's own
+/// color (#384). `arrowEdge` is the popover's side that points at the chip:
+/// `.leading` (the default) opens it to the chip's right, for a chip at a
+/// row's start; a chip at a row's end wants `.trailing`, or the popover
+/// opens off screen.
+package struct PopoverColorSwatch<Menu: View>: View {
+    package let selection: Binding<Color>
+    package let arrowEdge: Edge
+    @ViewBuilder package let menu: Menu
+    @State private var isShowingPicker = false
+
+    package init(selection: Binding<Color>, arrowEdge: Edge = .leading,
+                 @ViewBuilder menu: () -> Menu) {
+        self.selection = selection
+        self.arrowEdge = arrowEdge
+        self.menu = menu()
+    }
+
+    package var body: some View {
+        Button {
+            isShowingPicker.toggle()
+        } label: {
+            TagColorChip(color: selection.wrappedValue)
+        }
+        .buttonStyle(.plain)
+        .help("Choose color")
+        .contextMenu { menu }
+        .popover(isPresented: $isShowingPicker, arrowEdge: arrowEdge) {
             ColorPickerPanel(selection: selection)
                 #if os(iOS)
                 // Keep the chip-anchored popover shape on iPhone too — the

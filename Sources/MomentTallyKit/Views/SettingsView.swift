@@ -742,20 +742,19 @@ package struct TagSetDetailView: View {
                 Toggle("Gradient", isOn: Binding(
                     get: { tagSet.gradient ?? true },
                     set: { tagSet.gradient = $0 }))
-                // A tally with no marks has no tag color to borrow: the card
-                // takes its own color, picked here.
-                if tagSet.labels.isEmpty {
-                    LabeledContent("Color") {
-                        CardColorPicker(colorHex: $tagSet.colorHex)
-                    }
+                // Always offered (#384): two tallies whose first marks share
+                // a color need a way apart on the Launcher and in Live
+                // Activities.
+                LabeledContent("Color") {
+                    CardColorPicker(tagSet: $tagSet)
                 }
                 SymbolPicker(selection: $tagSet.symbolName)
             } header: {
                 Text("Card")
             } footer: {
-                if tagSet.labels.isEmpty {
-                    Text("With no marks, the card uses this color. Card colors stay on this device.")
-                }
+                Text(tagSet.labels.isEmpty
+                     ? "With no marks, the card uses this color. Card colors stay on this device."
+                     : "The card takes its first mark’s color unless you pick one here. Touch and hold the swatch to go back. Card colors stay on this device.")
             }
         }
         // A freshly created set lands here unnamed: the cursor goes to the
@@ -847,16 +846,7 @@ package struct TagSetDetailView: View {
                         #if os(macOS)
                         RowReorderGrip(tag: tag, dragged: $dragged)
                         #endif
-                        // With no effective labels every row is keyless, so
-                        // instead of a disabled swatch each row offers the
-                        // set's fallback card color — the first place a
-                        // quick-labels-only set's owner looks for it. The
-                        // first typed key swaps it back to the tag picker.
-                        if tagSet.labels.isEmpty {
-                            CardColorPicker(colorHex: $tagSet.colorHex)
-                        } else {
-                            TagColorPicker(key: tag.key, value: tag.value)
-                        }
+                        TagColorPicker(key: tag.key, value: tag.value)
                         // labelsHidden + prompt: the grouped Form would
                         // otherwise render the titles as row labels — the
                         // editors use in-field hints instead.
@@ -892,31 +882,18 @@ package struct TagSetDetailView: View {
                     .rowReorderDrop(tag, rows: $tagSet.tags, dragged: $dragged)
                     #endif
                 }
-                HStack(spacing: 6) {
-                    // A set with no rows at all (quick labels do the work)
-                    // still needs somewhere to pick its card color — the
-                    // swatch sits where the first row's would.
-                    if tagSet.tags.isEmpty {
-                        CardColorPicker(colorHex: $tagSet.colorHex)
-                    }
-                    Button {
-                        tagSet.tags.append(TagRow())
-                    } label: {
-                        Label("Add Mark", systemImage: "plus")
-                    }
-                    .buttonStyle(.borderless)
+                Button {
+                    tagSet.tags.append(TagRow())
+                } label: {
+                    Label("Add Mark", systemImage: "plus")
                 }
+                .buttonStyle(.borderless)
                 Text("Keys are lower-cased with spaces turned into “-”. Missing keys are created automatically.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(colorCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                if tagSet.labels.isEmpty {
-                    Text("With no marks, the swatch picks this tally’s Launcher card color instead. Card colors are saved on this Mac.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
             quickLabelsSection
             // Last deliberately: the card's look is cosmetic next to the
@@ -924,7 +901,18 @@ package struct TagSetDetailView: View {
             Section("Launcher card") {
                 // The gradient toggle rides with the card preview above
                 // (#260) — here it sat a whole form away from its effect.
+                // The card color is always offered (#384), not only for a
+                // set without marks: two tallies whose first marks share a
+                // color need a way apart.
+                LabeledContent("Color") {
+                    CardColorPicker(tagSet: $tagSet)
+                }
                 SymbolPicker(selection: $tagSet.symbolName)
+                Text(tagSet.labels.isEmpty
+                     ? "With no marks, the card uses this color. Card colors are saved on this Mac."
+                     : "The card takes its first mark’s color unless you pick one here. Right-click the swatch to go back. Card colors are saved on this Mac.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -1023,25 +1011,43 @@ package struct TagSetDetailView: View {
     }
 }
 
-/// The fallback-color swatch for a set's launcher card, shown in place of
-/// `TagColorPicker` when the set has no labels to borrow a color from (a
-/// quick-labels-only set). Binds straight to `TagSet.colorHex` — a per-set,
-/// local-only color, unlike the shared tag palette the other swatches edit.
-/// Right-click to go back to the accent color.
+/// The swatch for a set's launcher card color. Binds straight to
+/// `TagSet.colorHex` — a per-set, local-only color, unlike the shared tag
+/// palette the other swatches edit. Unset, it shows (and the card takes)
+/// the first mark's color, or accent for a set with no marks; once picked it
+/// overrides that (#384). The context menu goes back. On iOS it is the app's
+/// own chip and popover picker, like the mark swatches beside it; the Mac's
+/// Settings window keeps the system well, as `TagColorPicker` does there.
 private struct CardColorPicker: View {
-    @Binding var colorHex: String?
+    @Environment(AppModel.self) private var model
+    @Binding var tagSet: TagSet
+
+    private var selection: Binding<Color> {
+        Binding(get: { model.cardTint(for: tagSet) },
+                set: { tagSet.colorHex = $0.hexString })
+    }
+
+    private var resetTitle: String {
+        tagSet.labels.isEmpty ? "Use accent color" : "Use mark color"
+    }
 
     var body: some View {
-        ColorPicker("", selection: Binding(
-            get: { colorHex.flatMap(Color.init(hex:)) ?? .accentColor },
-            set: { colorHex = $0.hexString }
-        ), supportsOpacity: false)
-        .labelsHidden()
-        .contextMenu {
-            Button("Use accent color") { colorHex = nil }
-                .disabled(colorHex == nil)
+        #if os(iOS)
+        // The chip ends its row, so the popover opens to its left.
+        PopoverColorSwatch(selection: selection, arrowEdge: .trailing) {
+            resetButton
         }
-        .help("Launcher card color")
+        #else
+        ColorPicker("", selection: selection, supportsOpacity: false)
+            .labelsHidden()
+            .contextMenu { resetButton }
+            .help("Launcher card color")
+        #endif
+    }
+
+    private var resetButton: some View {
+        Button(resetTitle) { tagSet.colorHex = nil }
+            .disabled(tagSet.colorHex == nil)
     }
 }
 
