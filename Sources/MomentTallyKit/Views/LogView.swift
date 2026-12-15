@@ -2,7 +2,9 @@ import SwiftUI
 import MomentTallyCore
 
 /// The Log tab: a day-sectioned, scrollable list of the week's moments.
-/// Clicking a row expands it into an inline `TimeSpanEditorView`.
+/// Clicking a row expands it into an inline `TimeSpanEditorView` — or, where
+/// the shell injects `editSpan` (the iOS sheet), opens it there, as a
+/// Calendar block does.
 ///
 /// The list is narrowed by one `LogFilter` (#51, #298) in two layers: the
 /// chips another surface handed over (`HistoryModel.logFilter` — a legend
@@ -16,6 +18,9 @@ package struct LogView: View {
     /// screen-long scroll: the rows drop their own ScrollView and the
     /// hand-off scroll (#130) goes through the ancestor's proxy.
     @Environment(\.outerScroll) private var outerScroll
+    /// The shell's moment editor (the iOS sheet). When set, a row opens it
+    /// instead of expanding in place.
+    @Environment(\.editSpan) private var editSpan
     /// The id of the span currently expanded for editing (one at a time).
     @State private var editingID: Int?
     /// The filter field's raw text (#51); parsed fresh each render and
@@ -118,7 +123,11 @@ package struct LogView: View {
         }
         // No session claim here — for a running span, `requestLog(editing:)`
         // claimed it back at the sender, ahead of this render.
-        editingID = id
+        if let editSpan {
+            editSpan(span)
+        } else {
+            editingID = id
+        }
         // Scroll once the row list (and the expanded editor) has laid out.
         DispatchQueue.main.async {
             withAnimation { proxy.scrollTo(id, anchor: .center) }
@@ -279,6 +288,12 @@ package struct LogView: View {
         } else {
             HStack(spacing: 0) {
                 Button {
+                    // The shell's sheet claims a running span's session
+                    // itself.
+                    if let editSpan {
+                        editSpan(span)
+                        return
+                    }
                     editingID = span.id
                     // Expanding a running row claims the shared edit session
                     // (see TimeSpanEditorView) — an explicit user action, so
@@ -367,7 +382,10 @@ package struct LogView: View {
                     // Tags with no matching saved set can become one, right
                     // where the pattern is noticed — the Tag Sets pane opens
                     // on the new set with only the name left to fill in.
-                    if !span.labels.isEmpty, !model.hasTagSet(matching: span.labels) {
+                    // Where rows open the shell's sheet (iOS), the sheet's
+                    // "Save as New Tally" does this instead.
+                    if editSpan == nil, !span.labels.isEmpty,
+                       !model.hasTagSet(matching: span.labels) {
                         Button {
                             model.newTagSet(from: span.labels)
                             openAppSection(.tagSets)

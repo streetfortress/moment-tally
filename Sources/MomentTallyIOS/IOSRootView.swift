@@ -22,6 +22,10 @@ public struct MomentTallyRootView: View {
     /// The moment `editSpan` asked for, edited in a sheet over any tab or
     /// pane.
     @State private var momentEdit: MomentEditRequest?
+    /// A section sheet asked for from inside the moment sheet (Save as New
+    /// Tally → Tallies). One view presents one sheet at a time, so it waits
+    /// for the moment sheet to finish dismissing.
+    @State private var sheetAfterMomentEdit: SheetRoute?
     /// The first-run onboarding (#93 on iOS), full screen over everything.
     @State private var showsOnboarding = false
     /// A replay from Help (#192), presented over the Help sheet.
@@ -76,9 +80,20 @@ public struct MomentTallyRootView: View {
         // `item:`, not a flag beside a stored span: a sheet closure that
         // reads state the body doesn't gets a stale capture — the first
         // try presented an empty sheet.
-        .sheet(item: $momentEdit) { request in
+        .sheet(item: $momentEdit, onDismiss: {
+            if let next = sheetAfterMomentEdit {
+                sheetAfterMomentEdit = nil
+                sheet = next
+            }
+        }) { request in
             IOSMomentEditorSheet(span: request.span)
                 .environment(model)
+                // Sheet content doesn't see the root's action; without it
+                // the default no-op swallows Save as New Tally → Tallies.
+                // `open` closes this sheet first (see `present`).
+                .environment(\.openAppSection, OpenAppSectionAction { tab in
+                    open(tab)
+                })
         }
         // iOS has no long-lived background process (#317): the only sync
         // triggers are the launch kick and the 60 s loop while
@@ -246,10 +261,10 @@ public struct MomentTallyRootView: View {
                 canvas = .calendar
             case .history:
                 canvas = .history
-            case .tagSets: sheet = .tagSets
+            case .tagSets: present(.tagSets)
             case .review: canvas = .marks
-            case .help: sheet = .help
-            case .settings: sheet = .settings
+            case .help: present(.help)
+            case .settings: present(.settings)
             }
         } else {
             switch tab {
@@ -257,14 +272,24 @@ public struct MomentTallyRootView: View {
             case .log: selection = .log
             case .calendar: selection = .calendar
             case .history: selection = .history
-            case .tagSets: sheet = .tagSets
+            case .tagSets: present(.tagSets)
             case .review:
                 // Marks lives under History: the tab, then the screen.
                 selection = .history
                 historyPath = [.keys]
-            case .help: sheet = .help
-            case .settings: sheet = .settings
+            case .help: present(.help)
+            case .settings: present(.settings)
             }
+        }
+    }
+
+    /// Show a section sheet, closing the moment sheet first if it is up.
+    private func present(_ route: SheetRoute) {
+        if momentEdit != nil {
+            sheetAfterMomentEdit = route
+            momentEdit = nil
+        } else {
+            sheet = route
         }
     }
 

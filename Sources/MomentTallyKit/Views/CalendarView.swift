@@ -861,8 +861,11 @@ package struct CalendarView: View {
         .help("\(segment.span.timeRangeLabel)  \(tagText(segment.span))"
               + (segment.span.note.isEmpty ? "" : "\n\(segment.span.note)")
               + (editSpan == nil ? "\nClick to edit in the Log" : ""))
-        // The tooltip's content on touch (long-press) — and a right-click
-        // on the Mac — with the same action the tap performs.
+        // The tooltip's content on a right-click, with the Log hops. Mac
+        // only: on touch a tap opens the moment sheet, and that is enough —
+        // the long-press menu duplicated it. Jumping to a day in the Log
+        // waits for the Log's own date picker (#316).
+        #if os(macOS)
         .contextMenu {
             Text(segment.span.timeRangeLabel)
             Text(tagText(segment.span))
@@ -870,13 +873,6 @@ package struct CalendarView: View {
                 Text(segment.span.note)
             }
             Divider()
-            if editSpan != nil {
-                Button("Edit", systemImage: "pencil") {
-                    edit(segment.span)
-                }
-            }
-            // Kept beside the sheet: the Log shows the moment among its
-            // neighbours, which the sheet doesn't.
             Button("Edit in Log") {
                 model.history.requestLog(editing: segment.span)
                 openAppSection(.log)
@@ -893,6 +889,7 @@ package struct CalendarView: View {
                 }
             }
         }
+        #endif
     }
 
     /// The set's launcher tile at block scale, or the placeholder: the

@@ -204,6 +204,71 @@ package struct TimeSpanEditorView: View {
 
     // MARK: Finished span — view-local drafts
 
+    #if os(iOS)
+    /// The touch editor is a form in a sheet (the Log and the Calendar both
+    /// present it through the `editSpan` seam), styled like the running
+    /// timer's sheet: times, marks, note, actions, Delete; Cancel and Done in
+    /// the toolbar. Done saves; a swipe-dismiss saves too, through the
+    /// teardown autosave (#224).
+    private var finishedBody: some View {
+        Form {
+            Section {
+                DatePicker("Start", selection: $start,
+                           displayedComponents: [.date, .hourAndMinute])
+                DatePicker("End", selection: $end,
+                           displayedComponents: [.date, .hourAndMinute])
+            }
+            // Marks first after the times: they are what most edits are
+            // for, and they show at the sheet's medium detent.
+            MarkRowsSection(rows: $tagRows)
+            Section("Note") {
+                TextField("Add a note…", text: $note, axis: .vertical)
+                    .lineLimit(1...4)
+            }
+            Section {
+                lifecycleButtons(withSymbols: true)
+                SaveAsTallyButton(labels: tagRows.labels)
+            }
+            Section {
+                Button("Delete Moment", role: .destructive) {
+                    confirmingDelete = true
+                }
+                .frame(maxWidth: .infinity)
+                .confirmationDialog("Delete this moment?",
+                                    isPresented: $confirmingDelete,
+                                    titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) { delete() }
+                }
+            }
+        }
+        .disabled(isSaving)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") {
+                    closedExplicitly = true
+                    onDone()
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { save() }
+                    .disabled(isSaving)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+        }
+    }
+
+    private func delete() {
+        Task {
+            isSaving = true
+            await model.history.delete(id: span.id)
+            isSaving = false
+            closedExplicitly = true
+            onDone()
+        }
+    }
+    #else
     private var finishedBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             // One row where it fits — the Mac popover, a wide iPad pane — and
@@ -262,6 +327,7 @@ package struct TimeSpanEditorView: View {
         }
         .padding(10)
     }
+    #endif
 
     /// The finished-span actions (#60), next to the fields they act on.
     /// Re-Open writes what the panel shows minus the end — drafts ride
@@ -348,6 +414,64 @@ private struct RunningSessionEditor: View {
     @State private var isSaving = false
     @State private var confirmingDelete = false
 
+    #if os(iOS)
+    /// The finished editor's form, with Stop in place of End and the
+    /// lifecycle actions: one section for when it started and stopping it.
+    var body: some View {
+        Form {
+            Section {
+                DatePicker("Start", selection: $session.startDraft,
+                           displayedComponents: [.date, .hourAndMinute])
+                Button("Stop Timer", systemImage: "stop.circle") { stop() }
+            }
+            MarkRowsSection(rows: $session.tagDrafts)
+            Section("Note") {
+                TextField("Add a note…", text: $session.noteDraft, axis: .vertical)
+                    .lineLimit(1...4)
+            }
+            let labels = session.tagDrafts.labels
+            if !labels.isEmpty, !model.hasTagSet(matching: labels) {
+                Section {
+                    SaveAsTallyButton(labels: labels)
+                }
+            }
+            Section {
+                Button("Delete Moment", role: .destructive) {
+                    confirmingDelete = true
+                }
+                .frame(maxWidth: .infinity)
+                .confirmationDialog("Delete this moment?",
+                                    isPresented: $confirmingDelete,
+                                    titleVisibility: .visible) {
+                    Button("Delete", role: .destructive) {
+                        Task {
+                            isSaving = true
+                            await model.history.delete(id: session.spanID)
+                            isSaving = false
+                            onDone()
+                        }
+                    }
+                }
+            }
+        }
+        .disabled(isSaving)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") {
+                    model.cancelEditing()
+                    onDone()
+                }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { save() }
+                    .disabled(isSaving)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                EditButton()
+            }
+        }
+    }
+    #else
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             // The finished editor's fallback, for the same reason: Start and
@@ -396,6 +520,7 @@ private struct RunningSessionEditor: View {
         }
         .padding(10)
     }
+    #endif
 
     /// The running badge doubles as the Stop button (#60), sitting where the
     /// finished editor's End picker is — the end field and the action that
@@ -499,6 +624,28 @@ private struct LabelRowsEditor: View {
         }
     }
 }
+
+#if os(iOS)
+/// "Save as New Tally": the drafted marks become a new tally, and Tallies
+/// opens on it with only the name to fill in. On iOS it replaces the Log
+/// row's ＋. Hidden when the marks are empty or a tally already has exactly
+/// them. Opening Tallies closes the moment sheet, which saves the drafts as
+/// any dismiss does (#224).
+private struct SaveAsTallyButton: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openAppSection) private var openAppSection
+    let labels: [SpanLabel]
+
+    var body: some View {
+        if !labels.isEmpty, !model.hasTagSet(matching: labels) {
+            Button("Save as New Tally", systemImage: "rectangle.stack.badge.plus") {
+                model.newTagSet(from: labels)
+                openAppSection(.tagSets)
+            }
+        }
+    }
+}
+#endif
 
 /// Start and End stacked for a narrow editor: the labels in a column of
 /// their own, so the pickers start on one line whatever the label widths.

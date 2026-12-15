@@ -27,20 +27,19 @@ struct IOSMomentEditorSheet: View {
     var body: some View {
         let current = live(span)
         NavigationStack {
-            ScrollView {
-                TimeSpanEditorView(span: current, onDone: { dismiss() }) { started in
-                    span = started
-                }
-                // Drafts belong to one span: a re-anchor starts fresh ones.
-                .id(span.id)
-                .padding(.horizontal, 6)
+            // The editor is a Form on iOS, with its own toolbar.
+            TimeSpanEditorView(span: current, onDone: { dismiss() }) { started in
+                span = started
             }
+            // Drafts belong to one span: a re-anchor starts fresh ones.
+            .id(span.id)
             .navigationTitle(current.isRunning ? "Running Moment" : "Edit Moment")
             .navigationBarTitleDisplayMode(.inline)
         }
         // Glass at the medium detent lets the grid behind show through the
-        // fields; an opaque backing keeps them legible.
-        .presentationBackground(Color(.systemBackground))
+        // fields; an opaque backing keeps them legible. Grouped, so the
+        // form's sections stand out from it.
+        .presentationBackground(Color(.systemGroupedBackground))
         .presentationDetents([.medium, .large])
         // Closed by Save, Cancel, Delete, or a swipe. A running moment's
         // session closes with the sheet, committing what's drafted, as the

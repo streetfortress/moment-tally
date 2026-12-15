@@ -10,7 +10,6 @@ import MomentTallyKit
 /// popover expresses with hover grips.
 package struct IOSSpanEditorSheet: View {
     @Environment(AppModel.self) private var model
-    @FocusState private var focusedValueRow: UUID?
 
     package init() {}
 
@@ -30,37 +29,7 @@ package struct IOSSpanEditorSheet: View {
     private func editor(_ session: SpanEditSession) -> some View {
         @Bindable var session = session
         return Form {
-            Section("Marks") {
-                ForEach($session.tagDrafts) { $tag in
-                    HStack(spacing: 8) {
-                        PopoverTagColorPicker(key: tag.key, value: tag.value)
-                        TextField("key", text: $tag.key)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .frame(width: LabelEditorStyle.keyFieldWidth)
-                            .onSubmit { commit() }
-                        Text(":").foregroundStyle(.secondary)
-                        TextField("value", text: $tag.value)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                            .focused($focusedValueRow, equals: tag.id)
-                            .onSubmit { commit() }
-                    }
-                }
-                .onDelete { offsets in
-                    session.tagDrafts.remove(atOffsets: offsets)
-                    commit()
-                }
-                .onMove { from, to in
-                    session.tagDrafts.move(fromOffsets: from, toOffset: to)
-                    commit()
-                }
-                Button {
-                    session.tagDrafts.append(TagRow())
-                } label: {
-                    Label("Add Mark", systemImage: "plus")
-                }
-            }
+            MarkRowsSection(rows: $session.tagDrafts) { commit() }
             Section("Note") {
                 TextField("Add a note…", text: $session.noteDraft, axis: .vertical)
                     .lineLimit(1...4)
@@ -69,18 +38,6 @@ package struct IOSSpanEditorSheet: View {
         }
         .navigationTitle("Edit Moment")
         .navigationBarTitleDisplayMode(.inline)
-        // A launcher start that left a value blank (`deliverable:`, #255)
-        // opens here asking for that value. Deferred a runloop hop: a
-        // @FocusState write during the appearance pass is dropped (#162).
-        .onAppear {
-            guard model.wantsValueFocusOnEditorAppear else { return }
-            model.wantsValueFocusOnEditorAppear = false
-            guard let target = session.tagDrafts.first(where: {
-                !$0.key.trimmingCharacters(in: .whitespaces).isEmpty
-                    && $0.value.trimmingCharacters(in: .whitespaces).isEmpty
-            }) else { return }
-            DispatchQueue.main.async { focusedValueRow = target.id }
-        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { model.cancelEditing() }
