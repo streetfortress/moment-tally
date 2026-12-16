@@ -5,17 +5,17 @@ import MomentTallyCore
 /// are unit-testable: the visible hour window, the month grid's day cells,
 /// and a day's colour distribution for the month blocks.
 package enum CalendarLayout {
-    /// The working day the grid shows unless `fullDay`: 07:00–22:00.
+    /// The working day the grid shows at the least: 07:00–22:00.
     package static let workingHours = 7..<22
 
-    /// Hours the grid renders: all 24 with `fullDay`; otherwise the working
-    /// day widened to cover every span touching `days`, so nothing is ever
-    /// hidden — the empty night is what gets dropped. Half-open: `7..<22`
-    /// draws rows for 07:00 through 21:00 and the 22:00 line.
-    package static func visibleHours(fullDay: Bool, days: [DateInterval],
+    /// Hours the grid renders: the working day widened to cover every span
+    /// touching `days`, so nothing is ever hidden — the empty night is what
+    /// gets dropped. (A 24-hour switch added only empty hours; #373 took it
+    /// out.) Half-open: `7..<22` draws rows for 07:00 through 21:00 and the
+    /// 22:00 line.
+    package static func visibleHours(days: [DateInterval],
                                      spans: [TimeSpan], now: Date = Date(),
                                      calendar: Calendar = .current) -> Range<Int> {
-        guard !fullDay else { return 0..<24 }
         var lower = workingHours.lowerBound
         var upper = workingHours.upperBound
         for day in days {
@@ -122,6 +122,105 @@ package enum CalendarLayout {
             running.append((interval.end, depth))
             return depth
         }
+    }
+
+    /// A block on the grid as the collision test sees it: its start and end
+    /// in hours (any origin, the same for every block) and the least height
+    /// it draws at, in points — a block with text is one line tall however
+    /// short its span.
+    package struct BlockExtent: Equatable {
+        package var start: Double
+        package var end: Double
+        package var minHeight: Double
+
+        package init(start: Double, end: Double, minHeight: Double) {
+            self.start = start
+            self.end = end
+            self.minHeight = minHeight
+        }
+    }
+
+    /// A run of blocks whose drawn frames collide (#373). `members` index
+    /// the input, in its order; `shown` is the part the grid draws, and the
+    /// rest fold into a "+n" pill. A run of one or two draws whole.
+    package struct BlockCluster: Equatable {
+        package var members: [Int]
+        package var shown: [Int]
+        package var hidden: [Int] { members.filter { !shown.contains($0) } }
+    }
+
+    /// Whether `later`, which starts at or after `earlier` ends, starts
+    /// under `earlier`'s drawn frame at `hourHeight`: the frame is taller
+    /// than the span only by its minimum height, so this is a collision the
+    /// scale makes, and a larger scale ends. Blocks whose *times* overlap
+    /// are not a collision: the overlap cascade draws them, to scale.
+    private static func collides(_ earlier: BlockExtent, _ later: BlockExtent,
+                                 hourHeight: Double) -> Bool {
+        later.start > earlier.start
+            && later.start >= earlier.end
+            && (later.start - earlier.start) * hourHeight < earlier.minHeight
+    }
+
+    /// The collision runs among `blocks`, which come in drawing order (by
+    /// start, the longer first on a tie). Two blocks join one run when one
+    /// collides with the other; a run is every block reachable that way.
+    /// Most of a dense area's clutter is short spans in sequence: a
+    /// 10-minute span at 40pt/h draws more than twice its height and
+    /// covers the top of the next.
+    ///
+    /// A run of three or more shows its longest block, and the second
+    /// longest too when the two do not collide; the pill counts the rest.
+    /// As the scale grows the frames separate and the run splits.
+    package static func collisionClusters(_ blocks: [BlockExtent],
+                                          hourHeight: Double) -> [BlockCluster] {
+        var parent = Array(blocks.indices)
+        func root(_ i: Int) -> Int {
+            var i = i
+            while parent[i] != i { parent[i] = parent[parent[i]]; i = parent[i] }
+            return i
+        }
+        for i in blocks.indices {
+            for j in blocks.indices where j > i {
+                // Starts only grow: once `j` starts past `i`'s tallest
+                // possible frame, no later block can collide with `i`.
+                if (blocks[j].start - blocks[i].start) * hourHeight >= blocks[i].minHeight { break }
+                if collides(blocks[i], blocks[j], hourHeight: hourHeight) {
+                    parent[root(j)] = root(i)
+                }
+            }
+        }
+        var runs: [Int: [Int]] = [:]
+        for i in blocks.indices { runs[root(i), default: []].append(i) }
+        return runs.values
+            .sorted { $0[0] < $1[0] }
+            .map { members in
+                guard members.count >= 3 else { return BlockCluster(members: members, shown: members) }
+                let byLength = members.sorted {
+                    let a = blocks[$0].end - blocks[$0].start, b = blocks[$1].end - blocks[$1].start
+                    return a != b ? a > b : $0 < $1
+                }
+                var shown = [byLength[0]]
+                let (first, second) = (min(byLength[0], byLength[1]), max(byLength[0], byLength[1]))
+                if !collides(blocks[first], blocks[second], hourHeight: hourHeight) {
+                    shown.append(byLength[1])
+                }
+                return BlockCluster(members: members, shown: shown.sorted())
+            }
+    }
+
+    /// The least scale at which no two of `members` collide any more —
+    /// where the run splits into single blocks. Zero when none collide at
+    /// any scale.
+    package static func splitHourHeight(_ blocks: [BlockExtent], members: [Int]) -> Double {
+        var split = 0.0
+        for (n, i) in members.enumerated() {
+            for j in members[(n + 1)...] {
+                let (a, b) = blocks[i].start <= blocks[j].start ? (blocks[i], blocks[j]) : (blocks[j], blocks[i])
+                guard b.start > a.start, b.start >= a.end else { continue }
+                split = max(split, a.minHeight / (b.start - a.start))
+            }
+        }
+        return split
     }
 
     /// A span's or a day's length as the Calendar spells it: "30min",

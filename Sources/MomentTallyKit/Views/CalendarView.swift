@@ -11,12 +11,20 @@ import MomentTallyCore
 /// each a grid of day cards filled with that day's tally colors (a pie
 /// clipped to the card) with its total and the top set's icon (#304).
 /// A time-scale zoom
-/// (pinch, the −/+ buttons, ⌘−/⌘=) changes the points per hour of the
-/// week and day grids, and the grid shows the working day by default —
-/// 07:00–22:00, widened to cover any span outside it — so the empty night
-/// doesn't eat the canvas; a 24h toggle shows everything. The zoom has a
+/// (pinch, the −/+ buttons, ⌘−/⌘=; on iOS a glass row of −, Fit, + over
+/// the grid) changes the points per hour of the week and day grids. A
+/// zoom step holds the hour at the viewport's centre in place; a pinch
+/// holds the hour under the fingers (#373). The grid shows the working
+/// day — 07:00–22:00, widened to cover any span outside it — so the empty
+/// night doesn't eat the canvas. The zoom has a
 /// floor: the visible hours always fill the grid's viewport (#303), so a
 /// portrait iPad or a tall window never ends in a blank band.
+///
+/// Short spans in sequence crowd a small scale: a block with text is a
+/// line tall, so a 10-minute span covers the top of the next. Three or
+/// more blocks whose drawn frames collide fold into their longest one or
+/// two and a "+n" pill (`CalendarLayout.collisionClusters`); a tap on the
+/// pill zooms until the run fills the viewport, and the run splits (#373).
 ///
 /// Blocks carry the tally set's tile and the labels as chips on a
 /// tinted surface. Overlapping spans cascade: the later one draws over
@@ -25,7 +33,7 @@ import MomentTallyCore
 /// block jumps to the Log tab with that span open for editing (#130 — the
 /// grid is too dense for a popover); a long-press / right-click shows the
 /// block's details. Spans crossing midnight render one segment per day
-/// they touch. Mode, zoom and the 24h toggle persist (`CalendarSetup`).
+/// they touch. Mode and zoom persist (`CalendarSetup`).
 /// The hairline between day cells — NSColor.separatorColor / UIColor.separator.
 private var separatorColor: Color {
     #if os(macOS)
@@ -50,21 +58,25 @@ package struct CalendarView: View {
     #endif
     /// The hour height the current pinch started from.
     @State private var pinchBase: Double?
-    /// The hour at the top of the viewport, tracked from the grid's scroll
-    /// offset, so a zoom, the 24h toggle or a day ⇄ week switch can put
-    /// it back where it was instead of keeping the point offset.
-    @State private var topHour: Double = 8
-    /// Set when a pinch ends: the hour to put back at the top.
+    /// Where the grid's scroll sits: its offset, and the hour at the top
+    /// of the viewport, so a day ⇄ week switch opens the new grid where
+    /// the old one was instead of at 08:00. A plain box, not view state:
+    /// it changes on every scroll frame, and as state it rebuilt the whole
+    /// calendar each time (the #346 lesson).
+    @State private var scrollTrack = ScrollTrack()
+    /// OS 17 only: set when a pinch ends, the hour to put back at the top
+    /// (without `ScrollPosition` the pinch cannot hold its focus live).
     @State private var pinchAnchor: Double?
-    /// The hour under the fingers when the pinch began, and how far below
-    /// the viewport's top it sat: the pinch scales the day around that
-    /// point (#340), so pinching on 12:00 opens 12:00, not the hour above.
-    @State private var pinchFocus: (hour: Double, screenY: CGFloat)?
-    /// The grid's scroll offset, from the same preference as `topHour`.
-    @State private var scrollOffset: CGFloat = 0
-    /// Where a live pinch wants the scroll (the OS 18 path,
-    /// `PinchFocusScroll`); nil when no pinch runs.
-    @State private var pinchScrollTarget: CGFloat?
+    /// The hour a change of scale holds in place, and how far below the
+    /// viewport's top it sits (#340, #373): the hour under the fingers for
+    /// a pinch, the centre of a run for its pill. Nil for a zoom step,
+    /// which holds the hour at the viewport's centre.
+    @State private var zoomAnchor: ZoomAnchor?
+    /// Where the grid's `ScrollPosition` should go next (OS 18,
+    /// `GridScroll`): each scale change sets one.
+    @State private var scrollRequest: GridScrollRequest?
+    /// A zoom from a button or a pill, running (`animateZoom`).
+    @State private var zoomTask: Task<Void, Never>?
     /// The grid's viewport height (#303): the visible hours stretch to fill
     /// it when the zoom alone would leave the page short — a working day
     /// at 40pt/h is 600pt, and a portrait iPad has 1000 to give.
@@ -143,12 +155,16 @@ package struct CalendarView: View {
             if mode == .month { history.alignMonthToDisplayedDay() }
         }
         #if os(iOS)
-        // A phone has no room for the Mac's control row: zoom (pinch is
-        // the primary path), the 24h switch and refresh share one menu in
-        // the navigation bar, and a pull refreshes too.
+        // A phone has no room for the Mac's control row: refresh sits in
+        // the navigation bar (a pull refreshes too), and the zoom is the
+        // glass row over the grid.
         .toolbar {
             if isCompact {
-                ToolbarItem(placement: .topBarTrailing) { viewOptionsMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: .commonRefresh), systemImage: "arrow.clockwise") {
+                        Task { await refresh() }
+                    }
+                }
             }
         }
         #endif
@@ -164,10 +180,11 @@ package struct CalendarView: View {
 
     /// The Calendar's own row, the History tabs' one shape (#163): the mode
     /// picker leads, then the stepping cluster and the window's label; the
-    /// trailing side carries the zoom, the 24h toggle, progress and refresh.
+    /// trailing side carries the zoom (the Mac's; iOS zooms from the glass
+    /// row), progress and refresh.
     /// Compact widths (the phone) take two rows: the picker across the
     /// width, then the window's label leading and `‹ Today ›` trailing —
-    /// the rest lives in the toolbar's `viewOptionsMenu`.
+    /// refresh moves to the toolbar.
     private var header: some View {
         Group {
             if isCompact {
@@ -258,59 +275,40 @@ package struct CalendarView: View {
             .minimumScaleFactor(0.75)
     }
 
-    /// The compact header's overflow: the zoom steps, the 24h switch and
-    /// refresh — the trailing cluster's controls, as menu items.
-    private var viewOptionsMenu: some View {
-        @Bindable var history = model.history
-        return Menu {
-            if setup.mode != .month {
-                ControlGroup {
-                    Button(String(localized: .calendarZoomOut), systemImage: "minus.magnifyingglass") { zoom(by: 1 / 1.25) }
-                        .disabled(setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound,
-                                                          fillHourHeight))
-                    Button(String(localized: .calendarZoomIn), systemImage: "plus.magnifyingglass") { zoom(by: 1.25) }
-                        .disabled(setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound)
-                }
-                Toggle(String(localized: .calendarShowAll24Hours), systemImage: "clock", isOn: $history.calendarSetup.fullDay)
-            }
-            Button(String(localized: .commonRefresh), systemImage: "arrow.clockwise") {
-                Task { await refresh() }
-            }
-        } label: {
-            Label(String(localized: .calendarViewOptions), systemImage: "slider.horizontal.3")
-        }
+    /// Nothing to zoom out to once the grid is at its fill floor: a
+    /// smaller zoom would draw the same grid. Fit has nothing to do there
+    /// either.
+    private var atFillFloor: Bool {
+        setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound, fillHourHeight)
+    }
+
+    private var atMaxZoom: Bool {
+        setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound
     }
 
     @ViewBuilder
     private var trailingCluster: some View {
-        @Bindable var history = model.history
+        let history = model.history
+        #if os(macOS)
         if setup.mode != .month {
             HStack(spacing: 2) {
                 Button { zoom(by: 1 / 1.25) } label: {
                     Image(systemName: "minus.magnifyingglass")
                 }
                 .keyboardShortcut("-", modifiers: .command)
-                // Nothing to zoom out to once the grid is at its fill
-                // floor: a smaller zoom would draw the same grid.
-                .disabled(setup.hourHeight <= max(CalendarSetup.hourHeightRange.lowerBound,
-                                                  fillHourHeight))
+                .disabled(atFillFloor)
                 .accessibilityLabel(String(localized: .calendarZoomOut2))
                 .help(String(localized: .calendarZoomOut3))
                 Button { zoom(by: 1.25) } label: {
                     Image(systemName: "plus.magnifyingglass")
                 }
                 .keyboardShortcut("=", modifiers: .command)
-                .disabled(setup.hourHeight >= CalendarSetup.hourHeightRange.upperBound)
+                .disabled(atMaxZoom)
                 .accessibilityLabel(String(localized: .calendarZoomIn2))
                 .help(String(localized: .calendarZoomIn3))
             }
-            Toggle(isOn: $history.calendarSetup.fullDay) {
-                Text(verbatim: "24h")
-                    .font(.caption.weight(.semibold))
-            }
-            .toggleStyle(.button)
-            .help(setup.fullDay ? String(localized: .calendarShowTheWorkingDay) : String(localized: .calendarShowAll24Hours2))
         }
+        #endif
         if history.isLoading || history.isLoadingMonth {
             ProgressView().controlSize(.small)
         }
@@ -326,8 +324,96 @@ package struct CalendarView: View {
     /// at its fill floor, the first zoom-in should grow it, not spend a
     /// step catching the stored value up.
     private func zoom(by factor: Double) {
-        setHourHeight(Double(hourHeight) * factor)
+        animateZoom(to: Double(hourHeight) * factor)
     }
+
+    /// Back to the scale where the visible hours fill the viewport — the
+    /// fill floor (#303).
+    private func fit() {
+        animateZoom(to: fillHourHeight)
+    }
+
+    /// A run's pill (#373): zoom until the run fills most of the viewport,
+    /// and at least until its blocks separate, with its middle at the
+    /// viewport's centre.
+    private func zoom(into pill: ClusterPill) {
+        let hours = max(1 / 60, pill.end - pill.start)
+        let fill = Double(viewportHeight) * 0.8 / hours
+        animateZoom(to: max(fill, pill.splitHourHeight * 1.05),
+                    anchor: ZoomAnchor(hour: (pill.start + pill.end) / 2, screenY: viewportHeight / 2))
+    }
+
+    /// A zoom from a button or a pill, as a quick run of anchored steps —
+    /// what a pinch does under the fingers. A `withAnimation` would grow
+    /// the content while the scroll view still clamps to the old height,
+    /// so the anchor could not hold. Without an `anchor` the hour at the
+    /// viewport's centre holds. OS 17 cannot follow the steps: it jumps.
+    private func animateZoom(to target: Double, anchor: ZoomAnchor? = nil) {
+        zoomTask?.cancel()
+        let from = Double(hourHeight)
+        let to = max(min(target, CalendarSetup.hourHeightRange.upperBound),
+                     max(CalendarSetup.hourHeightRange.lowerBound, fillHourHeight))
+        let lower = Double(visibleHours.lowerBound)
+        let held = anchor ?? ZoomAnchor(hour: lower + Double((scrollTrack.offset + viewportHeight / 2) / hourHeight),
+                                        screenY: viewportHeight / 2)
+        guard abs(to - from) > 0.5 else {
+            // Already at that scale (a pill at the zoom's ceiling): only
+            // the scroll moves.
+            zoomTask = nil
+            if anchor != nil { scroll(toY: CGFloat(held.hour - lower) * hourHeight - held.screenY) }
+            return
+        }
+        zoomAnchor = held
+        guard GridScroll.isAvailable, outerScroll == nil else {
+            // OS 17 jumps: the rescale that follows takes the anchor. An
+            // embedded grid has no scroll of its own to anchor.
+            setHourHeight(to)
+            if outerScroll != nil { zoomAnchor = nil }
+            return
+        }
+        zoomTask = Task { @MainActor in
+            let frames = 16
+            for frame in 1...frames {
+                try? await Task.sleep(for: .milliseconds(16))
+                guard !Task.isCancelled else { return }
+                // Ease out, and scale geometrically, so each step of the
+                // zoom reads the same at any magnification.
+                let t = 1 - pow(1 - Double(frame) / Double(frames), 3)
+                setHourHeight(from * pow(to / from, t))
+            }
+            zoomAnchor = nil
+            zoomTask = nil
+        }
+    }
+
+    #if os(iOS)
+    /// The iOS zoom (#373): −, Fit, + as glass buttons over the grid's
+    /// foot, in thumb reach above the tab bar — the launcher's blank-timer
+    /// row, for the Calendar. A hardware keyboard gets the Mac's ⌘− / ⌘=.
+    private var zoomRow: some View {
+        HStack(spacing: 10) {
+            Button(String(localized: .calendarZoomOut), systemImage: "minus") { zoom(by: 1 / 1.25) }
+                .labelStyle(.iconOnly)
+                .keyboardShortcut("-", modifiers: .command)
+                .disabled(atFillFloor)
+                .modifier(ZoomGlassButton(shape: .circle))
+            Button { fit() } label: {
+                Text(.calendarFit).frame(minWidth: 40)
+            }
+            .disabled(atFillFloor)
+            .accessibilityHint(Text(.calendarFitHint))
+            .modifier(ZoomGlassButton(shape: .capsule))
+            Button(String(localized: .calendarZoomIn), systemImage: "plus") { zoom(by: 1.25) }
+                .labelStyle(.iconOnly)
+                .keyboardShortcut("=", modifiers: .command)
+                .disabled(atMaxZoom)
+                .modifier(ZoomGlassButton(shape: .circle))
+        }
+        .font(.body.weight(.semibold))
+        .controlSize(.large)
+        .modifier(ZoomGlassGroup())
+    }
+    #endif
 
     private func setHourHeight(_ value: Double) {
         let clamped = min(max(value, CalendarSetup.hourHeightRange.lowerBound),
@@ -445,8 +531,7 @@ package struct CalendarView: View {
     // MARK: Time grid (week + day)
 
     private var visibleHours: Range<Int> {
-        CalendarLayout.visibleHours(fullDay: setup.fullDay,
-                                    days: setup.mode == .day ? [model.history.dayInterval] : model.history.days,
+        CalendarLayout.visibleHours(days: setup.mode == .day ? [model.history.dayInterval] : model.history.days,
                                     spans: model.history.spans)
     }
 
@@ -462,39 +547,34 @@ package struct CalendarView: View {
             }
         }
         .frame(height: gridHeight)
+        // The whole grid takes the pinch (#373): without a shape, the empty
+        // grid had no hit area, and a pinch only started on a block or a
+        // line — the hardest place to start one in a dense area.
+        .contentShape(Rectangle())
         // Pinch (touch, or a trackpad on the Mac) scales the hour height
         // from where the gesture started; the buttons step it.
         .gesture(
             MagnifyGesture()
                 .onChanged { value in
                     if pinchBase == nil {
+                        zoomTask?.cancel()
+                        zoomTask = nil
                         // The gesture's locations are in the grid's space.
-                        pinchFocus = (hour: Double(hours.lowerBound) + Double(value.startLocation.y / hourHeight),
-                                      screenY: value.startLocation.y - scrollOffset)
+                        zoomAnchor = ZoomAnchor(hour: Double(hours.lowerBound) + Double(value.startLocation.y / hourHeight),
+                                                screenY: value.startLocation.y - scrollTrack.offset)
                     }
                     let base = pinchBase ?? Double(hourHeight)
                     pinchBase = base
                     setHourHeight(base * value.magnification)
-                    if let focus = pinchFocus, outerScroll == nil {
-                        pinchScrollTarget = max(0, CGFloat(focus.hour - Double(hours.lowerBound)) * hourHeight
-                                                   - focus.screenY)
-                    }
                 }
                 .onEnded { _ in
-                    if pinchBase != nil {
-                        if pinchScrollTarget != nil, PinchFocusScroll.isAvailable {
-                            // The live scroll already holds the focus.
-                        } else if let focus = pinchFocus {
-                            // Without the live scroll (OS 17) the grid
-                            // grew from its top; put the focus back now.
-                            pinchAnchor = focus.hour - Double(focus.screenY - Self.labelClearance) / Double(hourHeight)
-                        } else {
-                            pinchAnchor = topHour
-                        }
+                    if pinchBase != nil, !GridScroll.isAvailable, let focus = zoomAnchor {
+                        // Without the live scroll (OS 17) the grid grew
+                        // from its top; put the focus back now.
+                        pinchAnchor = focus.hour - Double(focus.screenY - Self.labelClearance) / Double(hourHeight)
                     }
                     pinchBase = nil
-                    pinchFocus = nil
-                    pinchScrollTarget = nil
+                    zoomAnchor = nil
                 }
         )
 
@@ -514,9 +594,19 @@ package struct CalendarView: View {
                             }
                     }
                     .coordinateSpace(name: "calendarScroll")
-                    .pinchFocusScroll(to: pinchScrollTarget)
+                    // Open where the last grid was (a day ⇄ week switch
+                    // builds a new one), 08:00 the first time. OS 17 keeps
+                    // 08:00: its anchor also governs size changes.
+                    .gridScroll(request: scrollRequest,
+                                initialAnchor: anchor(forHour: GridScroll.isAvailable ? scrollTrack.topHour : 8,
+                                                      viewportHeight: viewport.size.height, hours: hours),
+                                onOffset: { track(offset: $0, hours: hours) })
                     #if os(iOS)
                     .refreshable { await refresh() }
+                    .safeAreaInset(edge: .bottom) {
+                        zoomRow
+                            .padding(.bottom, 8)
+                    }
                     #endif
                     // The fill floor follows the viewport: a window resize
                     // or a rotation re-stretches the grid.
@@ -524,21 +614,20 @@ package struct CalendarView: View {
                         viewportHeight = height
                     }
                     .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                        scrollOffset = offset
-                        topHour = Double(hours.lowerBound) + Double(offset + Self.labelClearance) / hourHeight
+                        // OS 17 only: on 18 this preference stopped
+                        // following the scroll (it read 0 wherever the
+                        // grid sat — the root of #373's jump to the top),
+                        // and `GridScroll` reports the offset instead.
+                        if !GridScroll.isAvailable { track(offset: offset, hours: hours) }
                     }
-                    // Open on the working day, not the first visible hour.
-                    // (scrollTo from a task is unreliable for the initial
-                    // position — the tab transition resets the offset.)
-                    .defaultScrollAnchor(anchor(forHour: 8, viewportHeight: viewport.size.height,
-                                                hours: hours))
-                    // Re-anchor after a change of scale or window: a zoom
-                    // step, the end of a pinch (not every tick — that
-                    // fights the gesture), the 24h toggle, a day ⇄ week
-                    // switch. The target is read before the layout changes;
-                    // the scroll lands after it.
-                    .onChange(of: setup.hourHeight) { _, _ in
-                        if pinchBase == nil { keepTopHour(proxy, topHour, viewportHeight: viewport.size.height) }
+                    // Every change of scale — a zoom step, Fit, a pinch
+                    // tick, a pill, a rotation's new fill floor — holds
+                    // one hour in place (#373): the anchor's, else the one
+                    // at the viewport's centre. The offset read here is
+                    // still the old layout's.
+                    .onChange(of: hourHeight) { old, new in
+                        rescale(from: old, to: new, hours: hours, proxy: proxy,
+                                viewportHeight: viewport.size.height)
                     }
                     .onChange(of: pinchAnchor) { _, anchor in
                         if let anchor {
@@ -546,16 +635,49 @@ package struct CalendarView: View {
                             pinchAnchor = nil
                         }
                     }
-                    .onChange(of: setup.fullDay) { _, _ in keepTopHour(proxy, topHour, viewportHeight: viewport.size.height) }
-                    .onChange(of: setup.mode) { _, _ in keepTopHour(proxy, topHour, viewportHeight: viewport.size.height) }
                 }
             }
         }
     }
 
-    /// Scroll so `hour` sits at the top again (to the quarter hour), once
-    /// the new layout has settled — a beat later, since the scroll view
-    /// lays out its new content after this update commits.
+    private func track(offset: CGFloat, hours: Range<Int>) {
+        scrollTrack.offset = offset
+        scrollTrack.topHour = Double(hours.lowerBound) + Double(offset + Self.labelClearance) / hourHeight
+    }
+
+    /// Scroll so the anchor's hour sits where it sat before the scale went
+    /// from `old` to `new`. A step or Fit has no anchor: the hour at the
+    /// viewport's centre stays at the centre.
+    private func rescale(from old: CGFloat, to new: CGFloat, hours: Range<Int>,
+                         proxy: ScrollViewProxy, viewportHeight: CGFloat) {
+        guard old > 0, new > 0, old != new else { return }
+        // OS 17 cannot follow a pinch tick by tick; its end re-anchors.
+        if pinchBase != nil, !GridScroll.isAvailable { return }
+        // A pinch or a running zoom keeps its anchor for the next step.
+        let continuing = pinchBase != nil || zoomTask != nil
+        let lower = Double(hours.lowerBound)
+        let anchor = zoomAnchor
+            ?? ZoomAnchor(hour: lower + Double((scrollTrack.offset + viewportHeight / 2) / old),
+                          screenY: viewportHeight / 2)
+        let y = max(0, CGFloat(anchor.hour - lower) * new - anchor.screenY)
+        if !continuing { zoomAnchor = nil }
+        if GridScroll.isAvailable {
+            scroll(toY: y)
+        } else {
+            keepTopHour(proxy, lower + Double((y + Self.labelClearance) / new), viewportHeight: viewportHeight)
+        }
+    }
+
+    /// OS 18: send the grid's `ScrollPosition` to `y`, after the update
+    /// that lays out a new height — in this one the content is still the
+    /// old size, and the scroll would stop at the old bottom.
+    private func scroll(toY y: CGFloat) {
+        scrollRequest = GridScrollRequest(y: max(0, y), serial: (scrollRequest?.serial ?? 0) + 1)
+    }
+
+    /// OS 17: scroll so `hour` sits at the top again (to the quarter hour),
+    /// once the new layout has settled — a beat later, since the scroll
+    /// view lays out its new content after this update commits.
     private func keepTopHour(_ proxy: ScrollViewProxy, _ hour: Double, viewportHeight: CGFloat) {
         let target = hour
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -711,9 +833,16 @@ package struct CalendarView: View {
                     .fill(separatorColor)
                     .frame(width: 1)
 
+                let layout = blockLayout(for: day, hours: hours, columnWidth: geo.size.width)
                 ZStack(alignment: .topLeading) {
-                    ForEach(segments(for: day)) { segment in
+                    ForEach(layout.segments) { segment in
                         block(segment, day: day, hours: hours, columnWidth: geo.size.width)
+                    }
+                }
+                ZStack(alignment: .topTrailing) {
+                    Color.clear.allowsHitTesting(false)
+                    ForEach(layout.pills) { pill in
+                        clusterPill(pill)
                     }
                 }
 
@@ -740,6 +869,44 @@ package struct CalendarView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: gridHeight)
+    }
+
+    /// The least height a block draws at: one line of text, or a sliver
+    /// of colour in a lane too narrow for text.
+    private static func minBlockHeight(narrow: Bool, single: Bool) -> CGFloat {
+        narrow ? 9 : (single ? 17 : 14)
+    }
+
+    /// A run's "+n" pill (#373): the count of the blocks it folds, at the
+    /// column's trailing edge where the first of them starts. A tap zooms
+    /// in until they separate.
+    private func clusterPill(_ pill: ClusterPill) -> some View {
+        let single = setup.mode == .day
+        return Button {
+            zoom(into: pill)
+        } label: {
+            Text(verbatim: "+\(pill.count)")
+                .font(.system(size: single ? 11 : 9, weight: .semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, single ? 7 : 4)
+                .padding(.vertical, single ? 2 : 1)
+                .foregroundStyle(.secondary)
+                .background {
+                    Capsule().fill(.background)
+                    Capsule().fill(Color.secondary.opacity(0.16))
+                }
+                .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 0.5))
+                // A thumb's target around a small capsule.
+                .padding(6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(.calendarMoreMoments(pill.count, pill.accessibilityRange)))
+        .accessibilityHint(Text(.calendarMoreMomentsHint))
+        .help(String(localized: .calendarMoreMomentsHelp(pill.count, pill.accessibilityRange)))
+        .padding(.top, max(0, pill.top - 6))
+        .padding(.trailing, single ? 2 : -4)
     }
 
     /// A block reads as the object the Launcher shows (#302): the matched
@@ -772,7 +939,7 @@ package struct CalendarView: View {
         // A block with text is at least one line tall, so a short span
         // keeps its tile and length at any zoom; where that runs into the
         // next block, the next one draws over its foot.
-        let height = max(narrow ? 9 : (single ? 17 : 14),
+        let height = max(Self.minBlockHeight(narrow: narrow, single: single),
                          CGFloat(segment.interval.duration / 3600) * hourHeight)
         // Under one text block's height the block is a single line: tile,
         // time, then the chips, fading out where they run past the edge.
@@ -1160,12 +1327,10 @@ package struct CalendarView: View {
     // MARK: Segment layout (overlap cascade)
 
     /// This day's slice of every span, in drawing order — by start, the
-    /// longer first on a tie — each with its depth in the overlap cascade
-    /// (`CalendarLayout.cascadeDepths`): a block that starts while another
-    /// runs draws over it, indented, instead of both halving their width.
-    private func segments(for day: DateInterval) -> [CalendarSegment] {
+    /// longer first on a tie.
+    private func clippedSegments(for day: DateInterval) -> [(span: TimeSpan, interval: DateInterval)] {
         let now = Date()
-        let clipped: [(TimeSpan, DateInterval)] = model.history.spans
+        return model.history.spans
             .compactMap { span in
                 let start = max(span.start, day.start)
                 let end = min(span.end ?? now, day.end)
@@ -1175,10 +1340,52 @@ package struct CalendarView: View {
             .sorted {
                 $0.1.start != $1.1.start ? $0.1.start < $1.1.start : $0.1.duration > $1.1.duration
             }
-        let depths = CalendarLayout.cascadeDepths(clipped.map(\.1))
-        return zip(clipped, depths).map {
-            CalendarSegment(span: $0.0, interval: $0.1, depth: $1)
+    }
+
+    /// What a day column draws at the current scale (#373): the blocks
+    /// outside any run of colliding frames, and each run's longest one or
+    /// two (`CalendarLayout.collisionClusters`), each with its depth in the
+    /// overlap cascade (`CalendarLayout.cascadeDepths`) — a block that
+    /// starts while another runs draws over it, indented, instead of both
+    /// halving their width. The rest of each run is a pill. The cascade
+    /// counts only drawn blocks, so a folded one indents nothing.
+    private func blockLayout(for day: DateInterval, hours: Range<Int>,
+                             columnWidth: CGFloat) -> (segments: [CalendarSegment], pills: [ClusterPill]) {
+        let clipped = clippedSegments(for: day)
+        // The run test sizes blocks as the uncascaded lane draws them.
+        let minHeight = Self.minBlockHeight(narrow: columnWidth - 5 < Self.textLaneWidth,
+                                            single: setup.mode == .day)
+        let extents = clipped.map {
+            CalendarLayout.BlockExtent(start: $0.interval.start.timeIntervalSince(day.start) / 3600,
+                                       end: $0.interval.end.timeIntervalSince(day.start) / 3600,
+                                       minHeight: Double(minHeight))
         }
+        let clusters = CalendarLayout.collisionClusters(extents, hourHeight: Double(hourHeight))
+        var hidden = Set<Int>()
+        var pills: [ClusterPill] = []
+        for cluster in clusters where cluster.hidden.count > 0 {
+            hidden.formUnion(cluster.hidden)
+            let members = cluster.members.map { extents[$0] }
+            let start = members.map(\.start).min() ?? 0
+            let end = members.map(\.end).max() ?? start
+            let first = clipped[cluster.hidden[0]]
+            let runStart = clipped[cluster.members[0]].interval.start
+            let runEnd = clipped[cluster.members.max { extents[$0].end < extents[$1].end } ?? 0].interval.end
+            let range = (runStart..<runEnd).formatted(.interval.hour().minute())
+            pills.append(ClusterPill(
+                id: "\(first.span.id)-\(Int(first.interval.start.timeIntervalSince1970))",
+                top: y(of: first.interval.start, in: day, hours: hours),
+                count: cluster.hidden.count,
+                start: start, end: end,
+                splitHourHeight: CalendarLayout.splitHourHeight(extents, members: cluster.members),
+                accessibilityRange: range))
+        }
+        let drawn = clipped.indices.filter { !hidden.contains($0) }.map { clipped[$0] }
+        let depths = CalendarLayout.cascadeDepths(drawn.map(\.interval))
+        let segments = zip(drawn, depths).map {
+            CalendarSegment(span: $0.span, interval: $0.interval, depth: $1)
+        }
+        return (segments, pills)
     }
 }
 
@@ -1609,12 +1816,38 @@ private struct DayCard: View {
     }
 }
 
-/// Holds a pinch's focus on screen while it scales the grid (#340): each
-/// tick scrolls to the offset that keeps the hour under the fingers where
-/// it was. `ScrollPosition` is OS 18; on 17 the view is unchanged and the
-/// pinch's end puts the focus back instead.
-private struct PinchFocusScroll: ViewModifier {
-    var target: CGFloat?
+/// `CalendarView.scrollTrack`: written on every scroll frame, read only by
+/// actions and when a grid is built, so it is no view state.
+private final class ScrollTrack {
+    var offset: CGFloat = 0
+    var topHour: Double = 8
+}
+
+/// The hour a change of scale holds in place, and how far below the
+/// viewport's top it sits.
+private struct ZoomAnchor {
+    var hour: Double
+    var screenY: CGFloat
+}
+
+/// One trip of the grid's `ScrollPosition`: the offset, and a serial, so
+/// the same offset twice is still two trips.
+private struct GridScrollRequest: Equatable {
+    var y: CGFloat
+    var serial: Int
+}
+
+/// The time grid's scroll (#340, #373). On OS 18 a `ScrollPosition` takes
+/// every scale change to its anchored offset, and the default anchor sets
+/// only the initial offset — the one-argument anchor also governs content
+/// size changes, and it pulled every zoom back towards the grid's top.
+/// OS 17 has neither: the anchor is the one-argument form, and the view
+/// re-anchors through `ScrollViewReader` (`CalendarView.keepTopHour`).
+private struct GridScroll: ViewModifier {
+    var request: GridScrollRequest?
+    var initialAnchor: UnitPoint
+    /// The scroll offset from the content's top, as it changes (OS 18).
+    var onOffset: (CGFloat) -> Void
 
     static var isAvailable: Bool {
         if #available(iOS 18.0, macOS 15.0, *) { true } else { false }
@@ -1622,29 +1855,83 @@ private struct PinchFocusScroll: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, macOS 15.0, *) {
-            content.modifier(Live(target: target))
+            content.modifier(Live(request: request, initialAnchor: initialAnchor, onOffset: onOffset))
         } else {
-            content
+            content.defaultScrollAnchor(initialAnchor)
         }
     }
 
     @available(iOS 18.0, macOS 15.0, *)
     private struct Live: ViewModifier {
-        var target: CGFloat?
+        var request: GridScrollRequest?
+        var initialAnchor: UnitPoint
+        var onOffset: (CGFloat) -> Void
         @State private var position = ScrollPosition()
 
         func body(content: Content) -> some View {
             content
                 .scrollPosition($position)
-                .onChange(of: target) { _, target in
-                    if let target { position.scrollTo(y: target) }
+                .defaultScrollAnchor(initialAnchor, for: .initialOffset)
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top
+                } action: { _, offset in
+                    onOffset(offset)
+                }
+                .onChange(of: request) { _, request in
+                    if let request { position.scrollTo(y: request.y) }
                 }
         }
     }
 }
 
 private extension View {
-    func pinchFocusScroll(to target: CGFloat?) -> some View {
-        modifier(PinchFocusScroll(target: target))
+    func gridScroll(request: GridScrollRequest?, initialAnchor: UnitPoint,
+                    onOffset: @escaping (CGFloat) -> Void) -> some View {
+        modifier(GridScroll(request: request, initialAnchor: initialAnchor, onOffset: onOffset))
     }
 }
+
+/// A run's "+n" pill (#373): where it sits, what it counts, and the hours
+/// it covers, from the grid's day start — what a tap zooms to.
+private struct ClusterPill: Identifiable {
+    var id: String
+    var top: CGFloat
+    var count: Int
+    var start: Double
+    var end: Double
+    var splitHourHeight: Double
+    var accessibilityRange: String
+}
+
+#if os(iOS)
+/// A zoom-row button's glass: Liquid Glass on iOS 26, a bordered button on
+/// the material before it.
+private struct ZoomGlassButton: ViewModifier {
+    var shape: ButtonBorderShape
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .buttonStyle(.glass)
+                .buttonBorderShape(shape)
+        } else {
+            content
+                .buttonStyle(.bordered)
+                .buttonBorderShape(shape)
+                .background(.regularMaterial, in: Capsule())
+        }
+    }
+}
+
+/// The row's buttons share one glass container on iOS 26, so they read
+/// and morph as one set of controls.
+private struct ZoomGlassGroup: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 10) { content }
+        } else {
+            content
+        }
+    }
+}
+#endif

@@ -28,33 +28,28 @@ import Testing
     // MARK: Visible hours
 
     @Test func workingDayByDefault() {
-        #expect(CalendarLayout.visibleHours(fullDay: false, days: [day], spans: [], calendar: calendar)
+        #expect(CalendarLayout.visibleHours(days: [day], spans: [], calendar: calendar)
                 == 7..<22)
-    }
-
-    @Test func fullDayShowsEverything() {
-        #expect(CalendarLayout.visibleHours(fullDay: true, days: [day], spans: [], calendar: calendar)
-                == 0..<24)
     }
 
     @Test func spansOutsideWidenTheWindow() {
         // 05:30–06:10 pulls the start to 05:00; 23:20–23:50 pushes the end to 24.
         let spans = [span(1, date(2026, 9, 22, 5, 30), date(2026, 9, 22, 6, 10)),
                      span(2, date(2026, 9, 22, 23, 20), date(2026, 9, 22, 23, 50))]
-        #expect(CalendarLayout.visibleHours(fullDay: false, days: [day], spans: spans, calendar: calendar)
+        #expect(CalendarLayout.visibleHours(days: [day], spans: spans, calendar: calendar)
                 == 5..<24)
     }
 
     @Test func spansInsideDoNotNarrowIt() {
         let spans = [span(1, date(2026, 9, 22, 10), date(2026, 9, 22, 11))]
-        #expect(CalendarLayout.visibleHours(fullDay: false, days: [day], spans: spans, calendar: calendar)
+        #expect(CalendarLayout.visibleHours(days: [day], spans: spans, calendar: calendar)
                 == 7..<22)
     }
 
     @Test func runningSpanClipsAtNow() {
         let now = date(2026, 9, 22, 22, 30)
         let spans = [span(1, date(2026, 9, 22, 21), nil)]
-        #expect(CalendarLayout.visibleHours(fullDay: false, days: [day], spans: spans, now: now, calendar: calendar)
+        #expect(CalendarLayout.visibleHours(days: [day], spans: spans, now: now, calendar: calendar)
                 == 7..<23)
     }
 
@@ -164,9 +159,10 @@ import Testing
     // MARK: Setup persistence
 
     @Test func calendarSetupDecodesWithoutTheNewerKeys() throws {
+        // A setup stored before #373 carries the retired 24h switch.
         let stored = Data(#"{"mode":"day","hourHeight":55,"fullDay":true}"#.utf8)
         let setup = try JSONDecoder().decode(CalendarSetup.self, from: stored)
-        #expect(setup == CalendarSetup(mode: .day, hourHeight: 55, fullDay: true, showDayIcons: true))
+        #expect(setup == CalendarSetup(mode: .day, hourHeight: 55, showDayIcons: true))
         let roundTrip = try JSONDecoder().decode(
             CalendarSetup.self,
             from: JSONEncoder().encode(CalendarSetup(showDayIcons: false)))
@@ -197,6 +193,65 @@ import Testing
         #expect(CalendarLayout.cascadeDepths([span(0, 9), span(1, 9), span(2, 9), span(3, 9),
                                               span(4, 9)], maxDepth: 3)
                 == [0, 1, 2, 3, 3])
+    }
+
+    // MARK: Collision clusters (#373)
+
+    /// Blocks at 17pt minimum, as Day mode draws them.
+    private func blocks(_ ranges: [(Double, Double)]) -> [CalendarLayout.BlockExtent] {
+        ranges.map { CalendarLayout.BlockExtent(start: $0.0, end: $0.1, minHeight: 17) }
+    }
+
+    @Test func shortSpansInSequenceCollideAtASmallScale() {
+        // Five 10-minute spans back to back from 13:00, then one an hour on.
+        let b = blocks([(13, 13 + 1 / 6.0), (13 + 1 / 6.0, 13 + 2 / 6.0), (13 + 2 / 6.0, 13.5),
+                        (13.5, 13 + 4 / 6.0), (13 + 4 / 6.0, 13 + 5 / 6.0), (15, 16)])
+        // At 40pt/h a 10-minute span is 6.7pt but draws 17: each covers
+        // the next. The five are one run, the later hour its own.
+        let clusters = CalendarLayout.collisionClusters(b, hourHeight: 40)
+        #expect(clusters.map(\.members) == [[0, 1, 2, 3, 4], [5]])
+        #expect(clusters[0].shown.count <= 2)
+        #expect(clusters[0].hidden.count == 5 - clusters[0].shown.count)
+        #expect(clusters[1].shown == [5])
+        // At 120pt/h each draws 20pt, taller than its 17pt minimum: no run.
+        #expect(CalendarLayout.collisionClusters(b, hourHeight: 120).allSatisfy { $0.members.count == 1 })
+        // The split scale is where 10 minutes holds 17pt.
+        let split = CalendarLayout.splitHourHeight(b, members: [0, 1, 2, 3, 4])
+        #expect(abs(split - 17 * 6) < 0.001)
+        #expect(CalendarLayout.collisionClusters(b, hourHeight: split * 1.001).allSatisfy { $0.members.count == 1 })
+    }
+
+    @Test func overlappingTimesCascadeInsteadOfClustering() {
+        // A three-hour span with three short ones inside it: the overlap
+        // cascade draws them, to scale — no zoom would ever split a run
+        // made of real overlap, so it is not one.
+        let b = blocks([(10, 13), (10.5, 10.6), (11.5, 11.6), (12.5, 12.6)])
+        let clusters = CalendarLayout.collisionClusters(b, hourHeight: 40)
+        #expect(clusters.allSatisfy { $0.members.count == 1 })
+    }
+
+    @Test func aRunShowsItsLongestBlocks() {
+        // 2-minute, 5-minute, 3-minute, 1-minute spans in a row at 40pt/h.
+        let m = 1 / 60.0
+        let b = blocks([(9, 9 + 2 * m), (9 + 2 * m, 9 + 7 * m), (9 + 7 * m, 9 + 10 * m),
+                        (9 + 10 * m, 9 + 11 * m)])
+        let clusters = CalendarLayout.collisionClusters(b, hourHeight: 40)
+        #expect(clusters.count == 1)
+        // The 5-minute block leads; the 3-minute one starts under its
+        // frame, so it folds into the pill with the rest.
+        #expect(clusters[0].shown == [1])
+        #expect(clusters[0].hidden == [0, 2, 3])
+    }
+
+    @Test func aRunShowsTheSecondLongestWhenItIsClear() {
+        // Short spans chained across 40 minutes at 40pt/h (17pt ≈ 25.5min):
+        // the first and the last are the longest, far enough apart to draw.
+        let m = 1 / 60.0
+        let b = blocks([(9, 9 + 8 * m), (9 + 20 * m, 9 + 21 * m), (9 + 40 * m, 9 + 46 * m)])
+        let clusters = CalendarLayout.collisionClusters(b, hourHeight: 40)
+        #expect(clusters.map(\.members) == [[0, 1, 2]])
+        #expect(clusters[0].shown == [0, 2])
+        #expect(clusters[0].hidden == [1])
     }
 }
 #endif

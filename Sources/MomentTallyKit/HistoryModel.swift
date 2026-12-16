@@ -61,27 +61,25 @@ package enum CalendarMode: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// The Calendar's persisted presentation (#286): mode, the time scale
-/// (points per hour — the zoom), and whether the grid shows all 24 hours
-/// or the working day (07:00–22:00, widened to cover any span outside it).
+/// The Calendar's persisted presentation (#286): mode and the time scale
+/// (points per hour — the zoom). The grid always shows the working day
+/// widened to cover every span; the 24-hour switch went in #373, and a
+/// setup stored with its `fullDay` key still decodes (the key is ignored).
 package struct CalendarSetup: Codable, Equatable {
     package var mode: CalendarMode = .week
     package var hourHeight: Double = 40
-    package var fullDay: Bool = false
     /// Month mode's day cards carry the icon of the day's top tally set
     /// (#304) — Settings › Calendar › Top day icons turns them off when a
     /// month reads cluttered.
     package var showDayIcons: Bool = true
 
-    package init(mode: CalendarMode = .week, hourHeight: Double = 40, fullDay: Bool = false,
-                 showDayIcons: Bool = true) {
+    package init(mode: CalendarMode = .week, hourHeight: Double = 40, showDayIcons: Bool = true) {
         self.mode = mode
         self.hourHeight = hourHeight
-        self.fullDay = fullDay
         self.showDayIcons = showDayIcons
     }
 
-    private enum CodingKeys: String, CodingKey { case mode, hourHeight, fullDay, showDayIcons }
+    private enum CodingKeys: String, CodingKey { case mode, hourHeight, showDayIcons }
 
     /// Keys added after the first release decode as their defaults, so a
     /// setup stored by an older build still restores.
@@ -89,7 +87,6 @@ package struct CalendarSetup: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         mode = try c.decodeIfPresent(CalendarMode.self, forKey: .mode) ?? .week
         hourHeight = try c.decodeIfPresent(Double.self, forKey: .hourHeight) ?? 40
-        fullDay = try c.decodeIfPresent(Bool.self, forKey: .fullDay) ?? false
         showDayIcons = try c.decodeIfPresent(Bool.self, forKey: .showDayIcons) ?? true
     }
 

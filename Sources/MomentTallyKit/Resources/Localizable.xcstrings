@@ -100,6 +100,85 @@
         }
       }
     },
+    "calendar.fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit"
+          }
+        }
+      }
+    },
+    "calendar.fitHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits the visible hours to the screen"
+          }
+        }
+      }
+    },
+    "calendar.moreMoments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more moment, %@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more moments, %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "calendar.moreMomentsHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more moment, %@ — click to zoom in"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more moments, %@ — click to zoom in"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "calendar.moreMomentsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zooms in until they separate"
+          }
+        }
+      }
+    },
     "calendar.next": {
       "extractionState": "manual",
       "localizations": {
@@ -122,28 +201,6 @@
         }
       }
     },
-    "calendar.showAll24Hours": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show All 24 Hours"
-          }
-        }
-      }
-    },
-    "calendar.showAll24Hours2": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show all 24 hours"
-          }
-        }
-      }
-    },
     "calendar.showDayInLog": {
       "extractionState": "manual",
       "localizations": {
@@ -162,17 +219,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show Moments with These Marks in Log"
-          }
-        }
-      }
-    },
-    "calendar.showTheWorkingDay": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show the working day"
           }
         }
       }
@@ -217,17 +263,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "View"
-          }
-        }
-      }
-    },
-    "calendar.viewOptions": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View Options"
           }
         }
       }
