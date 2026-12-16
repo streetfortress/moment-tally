@@ -676,8 +676,9 @@ struct IOSSmellsPage: View {
 /// One mock quick-start card wearing all three moving parts — baked-in
 /// marks, a valueless mark, quick marks — each tagged with a numbered
 /// callout. Live like the launcher's cards: the card body starts plain, a
-/// chip starts with that quick mark, and every start focuses the valueless
-/// mark's field. All mock — nothing is written.
+/// chip starts with that quick mark, and every start blanks the valueless
+/// mark's field. The keyboard stays down until the field is tapped, as it
+/// does after a launcher start (#395). All mock — nothing is written.
 struct IOSTalliesConceptPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -753,12 +754,13 @@ struct IOSTalliesConceptPage: View {
             .strokeBorder(Color.accentColor, lineWidth: 1.5))
     }
 
-    /// Every tap is a fresh mock start: apply (or clear) the quick mark,
-    /// blank the valueless field, and focus it.
+    /// Every tap is a fresh mock start: apply (or clear) the quick mark and
+    /// blank the valueless field. The field keeps no focus from an earlier
+    /// tap.
     private func start(applying quick: Quick?) {
         withAnimation(reduceMotion ? nil : .snappy) { applied = quick }
         valueDraft = ""
-        valueFocused = true
+        valueFocused = false
     }
 
     private func badge(_ number: Int) -> some View {

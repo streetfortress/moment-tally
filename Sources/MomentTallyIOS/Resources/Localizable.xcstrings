@@ -1988,7 +1988,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then just type or paste the value when starting a timer."
+            "value": "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then tap the running timer to type or paste the value."
           }
         }
       }

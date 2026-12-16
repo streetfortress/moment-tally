@@ -2061,6 +2061,17 @@
         }
       }
     },
+    "settings.launcher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launcher"
+          }
+        }
+      }
+    },
     "settings.launcherCard": {
       "extractionState": "manual",
       "localizations": {
@@ -2167,6 +2178,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline — changes will sync when iCloud is reachable"
+          }
+        }
+      }
+    },
+    "settings.openTheFormFor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the form for valueless marks"
           }
         }
       }
@@ -2552,6 +2574,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use mark color"
+          }
+        }
+      }
+    },
+    "settings.whenATallyStarts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a tally starts with a blank mark value, its form opens at half height, with the keyboard down. Off: tap the running timer to fill the value in."
           }
         }
       }

@@ -19,7 +19,7 @@ struct LauncherSurface: View {
     @State private var expandedID: TagSet.ID?
     /// The running span whose editor this surface presented as a sheet.
     /// The sheet shows only for sessions opened *here* (a running row, the
-    /// blank timer, a value-less start): the Log's expanded row and the
+    /// blank timer, a value-less start with #395's setting on): the Log's expanded row and the
     /// root's moment sheet claim the same shared session, and a sheet
     /// popping over them would fight their editor.
     @State private var sheetSpanID: TimeSpan.ID?
@@ -233,19 +233,20 @@ struct LauncherSurface: View {
         }
     }
 
-    /// Every start from a card or its chips (#255): close the panel, start, and —
-    /// when the labels still carry a value-less one (`deliverable:`) — open
-    /// the new span in this surface's editor sheet with that value field
-    /// focused, the #162 fill-in-the-value-per-start workflow. The sheet,
-    /// not a hop to the Log: the blank timer's drawer already is the
-    /// editor for a span that just started, and the user stays on the
-    /// launcher they started from.
+    /// Every start from a card or its chips (#255): close the panel and
+    /// start. A start whose marks leave a value blank (`issue:`) shows its
+    /// running row with the bare chip, and a tap on that row opens the
+    /// editor sheet to fill the value in (#395). With the setting on, the
+    /// sheet opens at once, at its medium detent and with no field
+    /// focused: a keyboard raised with it covered the running row before
+    /// the person saw it. The Mac popover still focuses the field; it has
+    /// room to show the row and the form together.
     private func start(_ labels: [SpanLabel]) async {
         collapse()
         guard let created = await model.start(tags: labels) else { return }
         starts += 1
-        if labels.contains(where: { $0.value.isEmpty }) {
-            model.wantsValueFocusOnEditorAppear = true
+        if model.opensEditorOnValuelessStart,
+           labels.contains(where: { $0.value.isEmpty }) {
             sheetSpanID = created.id
             await model.beginEditing(created)
         }

@@ -8,13 +8,11 @@ import MomentTallyCore
 /// timer's (`IOSSpanEditorSheet`) and the Log and Calendar's
 /// (`TimeSpanEditorView`) — so they read as one form.
 package struct MarkRowsSection: View {
-    @Environment(AppModel.self) private var model
     @Binding private var rows: [TagRow]
     /// Runs after a row is removed or moved, and on Return in a field. The
     /// running timer's sheet commits live; the finished editor saves on
     /// Done or teardown and passes nothing.
     private var onCommit: () -> Void
-    @FocusState private var focusedValueRow: UUID?
 
     package init(rows: Binding<[TagRow]>, onCommit: @escaping () -> Void = {}) {
         _rows = rows
@@ -39,7 +37,6 @@ package struct MarkRowsSection: View {
                     TextField(String(localized: .commonValue), text: $tag.value)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                        .focused($focusedValueRow, equals: tag.id)
                         .onSubmit(onCommit)
                 }
             }
@@ -54,18 +51,6 @@ package struct MarkRowsSection: View {
             Button(String(localized: .commonAddMark), systemImage: "plus") {
                 rows.append(TagRow())
             }
-        }
-        // A start that left a value blank (`deliverable:`, #255) opens its
-        // editor asking for that value. Deferred a runloop hop: a
-        // @FocusState write during the appearance pass is dropped (#162).
-        .onAppear {
-            guard model.wantsValueFocusOnEditorAppear else { return }
-            model.wantsValueFocusOnEditorAppear = false
-            guard let target = rows.first(where: {
-                !$0.key.trimmingCharacters(in: .whitespaces).isEmpty
-                    && $0.value.trimmingCharacters(in: .whitespaces).isEmpty
-            }) else { return }
-            DispatchQueue.main.async { focusedValueRow = target.id }
         }
     }
 }

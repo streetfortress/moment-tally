@@ -106,6 +106,16 @@ package final class AppModel {
         didSet { defaults.set(showQuickLabelKeys, forKey: Keys.showQuickLabelKeys) }
     }
 
+    /// The iOS launcher opens a new span's editor sheet when its start
+    /// leaves a mark's value blank (`issue:`), at half height and with the
+    /// keyboard down (#395). Off by default: the start shows the running
+    /// row with the bare chip, and a tap on that row opens the editor. The
+    /// Mac popover always opens its inline editor, so the Mac never reads
+    /// it. Per device, as the screen size is: local-only, no sync.
+    package var opensEditorOnValuelessStart: Bool {
+        didSet { defaults.set(opensEditorOnValuelessStart, forKey: Keys.opensEditorOnValuelessStart) }
+    }
+
     // MARK: Runtime state (observed by the UI)
 
     package var user: User?
@@ -126,11 +136,6 @@ package final class AppModel {
     /// `SpanEditSession`. Surviving here (not in view `@State`) is what lets
     /// drafts outlive the popover closing (#70).
     package var editSession: SpanEditSession?
-    /// One-shot: the next label editor to appear focuses its first empty
-    /// value field (#255, the iOS launcher's value-less start — the #162
-    /// fill-in-the-value-per-start workflow routed to the Log's row editor).
-    /// Raised before the hand-off, consumed by `LabelRowsEditor` on appear.
-    package var wantsValueFocusOnEditorAppear = false
     package var errorMessage: String?
     package var isBusy = false
     /// Updated once per second while a timer runs so elapsed labels tick.
@@ -195,6 +200,7 @@ package final class AppModel {
         // the preference itself became per-card (`TagSet.gradient`).
         static let gradientLauncherCards = "gradientLauncherCards"
         static let showQuickLabelKeys = "showQuickLabelKeys"
+        static let opensEditorOnValuelessStart = "opensEditorOnValuelessStart"
         static let hasCompletedOnboarding = "hasCompletedOnboarding"
         /// Keychain accounts of retired features — the Traggo import's
         /// session token (#275) and the sync server's device token (#272) —
@@ -214,6 +220,7 @@ package final class AppModel {
         menuTagSetLimit = defaults.object(forKey: Keys.menuTagSetLimit) == nil
             ? 5 : defaults.integer(forKey: Keys.menuTagSetLimit)  // 0 = all
         showQuickLabelKeys = defaults.bool(forKey: Keys.showQuickLabelKeys)  // default off
+        opensEditorOnValuelessStart = defaults.bool(forKey: Keys.opensEditorOnValuelessStart)  // default off
         tagSets = []          // loaded by activateStore()
         valueColors = [:]
         quickLabels = [:]

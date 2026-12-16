@@ -111,6 +111,7 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     @ViewBuilder
     private var iosSections: some View {
         marksSection
+        launcherSection
         calendarSection
         // A demo must never reach a real server: no sync.
         if !model.isDemo {
@@ -359,6 +360,22 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                 .foregroundStyle(.secondary)
         }
     }
+
+    #if os(iOS)
+    /// What a start from the touch launcher opens (#395). iOS only: the
+    /// Mac popover has the room to show the running row and its form at
+    /// once, so it always opens the form.
+    private var launcherSection: some View {
+        @Bindable var model = model
+        return Section(String(localized: .settingsLauncher)) {
+            Toggle(String(localized: .settingsOpenTheFormFor),
+                   isOn: $model.opensEditorOnValuelessStart)
+            Text(.settingsWhenATallyStarts)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+    #endif
 
     /// The Calendar's month cards (#304): the top tally set's icon per day.
     /// History's remainder (#359) sits above it.
