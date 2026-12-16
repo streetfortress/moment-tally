@@ -8,13 +8,19 @@ framework?"**
 
 What lives here:
 
-- `App.swift` — `@main`, the `MenuBarExtra` scene, the `.accessory`
-  activation policy. The iOS twin is `ios/App/MomentTallyApp.swift`; both
-  are thin shells over the kit.
-- `MacShell` — the shell-owned observables: `UpdaterModel` (Sparkle) and
-  `LoginItemModel` (SMAppService). Deliberately *not* `AppModel`
-  properties: neither has an iOS analogue, so they ride the SwiftUI
-  environment beside the model instead (#124).
+- `App.swift` — `@main`, the `MenuBarExtra` scene, the main-menu commands
+  (File › Close, Settings…, Help) and the app delegate that applies the
+  activation policy at launch and answers a Dock-tile click. The iOS twin
+  is `ios/App/MomentTallyApp.swift`; both are thin shells over the kit.
+- `MacShell` — the shell-owned observables: `UpdaterModel` (Sparkle),
+  `LoginItemModel` (SMAppService) and `DockPresenceModel` (the activation
+  policy, #284). Deliberately *not* `AppModel` properties: none has an
+  iOS analogue, so they ride the SwiftUI environment beside the model
+  instead (#124).
+- `DockPresence.swift` — where the app shows itself: a three-state
+  Settings choice (Dock while a window is open, the default; Dock and
+  menu bar; menu bar only) applied by flipping `NSApp`'s activation policy
+  at runtime, with the two window managers reporting their windows.
 - Window machinery: `SettingsWindowManager` (the NSTabViewController
   settings window), `OnboardingWindowManager`.
 - The Mac halves of split files: `BrandMac.swift` (NSImage brand

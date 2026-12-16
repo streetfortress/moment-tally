@@ -1,6 +1,39 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "app.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "app.momentTallyHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moment Tally Help"
+          }
+        }
+      }
+    },
+    "app.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
     "common.addANote": {
       "extractionState": "manual",
       "localizations": {
@@ -430,6 +463,17 @@
         }
       }
     },
+    "settings.alwaysInTheDock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always in the Dock and in ⌘-Tab, like a regular app. The menu bar item is always there."
+          }
+        }
+      }
+    },
     "settings.checkForUpdatesIn": {
       "extractionState": "manual",
       "localizations": {
@@ -452,6 +496,39 @@
         }
       }
     },
+    "settings.dock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock"
+          }
+        }
+      }
+    },
+    "settings.dockAndMenuBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock and menu bar"
+          }
+        }
+      }
+    },
+    "settings.dockWhileAWindowIsOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock while a window is open"
+          }
+        }
+      }
+    },
     "settings.login": {
       "extractionState": "manual",
       "localizations": {
@@ -459,6 +536,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Login"
+          }
+        }
+      }
+    },
+    "settings.menuBarOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar only"
+          }
+        }
+      }
+    },
+    "settings.neverInTheDock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never in the Dock or in ⌘-Tab. To return to the main window, open it from the menu bar item."
           }
         }
       }
@@ -485,6 +584,17 @@
         }
       }
     },
+    "settings.showMomentTallyIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Moment Tally in"
+          }
+        }
+      }
+    },
     "settings.startMomentTallyAt": {
       "extractionState": "manual",
       "localizations": {
@@ -503,6 +613,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Switched off in System Settings › Login Items. Turn it back on there — the toggle above can’t override it."
+          }
+        }
+      }
+    },
+    "settings.theDockTileAnd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Dock tile and the ⌘-Tab entry come and go with the main window. The menu bar item is always there."
           }
         }
       }

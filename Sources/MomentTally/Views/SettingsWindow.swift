@@ -18,6 +18,12 @@ final class SettingsWindowManager: NSObject, NSWindowDelegate {
             windowController = makeWindowController(model: model)
         }
         tabController?.selectedTabViewItemIndex = tab.rawValue
+        // The Dock tile may follow this window (#284): flip the policy
+        // first, then activate — the other order can leave the menu bar
+        // undrawn until the app deactivates and comes back.
+        if let window = windowController?.window {
+            MacShell.dockPresence.windowWillShow(window)
+        }
         // An .accessory app isn't active when the menu is clicked, so activate
         // and order front or the window opens behind the focused app.
         NSApp.activate(ignoringOtherApps: true)
@@ -83,6 +89,10 @@ final class SettingsWindowManager: NSObject, NSWindowDelegate {
     /// the window strands it hidden once the app deactivates.
     func windowWillClose(_ notification: Notification) {
         NSColorPanel.closeShared()
+        // Back to the menu bar alone if this was the last window (#284).
+        if let window = notification.object as? NSWindow {
+            MacShell.dockPresence.windowDidClose(window)
+        }
     }
 
     private func item(_ label: String, symbol: String,
@@ -98,6 +108,7 @@ final class SettingsWindowManager: NSObject, NSWindowDelegate {
             AnyView(content.environment(model)
                 .environment(MacShell.updater)
                 .environment(MacShell.loginItem)
+                .environment(MacShell.dockPresence)
                 // Portable views (LauncherView) route sections through this
                 // seam; on the Mac that means switching this window's tab.
                 .environment(\.openAppSection, OpenAppSectionAction { [weak self] tab in

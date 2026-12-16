@@ -39,6 +39,9 @@ final class OnboardingWindowManager: NSObject {
             window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            // Hidden on the window, but the Window menu and ⌘-Tab name it
+            // by this once the app is in the Dock (#284): not "Untitled".
+            window.title = String(localized: .onboardingWelcomeToMomentTally)
             window.isMovableByWindowBackground = true
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: OnboardingView.size.width,
@@ -46,6 +49,11 @@ final class OnboardingWindowManager: NSObject {
             window.center()
             window.delegate = self
             windowController = NSWindowController(window: window)
+        }
+        // The Dock tile may follow this window too (#284): policy first,
+        // then activate — see SettingsWindowManager.show.
+        if let window = windowController?.window {
+            MacShell.dockPresence.windowWillShow(window)
         }
         // An .accessory app isn't active at launch; without activating, the
         // welcome window would open behind whatever has focus.
@@ -58,10 +66,13 @@ final class OnboardingWindowManager: NSObject {
     /// user in the Label Sets tab next to whatever starter sets they picked.
     func finish(openingTagSets: Bool) {
         let model = model
-        windowController?.window?.close()   // windowWillClose does the bookkeeping
+        // Open the main window before closing this one: with the Dock tile
+        // following the open windows (#284), the other order drops the app
+        // to .accessory for an instant and the Dock tile blinks.
         if openingTagSets, let model {
             SettingsWindowManager.shared.show(model: model, tab: .tagSets)
         }
+        windowController?.window?.close()   // windowWillClose does the bookkeeping
     }
 }
 
@@ -74,5 +85,9 @@ extension OnboardingWindowManager: NSWindowDelegate {
         // The walkthrough's color swatches front the shared color panel;
         // it follows its window (#142).
         NSColorPanel.closeShared()
+        // Back to the menu bar alone if this was the last window (#284).
+        if let window = notification.object as? NSWindow {
+            MacShell.dockPresence.windowDidClose(window)
+        }
     }
 }

@@ -39,6 +39,10 @@ struct MenuContentView: View {
     @State private var pendingHoverID: TagSet.ID?
     @State private var hoverIntentTask: Task<Void, Never>?
 
+    /// The popover's own panel, so a row that opens the main window can
+    /// close the popover on the way (#284).
+    @State private var popoverWindow: NSWindow?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if model.isReady {
@@ -48,6 +52,7 @@ struct MenuContentView: View {
             }
         }
         .padding(12)
+        .background(HostWindowReader { popoverWindow = $0 })
         // Refresh whenever the popover opens so we reflect changes made in the
         // web UI without waiting for the 30s poll.
         .task {
@@ -223,7 +228,13 @@ struct MenuContentView: View {
         .font(.callout)
     }
 
+    /// Open the main window on a tab, and close the popover on the way:
+    /// a row's click means "take me there", and a popover left up over
+    /// the window it opened would hold the focus the window should get.
+    /// `close()` is what MenuBarExtra watches to reset the status item;
+    /// `onDisappear` then commits drafts and sweeps the colour panel.
     private func openSettings(tab: SettingsTab) {
+        popoverWindow?.close()
         SettingsWindowManager.shared.show(model: model, tab: tab)
     }
 

@@ -25,3 +25,24 @@ extension NSColorPanel {
         shared.close()
     }
 }
+
+/// Hands the SwiftUI view the `NSWindow` hosting it, once it is in one.
+/// The MenuBarExtra popover is a window SwiftUI owns and never names, and
+/// `dismiss` does nothing in its `.window` style; a view that wants to
+/// close the popover (#284: the rows that open the main window) needs the
+/// panel itself, and this is the one reliable way to get it.
+struct HostWindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { [weak view] in
+            if let window = view?.window { onWindow(window) }
+        }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        if let window = view.window { onWindow(window) }
+    }
+}

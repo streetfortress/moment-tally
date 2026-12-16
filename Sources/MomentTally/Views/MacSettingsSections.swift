@@ -1,15 +1,29 @@
 import SwiftUI
 import MomentTallyKit
 
-/// The Mac shell's own settings sections — Start at Login (#169) and Sparkle
-/// (#46) — passed into the kit's `GeneralSettingsView` as trailing content:
-/// their models are shell types the kit cannot see, and neither concern has
-/// an iOS analogue (#125).
+/// The Mac shell's own settings sections — the Dock (#284), Start at Login
+/// (#169) and Sparkle (#46) — passed into the kit's `GeneralSettingsView`
+/// as trailing content: their models are shell types the kit cannot see,
+/// and none of the three has an iOS analogue (#125).
 struct MacSettingsSections: View {
     @Environment(UpdaterModel.self) private var appUpdater
     @Environment(LoginItemModel.self) private var appLoginItem
+    @Environment(DockPresenceModel.self) private var appDockPresence
 
     var body: some View {
+        // Where the app shows itself (#284). Applies at once: the activation
+        // policy is a runtime switch, no relaunch.
+        @Bindable var dockPresence = appDockPresence
+        Section(String(localized: .settingsDock)) {
+            Picker(String(localized: .settingsShowMomentTallyIn), selection: $dockPresence.presence) {
+                Text(.settingsDockWhileAWindowIsOpen).tag(DockPresence.whileWindowOpen)
+                Text(.settingsDockAndMenuBar).tag(DockPresence.always)
+                Text(.settingsMenuBarOnly).tag(DockPresence.menuBarOnly)
+            }
+            Text(dockPresenceCaption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
         // Start at Login (#169). Absent from dev builds and demos, where
         // there is no bundle to register — see LoginItemModel.
         if appLoginItem.isAvailable {
@@ -50,6 +64,16 @@ struct MacSettingsSections: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+
+    /// What the chosen presence means for the Dock tile and ⌘-Tab; the menu
+    /// bar item is there in every mode.
+    private var dockPresenceCaption: LocalizedStringResource {
+        switch appDockPresence.presence {
+        case .whileWindowOpen: .settingsTheDockTileAnd
+        case .always: .settingsAlwaysInTheDock
+        case .menuBarOnly: .settingsNeverInTheDock
         }
     }
 }
