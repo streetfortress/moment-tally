@@ -26,13 +26,13 @@ What lives here:
   beside the pane in landscape, launcher grid over the pane in portrait
   (#280).
 - `IOSLauncherHome.swift` — the touch launcher: running timers, the
-  blank-timer row, the quick-start card grid (#255). A card's quick marks
-  open on a glass panel floated over the grid (#299); the grid does not
-  move.
-- `LauncherQuickMarkLift.swift` — how that panel arrives and leaves: the
-  glass comes up on the tapped card and stretches across its neighbor.
-  The panel's content and its glass are the kit's (`TagSetQuickMarks`,
-  `quickMarkGlass`), because the Tallies editor previews them.
+  blank-timer row, the quick-start card grid with the ＋ card last (#255,
+  #385). A card's quick marks open on a glass panel floated over the grid
+  (#299); the grid does not move. The grid, the panel and its lift are
+  the kit's (`LauncherQuickMarkPanel.swift`), shared with the Mac launcher
+  since #376; this file owns which card is open, arrange mode, the
+  floating blank-timer button and the editor sheet — what only touch
+  needs.
 - `IOSSpanEditor.swift` — the launcher's editor for a running span, as a
   sheet: marks and note.
 - `IOSMomentEditorSheet.swift` — the full moment editor

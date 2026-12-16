@@ -5,9 +5,13 @@ import MomentTallyKit
 
 /// The launcher surface, container-agnostic (#126): running timers, the
 /// blank-timer row, and the quick-start card grid, re-columned to whatever
-/// width it's given. A card with quick marks opens them on a glass panel
-/// floated over the grid (#299); the grid itself does not move. The iPhone home wraps it in a NavigationStack with a
-/// toolbar; the iPad split root embeds it as the leading column with
+/// width it's given, with the ＋ card last (#385). A card with quick marks
+/// opens them on a glass panel floated over the grid (#299); the grid
+/// itself does not move. The grid, the panel and its lift are the kit's
+/// (`LauncherRowLayout`, `LauncherQuickMarkPanel`), shared with the Mac
+/// launcher since #376; this surface owns which card is open and what only
+/// touch needs around it. The iPhone home wraps it in a NavigationStack
+/// with a toolbar; the iPad split root embeds it as the leading column with
 /// section buttons below. Owns the scroll, the column math, the shared
 /// edit-session sheet, and pull-to-refresh.
 struct LauncherSurface: View {
@@ -385,6 +389,7 @@ struct LauncherSurface: View {
                     ForEach(sets) { set in
                         card(set, columns: columns, columnStride: columnStride)
                     }
+                    newCard
                 }
                 .overlayPreferenceValue(LauncherCardBounds.self) { bounds in
                     GeometryReader { proxy in
@@ -395,8 +400,12 @@ struct LauncherSurface: View {
                         ForEach(sets.filter { $0.id == expandedID }) { set in
                             if let anchor = bounds[set.id],
                                let index = sets.firstIndex(where: { $0.id == set.id }) {
-                                quickMarkPanel(set, card: proxy[anchor],
-                                               index: index, columns: columns)
+                                LauncherQuickMarkPanel(
+                                    set: set, card: proxy[anchor],
+                                    index: index, columns: columns,
+                                    spacing: Self.spacing,
+                                    start: { await start($0) },
+                                    dismiss: dismissPanel)
                             }
                         }
                     }
@@ -405,40 +414,26 @@ struct LauncherSurface: View {
         }
     }
 
-    /// The open card's quick marks (#299), on glass over the two slots the
-    /// card and one neighbor hold, and past them by `QuickMarkPanel.outset`
-    /// on every side: the glass overflows the cards into the gutter. `card`
-    /// is the tapped card's frame in the grid: the panel takes its row and
-    /// its height from it, grows taller when the chips wrap, and lifts off
-    /// it as it arrives. The content keeps the card's own inset, so the
-    /// name sits where it would on the card. A tap on the
-    /// panel off a chip closes it, as a tap anywhere else on the surface
-    /// does.
-    private func quickMarkPanel(_ set: TagSet, card: CGRect,
-                                index: Int, columns: Int) -> some View {
-        let outset = QuickMarkPanel.outset
-        let frame = LauncherRowLayout.panelFrame(card: card, index: index,
-                                                 columns: columns,
-                                                 spacing: Self.spacing)
-            .insetBy(dx: -outset, dy: -outset)
-        let name = set.name.isEmpty ? "Untitled" : set.name
-        return TagSetQuickMarks(set: set) { await start($0) }
-            .padding(.horizontal, outset)
-            .frame(width: frame.width)
-            .frame(minHeight: frame.height)
-            .contentShape(.rect(cornerRadius: QuickMarkPanel.radius))
-            .onTapGesture { dismissPanel() }
-            // The panel is a small modal: VoiceOver stays on its chips
-            // until one starts or the escape gesture closes it.
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(String(localized: .launcherQuickMarks(name)))
-            .accessibilityAddTraits(.isModal)
-            .accessibilityAction(.escape) { dismissPanel() }
-            // The transition places the panel as well as lifting it: see
-            // `QuickMarkLift.position`.
-            .transition(QuickMarkLift(
-                position: frame.origin,
-                origin: card.offsetBy(dx: -frame.minX, dy: -frame.minY)))
+    /// The ＋ card that ends the grid (#385), the Mac launcher's: a tap
+    /// opens the Tallies sheet on a fresh set. It is not a tally: no
+    /// jiggle, no reorder, and in arrange mode a tap on it ends the mode
+    /// instead, as a tap off the cards does. A tap on it also folds an
+    /// open quick-mark panel, as every other route off the grid does.
+    private var newCard: some View {
+        NewTagSetCard()
+            .simultaneousGesture(TapGesture().onEnded { collapse() })
+            .accessibilityHidden(arranging)
+            .overlay {
+                if arranging {
+                    Button {
+                        endArranging()
+                    } label: {
+                        Color.clear
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
     }
 
     /// One card of the grid. Outside arrange mode it is the plain card,
@@ -448,7 +443,7 @@ struct LauncherSurface: View {
     /// order.
     private func card(_ set: TagSet, columns: Int, columnStride: CGFloat) -> some View {
         let name = set.name.isEmpty ? "Untitled" : set.name
-        return TagSetCard(set: set, reordering: draft != nil, expansion: CardExpansion(
+        return TagSetCard(set: set, expansion: CardExpansion(
             expand: {
                 panelFlips += 1
                 withAnimation(Self.lift) { expandedID = set.id }
@@ -512,72 +507,6 @@ private struct Jiggle: ViewModifier {
     private func angle(at date: Date) -> Double {
         let phase = Double(seed.uuid.0) / 255 * 2 * .pi
         return 1.5 * sin(date.timeIntervalSinceReferenceDate * 2 * .pi * 3.5 + phase)
-    }
-}
-
-/// The touch launcher's card grid (#255): `columns` equal-width slots per
-/// row, in reading order. Rows take their tallest card, so a card that
-/// grows (a large text size) takes its neighbors with it rather than
-/// leaving a ragged row. No card changes its slot when one opens: the
-/// quick-mark panel floats over the grid, in the frame `panelFrame` gives.
-struct LauncherRowLayout: Layout {
-    var columns: Int
-    var spacing: CGFloat
-
-    /// The two slots the quick-mark panel covers for the card at `index`,
-    /// whose frame in the grid is `card`: two slots wide (one in a one-column
-    /// grid), in the card's row. It opens out from under the thumb: a card
-    /// in the left half takes the slot to its right, one in the right half
-    /// the slot to its left.
-    static func panelFrame(card: CGRect, index: Int, columns: Int,
-                           spacing: CGFloat) -> CGRect {
-        let columns = max(1, columns)
-        let span = min(2, columns)
-        let column = index % columns
-        let rightHalf = column * 2 > columns - 1
-        let first = rightHalf ? max(0, column - (span - 1))
-                              : min(column, columns - span)
-        return CGRect(x: card.minX + CGFloat(first - column) * (card.width + spacing),
-                      y: card.minY,
-                      width: card.width * CGFloat(span) + spacing * CGFloat(span - 1),
-                      height: card.height)
-    }
-
-    /// Lay the subviews into frames for `width`, returning them and the
-    /// total height.
-    private func slots(width: CGFloat, subviews: Subviews) -> ([CGRect], CGFloat) {
-        let columns = max(1, columns)
-        let slotWidth = (width - spacing * CGFloat(columns - 1)) / CGFloat(columns)
-        var frames: [CGRect] = []
-        var y: CGFloat = 0
-        for rowStart in stride(from: 0, to: subviews.count, by: columns) {
-            let row = rowStart..<min(rowStart + columns, subviews.count)
-            let height = row.map {
-                subviews[$0].sizeThatFits(
-                    ProposedViewSize(width: slotWidth, height: nil)).height
-            }.max() ?? 0
-            for index in row {
-                frames.append(CGRect(x: CGFloat(index - rowStart) * (slotWidth + spacing),
-                                     y: y, width: slotWidth, height: height))
-            }
-            y += height + spacing
-        }
-        return (frames, max(0, y - spacing))
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.replacingUnspecifiedDimensions().width
-        let (_, height) = slots(width: width, subviews: subviews)
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let (frames, _) = slots(width: bounds.width, subviews: subviews)
-        for (index, frame) in frames.enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX,
-                                              y: bounds.minY + frame.minY),
-                                  proposal: ProposedViewSize(frame.size))
-        }
     }
 }
 

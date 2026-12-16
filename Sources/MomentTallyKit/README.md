@@ -20,7 +20,10 @@ What lives here:
   `TagSetIcon`. The favicon geometry under them, `TallyMarkShape`, lives
   in [MomentTallyActivity](../MomentTallyActivity/README.md): the Live
   Activity draws it too.
-- The portable components and views (`Views/`): the launcher grid,
+- The portable components and views (`Views/`): the launcher grid
+  (`LauncherRowLayout`), its cards and the quick-mark panel both
+  launchers float over them on glass (`LauncherQuickMarkPanel.swift`,
+  `QuickMarkGlass.swift`), the Mac's launcher pane (`LauncherView`),
   menu/chip primitives, reorder grips, the anchored color picker, and the
   window/tab-hosted sections both apps show (Log, Calendar, Charts,
   Settings, Help, Review).

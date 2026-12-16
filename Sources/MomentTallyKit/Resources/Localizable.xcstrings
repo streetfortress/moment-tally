@@ -807,6 +807,17 @@
         }
       }
     },
+    "common.startWith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with %@"
+          }
+        }
+      }
+    },
     "common.tally": {
       "extractionState": "manual",
       "localizations": {
@@ -1242,7 +1253,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start counting time for any of your **Tallies** with one click.\n\nHovering a tally expands its **quick marks** - useful for adding extra dimensionality to your moments without extra effort.\n\nA _valueless_ Mark can be filled in by editing in the **Menu Bar** or **Log** view.\n\nRe-order your tallies in the **Tallies** menu to change their display order.\n\nYou can also limit the amount of menu bar tallies in **Settings**."
+            "value": "Start counting time for any of your **Tallies** with one click.\n\nHovering a tally in the menu bar, or clicking its card in the Launcher, shows its **quick marks** - useful for adding extra dimensionality to your moments without extra effort.\n\nA _valueless_ Mark can be filled in by editing in the **Menu Bar** or **Log** view.\n\nRe-order your tallies in the **Tallies** menu to change their display order.\n\nYou can also limit the amount of menu bar tallies in **Settings**."
           }
         }
       }
@@ -1522,6 +1533,72 @@
         }
       }
     },
+    "launcher.editMarksAndNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit marks and note"
+          }
+        }
+      }
+    },
+    "launcher.noMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No marks"
+          }
+        }
+      }
+    },
+    "launcher.quickMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, quick marks"
+          }
+        }
+      }
+    },
+    "launcher.quickStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick start"
+          }
+        }
+      }
+    },
+    "launcher.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        }
+      }
+    },
+    "launcher.showQuickMarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show quick marks"
+          }
+        }
+      }
+    },
     "launcher.startWithNoMarks": {
       "extractionState": "manual",
       "localizations": {
@@ -1529,6 +1606,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start with no marks"
+          }
+        }
+      }
+    },
+    "launcher.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
           }
         }
       }
@@ -1705,17 +1793,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
-          }
-        }
-      }
-    },
-    "menu.startWith": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start with %@"
           }
         }
       }
@@ -2166,7 +2243,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Offered as one-click chips when hovering this tally in the menu or Launcher: click one to start the tally plus that mark. If the tally already carries the same key, the quick mark’s value wins."
+            "value": "Offered as one-click chips: hover this tally in the menu bar, or open its card in the Launcher, and a chip starts the tally plus that mark. If the tally already carries the same key, the quick mark’s value wins."
           }
         }
       }

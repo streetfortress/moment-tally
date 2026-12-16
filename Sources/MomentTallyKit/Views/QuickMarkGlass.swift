@@ -1,8 +1,7 @@
-#if os(iOS)
 import SwiftUI
 
-/// The quick-mark panel's measurements (#299), shared by the launcher and
-/// the Tallies editor's preview of it.
+/// The quick-mark panel's measurements (#299), shared by both launchers
+/// and the Tallies editor's preview of the panel.
 package enum QuickMarkPanel {
     /// How far the glass reaches past the cards under it, on every side.
     /// The overflow is the point: the edge of the glass sits in the gutter
@@ -14,10 +13,10 @@ package enum QuickMarkPanel {
     package static let radius: CGFloat = cardRadius + outset
 }
 
-/// The surface under a touch card's quick marks (#299): Liquid Glass with
-/// no tint of its own, the material of the blank-timer button and the tab
-/// bar, so the cards under it supply the color. A material with a soft
-/// shadow before iOS 26.
+/// The surface under an open card's quick marks (#299, #376): Liquid Glass
+/// with no tint of its own — on iOS the material of the blank-timer button
+/// and the tab bar — so the cards under it supply the color. A material
+/// with a soft shadow on the OS releases before 26, on either platform.
 ///
 /// Regular glass, not clear, for the reason the floating controls use it:
 /// regular glass adapts to what passes under it, so the name and the chips
@@ -27,7 +26,7 @@ private struct QuickMarkGlass<Surface: Shape>: ViewModifier {
     var shape: Surface
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, macOS 26.0, *) {
             content
                 .glassEffect(.regular, in: shape)
                 // No system transition: the launcher drives this glass's
@@ -43,11 +42,10 @@ private struct QuickMarkGlass<Surface: Shape>: ViewModifier {
 }
 
 package extension View {
-    /// The quick-mark panel's glass, in `shape`. The launcher passes the
-    /// shape it is animating; the Tallies editor's preview a plain rounded
-    /// rectangle.
+    /// The quick-mark panel's glass, in `shape`. The launchers pass the
+    /// shape they are animating; the Tallies editor's preview a plain
+    /// rounded rectangle.
     func quickMarkGlass(in shape: some Shape) -> some View {
         modifier(QuickMarkGlass(shape: shape))
     }
 }
-#endif

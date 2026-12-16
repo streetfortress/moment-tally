@@ -1,9 +1,20 @@
 import SwiftUI
 import MomentTallyCore
 
-/// The "see everything" surface complementing the popover's capped Quick start
-/// list (#7): every tag set as a clickable card in a grid. Clicking a card
-/// starts the set, same as a Quick start row; a running set's card stops it.
+/// The Mac's "see everything" surface complementing the popover's capped
+/// Quick start list (#7), in the main window's Launcher tab: what is
+/// running, then every tally as a card in a grid, then the ＋ card. It is
+/// the iOS launcher's `LauncherSurface` for a window and a pointer — the
+/// same running rows, the same cards, the same quick-mark panel over the
+/// same grid — minus what only touch needs (arrange mode, the floating
+/// blank-timer button, sheets).
+///
+/// A running timer is a row above the grid: elapsed time and its marks, a
+/// click to open the Log's running editor under it in place, a stop
+/// square. Clicking a card without quick marks starts it; a card with
+/// quick marks opens its panel instead (#376), floated over the card and
+/// its neighbor on glass (#299), and a chip there starts. A running card
+/// stops its timer. A click anywhere off a card closes the open panel.
 /// Dragging a card reorders the sets (#178) — there is deliberately no
 /// launcher-only order: this is the one shared order, the same the Tallies
 /// sidebar edits and the popover's first-N cap reads.
@@ -23,6 +34,13 @@ package struct LauncherView: View {
     /// only, so the model — and its per-mutation persist + the other
     /// surfaces reading the shared order — is written once, on drop.
     @State private var draft: [TagSet]?
+    /// The card whose quick marks are open (#376) — grid state, since the
+    /// grid floats the panel over that card and its neighbor (#299).
+    @State private var expandedID: TagSet.ID?
+    /// The running timer whose editor is open under its row. The editor
+    /// binds the one shared `SpanEditSession`, so an edit typed here is the
+    /// edit the popover and the Log show (#61).
+    @State private var editingID: TimeSpan.ID?
 
     private static let minCardWidth: CGFloat = 140
     private static let spacing: CGFloat = 12
@@ -30,6 +48,11 @@ package struct LauncherView: View {
     /// One grid slot's vertical stride: the cards' `minHeight` 96 (their
     /// one-line content stays under it) plus the grid spacing.
     private static let rowStride: CGFloat = 96 + spacing
+    /// The quick-mark panel's lift (#299): slow enough to see the glass
+    /// stretch, with the bounce that carries it a little past its frame.
+    private static let lift: Animation = .spring(duration: 0.5, bounce: 0.25)
+    /// And its way back: shorter, no bounce. A close is not the event.
+    private static let settle: Animation = .smooth(duration: 0.3)
 
     package init() {}
 
@@ -41,28 +64,192 @@ package struct LauncherView: View {
             let cardWidth = (content - Self.spacing * CGFloat(columns - 1))
                             / CGFloat(columns)
             ScrollView {
-                // The trailing ＋ card doubles as the empty state: with no sets
-                // saved, the grid is just the invitation to create one.
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(),
-                                                             spacing: Self.spacing),
-                                         count: columns),
-                          spacing: Self.spacing) {
-                    ForEach(draft ?? model.tagSets) { set in
-                        // The whole card is the drag handle — unlike the
-                        // editor rows there's no text selection to protect,
-                        // and a click without movement still lands as a click.
-                        TagSetCard(set: set, reordering: draft != nil)
-                            .modifier(CardReorderGesture(
-                                id: set.id, draft: $draft,
-                                committed: { model.tagSets },
-                                commit: { model.tagSets = $0 },
-                                columns: columns,
-                                columnStride: cardWidth + Self.spacing,
-                                rowStride: Self.rowStride))
+                VStack(alignment: .leading, spacing: Self.spacing) {
+                    runningSection
+                    grid(columns: columns, columnStride: cardWidth + Self.spacing)
+                    if let error = model.errorMessage {
+                        Text(error)
+                            .font(.caption)
+                            .foregroundStyle(.red)
                     }
-                    NewTagSetCard()
                 }
                 .padding(Self.padding)
+                // At least the pane's height, so the empty space under a
+                // short grid is part of the surface: a click there closes
+                // the open panel too. Cards' and rows' own buttons win
+                // over this.
+                .frame(maxWidth: .infinity, minHeight: geo.size.height,
+                       alignment: .top)
+                .contentShape(Rectangle())
+                .onTapGesture { collapse() }
+            }
+        }
+        // A drag folds the open panel: the reshuffle moves the card it sat
+        // on, and the glass would stay behind over the wrong slot.
+        .onChange(of: draft != nil) { _, dragging in
+            if dragging { collapse() }
+        }
+    }
+
+    private func collapse() {
+        guard expandedID != nil else { return }
+        withAnimation(Self.settle) { expandedID = nil }
+    }
+
+    /// Every start from a card or its chips: close the panel and start. A
+    /// start that leaves a mark's value blank (`issue:`) is the
+    /// fill-in-the-value-per-start workflow (#149), so the new running
+    /// row's editor opens at once, as the popover's does.
+    private func start(_ labels: [SpanLabel]) async {
+        collapse()
+        guard let created = await model.start(tags: labels) else { return }
+        if labels.contains(where: { $0.value.isEmpty }) {
+            editingID = created.id
+            await model.beginEditing(created)
+        }
+    }
+
+    // MARK: Running
+
+    @ViewBuilder
+    private var runningSection: some View {
+        if !model.activeTimers.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(.launcherRunning)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                ForEach(model.activeTimers) { timer in
+                    runningRow(timer)
+                }
+            }
+        }
+    }
+
+    /// One running timespan, the iOS launcher's row at a pointer's scale:
+    /// elapsed and marks, a click anywhere on them to open or close the
+    /// editor under the row, and a stop square at the trailing end. The
+    /// editor is the Log's (`TimeSpanEditorView`), which claims the shared
+    /// session on the click and commits it when the row folds. A stop with
+    /// the editor open commits the drafts first (#70): stopping must not
+    /// discard an open edit. The row leaves with the timer — the launcher
+    /// lists what runs — so a stop from the editor's own badge folds it
+    /// rather than switching to the finished editor as the Log does.
+    private func runningRow(_ timer: TimeSpan) -> some View {
+        let editing = editingID == timer.id
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Button {
+                    if editing {
+                        editingID = nil
+                    } else {
+                        editingID = timer.id
+                        Task { await model.beginEditing(timer) }
+                    }
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(model.elapsedString(since: timer.start))
+                            .font(.title3.monospacedDigit())
+                        if timer.labels.isEmpty {
+                            Text(.launcherNoMarks)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            FlowLayout(spacing: 4) {
+                                ForEach(timer.labels, id: \.self) { tag in
+                                    TagPill(key: tag.key, value: tag.value,
+                                            color: model.tagColor(for: tag.key,
+                                                                  value: tag.value))
+                                }
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: .launcherEditMarksAndNote))
+
+                Button {
+                    Task {
+                        if model.editSession?.spanID == timer.id {
+                            guard await model.commitEditSession() else { return }
+                        }
+                        await model.stop(id: timer.id)
+                    }
+                } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.system(size: 16))
+                }
+                .buttonStyle(HoverIconButtonStyle())
+                .disabled(model.isBusy)
+                .help(String(localized: .launcherStop))
+                .accessibilityLabel(String(localized: .launcherStop))
+            }
+            .padding(12)
+            if editing {
+                Divider()
+                TimeSpanEditorView(span: timer,
+                                   onDone: { editingID = nil },
+                                   onOpen: { editingID = $0.id })
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 12).fill(.fill.tertiary))
+    }
+
+    // MARK: Quick start
+
+    /// The card grid, with the ＋ card last. The trailing ＋ card doubles as
+    /// the empty state: with no sets saved, the grid is just the invitation
+    /// to create one. The open card's panel floats over the grid from the
+    /// card's measured bounds, as on iOS; the cards themselves never move
+    /// when one opens.
+    private func grid(columns: Int, columnStride: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(.launcherQuickStart)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            cards(columns: columns, columnStride: columnStride)
+        }
+    }
+
+    private func cards(columns: Int, columnStride: CGFloat) -> some View {
+        let sets = draft ?? model.tagSets
+        return LauncherRowLayout(columns: columns, spacing: Self.spacing) {
+            ForEach(sets) { set in
+                // The whole card is the drag handle — unlike the editor
+                // rows there's no text selection to protect, and a click
+                // without movement still lands as a click.
+                TagSetCard(set: set, expansion: CardExpansion(
+                    expand: { withAnimation(Self.lift) { expandedID = set.id } },
+                    start: { await start($0) }))
+                    .anchorPreference(key: LauncherCardBounds.self, value: .bounds) {
+                        [set.id: $0]
+                    }
+                    .modifier(CardReorderGesture(
+                        id: set.id, draft: $draft,
+                        committed: { model.tagSets },
+                        commit: { model.tagSets = $0 },
+                        columns: columns,
+                        columnStride: columnStride,
+                        rowStride: Self.rowStride))
+            }
+            NewTagSetCard()
+        }
+        .overlayPreferenceValue(LauncherCardBounds.self) { bounds in
+            GeometryReader { proxy in
+                // A ForEach of at most one, not an `if`: each tally's panel
+                // is its own view, so when a click on another card moves
+                // the open state, this one leaves as that one lifts.
+                ForEach(sets.filter { $0.id == expandedID }) { set in
+                    if let anchor = bounds[set.id],
+                       let index = sets.firstIndex(where: { $0.id == set.id }) {
+                        LauncherQuickMarkPanel(set: set, card: proxy[anchor],
+                                               index: index, columns: columns,
+                                               spacing: Self.spacing,
+                                               start: { await start($0) },
+                                               dismiss: collapse)
+                    }
+                }
             }
         }
     }
@@ -156,14 +343,18 @@ package struct CardReorderGesture: ViewModifier {
     }
 }
 
-/// The trailing "create" tile: dashed outline, no fill, so it reads as an
-/// action rather than a set. Opens the Tag Sets pane on a fresh set.
-private struct NewTagSetCard: View {
+/// The trailing "create" tile, last in both launchers' grids (#385): dashed
+/// outline, no fill, so it reads as an action rather than a set. Opens the
+/// Tallies editor on a fresh set — the settings-window tab on the Mac, the
+/// Tallies sheet on iOS — by the `openAppSection` seam.
+package struct NewTagSetCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
     @State private var hovering = false
 
-    var body: some View {
+    package init() {}
+
+    package var body: some View {
         Button {
             model.newTagSet()
             openAppSection(.tagSets)
@@ -189,10 +380,10 @@ private struct NewTagSetCard: View {
     }
 }
 
-/// How a touch launcher grid opens a card's quick marks (#255, #299): the
+/// How a launcher grid opens a card's quick marks (#255, #299, #376): the
 /// grid owns which card is open and floats the quick-mark panel over it;
-/// the card only asks to open, and routes its plain start. Absent on the
-/// Mac, where hover intent floats the chips over the card instead.
+/// the card only asks to open, and routes its plain start. Both launchers
+/// pass one; only the Tallies editor's inert preview card has none.
 package struct CardExpansion {
     package var expand: () -> Void
     /// The card's plain start goes through here, as the panel's chips do,
@@ -209,53 +400,40 @@ package struct CardExpansion {
 /// One launcher card: the set's icon and name on a tile tinted with the first
 /// tag's color (the set's own fallback color when it has no tags — the
 /// quick-labels-only case — and accent when that isn't picked either).
-/// Clicking starts the set —
-/// alongside any running timers (overlapping timespans are supported). A set
-/// that is itself running dims instead; hovering it reveals a stop square,
-/// and clicking stops that timer. Resting on a startable card (the popover
-/// rows' 180ms hover intent — a sweep or a mid-drag reshuffle doesn't count)
-/// also floats the quick-label chips over it — same one-click "set plus
-/// honing label" as the popover's quick-start rows.
 ///
-/// Touch has no hover, so a card with quick labels opens on tap instead
-/// (#255, via `expansion`): the grid floats `TagSetQuickMarks` over the
-/// card on a glass panel (#299), and a tap on a chip there starts. The card
-/// itself keeps its one face. A card without quick labels starts on the
-/// one tap.
+/// The card keeps one face on every platform (#376). A tap or click on a
+/// card with quick marks asks the grid for its panel (via `expansion`):
+/// the grid floats `TagSetQuickMarks` over the card on glass (#299), and a
+/// chip there starts — the chips are that card's only starts. A card
+/// without quick marks starts on the one tap, alongside any running
+/// timers (overlapping timespans are supported). A set that is itself
+/// running shows a stop square instead, and the tap stops that timer: the
+/// square stands on touch, and comes up on hover under a pointer, where
+/// the card otherwise dims. The hover-revealed chips the Mac had before
+/// #376 are gone: one gesture, one meaning, on both platforms.
 package struct TagSetCard: View {
     @Environment(AppModel.self) private var model
     package let set: TagSet
     /// The Tallies editor embeds the card as a live preview (#179): the
-    /// full hover choreography stays (that's what's being previewed), but
-    /// clicks are inert and the running/busy states don't leak in.
+    /// hover feedback stays, but clicks are inert and the running/busy
+    /// states don't leak in.
     package var isPreview = false
-    /// True while the launcher grid is mid drag-reorder: the reshuffle parks
-    /// the dragged card under the cursor and sweeps others past it, so the
-    /// chip reveal stays suppressed until the drop.
-    package var reordering = false
-    /// The touch grid's open-the-quick-marks seam (#255); nil on the Mac.
+    /// The grid's open-the-quick-marks seam; nil only in the preview.
     package var expansion: CardExpansion?
     @State private var hovering = false
-    /// Chips reveal on hover *intent* — the popover rows' 180ms pause — not
-    /// raw hover, so a cursor sweeping the grid (or the post-drop settle)
-    /// doesn't flash chips on every card it crosses.
-    @State private var chipsShown = false
-    @State private var chipIntent: Task<Void, Never>?
     /// Counts the taps that stop this card's timer — the trigger for the
     /// stop haptic (#352). Starts get theirs from the grid's start funnel.
     @State private var stopTaps = 0
 
-    package init(set: TagSet, isPreview: Bool = false, reordering: Bool = false,
+    package init(set: TagSet, isPreview: Bool = false,
                  expansion: CardExpansion? = nil) {
         self.set = set
         self.isPreview = isPreview
-        self.reordering = reordering
         self.expansion = expansion
     }
 
     /// Touch platforms get standing affordances where the Mac uses hover
-    /// (#124): the running card's stop scrim stays on, and quick-label
-    /// chips come from the tap-to-open panel (#255) instead of hover intent.
+    /// (#124): the running card's stop scrim stays on.
     private static var touchIdioms: Bool {
         #if os(iOS)
         true
@@ -268,6 +446,9 @@ package struct TagSetCard: View {
 
     private var isRunning: Bool { !isPreview && model.isRunning(set) }
     private var busy: Bool { !isPreview && model.isBusy }
+    private var opensPanel: Bool {
+        expansion != nil && !model.quickLabels(for: set).isEmpty
+    }
 
     package var body: some View {
         Button {
@@ -303,55 +484,15 @@ package struct TagSetCard: View {
                               lineWidth: 2)
         )
         .opacity(busy || (isRunning && !hovering && !Self.touchIdioms) ? 0.5 : 1)
-        // The chips are separate buttons, so they sit over the card rather
-        // than nesting inside its label — on the same full-card scrim the
-        // running state uses for its stop square, which also keeps them
-        // readable on any tint (forcing dark resolves the chips' `.primary`
-        // text to white). Clicking off a chip still starts the set plain.
-        .overlay {
-            let quicks = model.quickLabels(for: set)
-            if chipsShown && !isRunning && !quicks.isEmpty {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(.black.opacity(0.35))
-                        .allowsHitTesting(false)
-                    FlowLayout(spacing: 4) {
-                        ForEach(quicks) { quick in
-                            // In preview the chips keep their hover feedback
-                            // but the start routes to a no-op.
-                            QuickLabelChip(set: set, quick: quick, filled: true,
-                                           start: chipStart)
-                        }
-                    }
-                    .padding(8)
-                }
-                .environment(\.colorScheme, .dark)
-            }
-        }
-        .onHover { inside in
-            hovering = inside
-            revealChips(inside)
-        }
-        // A drag hides chips at once; the drop restarts the intent timer if
-        // the cursor is resting on this card (the dragged card's common case),
-        // so chips fade in only after the spring has settled.
-        .onChange(of: reordering) { _, dragging in
-            revealChips(hovering && !dragging)
-        }
+        .onHover { hovering = $0 }
         .sensoryFeedback(.stop, trigger: stopTaps)
-        .help(isRunning
-              ? String(localized: .launcherStopTheRunningTimer)
-              : set.labels.isEmpty
-              ? String(localized: .launcherStartWithNoMarks)
-              : "Start " + set.labels.map {
-                    $0.value.isEmpty ? $0.key : "\($0.key): \($0.value)"
-                }.joined(separator: ", "))
+        .help(helpText)
     }
 
-    /// The tap (#255): a running card stops; a startable card with quick
-    /// labels and a grid that can open them asks the grid for its panel
-    /// instead of starting — the chips there are its only starts; the rest
-    /// — no quick labels, or the Mac — start plain.
+    /// The tap (#255, #376): a running card stops; a startable card with
+    /// quick labels and a grid that can open them asks the grid for its
+    /// panel instead of starting — the chips there are its only starts;
+    /// the rest start plain.
     private func tapped() {
         guard !isPreview else { return }
         if let running = model.runningTimer(for: set) {
@@ -360,7 +501,7 @@ package struct TagSetCard: View {
             return
         }
         if let expansion {
-            if !model.quickLabels(for: set).isEmpty {
+            if opensPanel {
                 expansion.expand()
             } else {
                 Task { await expansion.start(set.labels) }
@@ -370,37 +511,30 @@ package struct TagSetCard: View {
         }
     }
 
-    /// The hover overlay chips' start action: a no-op in preview, else the
-    /// chip's own plain start.
-    private var chipStart: (([SpanLabel]) async -> Void)? {
-        isPreview ? { _ in } : nil
-    }
-
-    /// Hover-intent gate for the chip overlay, same shape as the popover
-    /// rows': reveal only after the cursor rests 180ms, hide immediately.
-    /// A reveal is refused outright while `reordering` — the reshuffle sets
-    /// and clears hover as cards move under the stationary cursor.
-    private func revealChips(_ reveal: Bool) {
-        chipIntent?.cancel()
-        if reveal && !reordering {
-            chipIntent = Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(180))
-                guard !Task.isCancelled else { return }
-                withAnimation(.snappy(duration: 0.18)) { chipsShown = true }
-            }
-        } else {
-            withAnimation(.snappy(duration: 0.18)) { chipsShown = false }
+    /// The pointer's tooltip: what the click will do.
+    private var helpText: String {
+        if isRunning {
+            return String(localized: .launcherStopTheRunningTimer)
         }
+        if opensPanel {
+            return String(localized: .launcherShowQuickMarks)
+        }
+        if set.labels.isEmpty {
+            return String(localized: .launcherStartWithNoMarks)
+        }
+        return String(localized: .commonStartWith(set.labels.map {
+            $0.value.isEmpty ? $0.key : "\($0.key): \($0.value)"
+        }.joined(separator: ", ")))
     }
 }
 
-/// What a touch launcher card opens to (#255, #299): the tally's identity
-/// — icon beside the name, its own marks under it, valueless marks as bare
-/// keys — then the quick-mark chips as full-size targets. This is the
-/// onboarding concept card's anatomy: what one tap starts, then what a chip
-/// adds to it. It draws no background of its own: the launcher floats it
-/// over the grid on `quickMarkGlass`, and the Tallies editor previews it
-/// the same way.
+/// What an open card shows (#255, #299): the tally's identity — icon
+/// beside the name, its own marks under it, valueless marks as bare keys —
+/// then the quick-mark chips as full-size targets. This is the onboarding
+/// concept card's anatomy: what one tap starts, then what a chip adds to
+/// it. It draws no background of its own: the launchers float it over the
+/// grid on `quickMarkGlass`, and the Tallies editor previews it the same
+/// way.
 package struct TagSetQuickMarks: View {
     @Environment(AppModel.self) private var model
     package let set: TagSet

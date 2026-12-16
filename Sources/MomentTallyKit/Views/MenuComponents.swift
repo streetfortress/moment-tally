@@ -142,7 +142,7 @@ package struct QuickLabelChip: View {
         .buttonStyle(QuickLabelChipStyle(color: model.tagColor(for: key, value: value),
                                          filled: filled))
         .disabled(model.isBusy)
-        .help(String(localized: .menuStartWith(value.isEmpty ? key : "\(key): \(value)")))
+        .help(String(localized: .commonStartWith(value.isEmpty ? key : "\(key): \(value)")))
     }
 }
 

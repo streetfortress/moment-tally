@@ -400,17 +400,6 @@
         }
       }
     },
-    "launcher.quickMarks": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, quick marks"
-          }
-        }
-      }
-    },
     "launcher.quickStart": {
       "extractionState": "manual",
       "localizations": {
