@@ -787,11 +787,21 @@ extension TimeSpan {
     }
 
     /// The 24-hour clock every surface spells times in; the Log's window
-    /// chip (#298) borrows it. Two-digit hours with the day period omitted
-    /// keep it 24-hour and fixed-width in every locale; the digits and the
-    /// separator are the locale's (#326).
-    package static let clock: Date.FormatStyle =
-        Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute()
+    /// chip (#298) borrows it. The digits and the separator are the
+    /// locale's (#326); the hour cycle is not. Omitting the day period
+    /// alone keeps the locale's cycle, so en_US read 13:27 as "01:27"
+    /// (#393): the locale is copied with its cycle forced to 0–23. The
+    /// minute is pinned to two digits too: left to its default width,
+    /// de_DE read 09:03 as "09:3".
+    package static var clock: Date.FormatStyle { clock(in: .autoupdatingCurrent) }
+
+    /// `clock` for a given locale — the seam the tests format through.
+    package static func clock(in locale: Locale) -> Date.FormatStyle {
+        var components = Locale.Components(locale: locale)
+        components.hourCycle = .zeroToTwentyThree
+        return Date.FormatStyle(locale: Locale(components: components))
+            .hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+    }
 
     /// Duration so far (running spans count up to now). Never negative:
     /// the store refuses an inverted span (#394), but an older build on
