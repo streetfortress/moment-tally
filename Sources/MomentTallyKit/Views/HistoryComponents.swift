@@ -217,6 +217,8 @@ package struct TimeSpanEditorView: View {
                            displayedComponents: [.date, .hourAndMinute])
                 DatePicker(String(localized: .historyEnd), selection: $end,
                            displayedComponents: [.date, .hourAndMinute])
+            } footer: {
+                OrderProblemLabel(problem: orderProblem)
             }
             // Marks first after the times: they are what most edits are
             // for, and they show at the sheet's medium detent.
@@ -251,7 +253,7 @@ package struct TimeSpanEditorView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: .historyDone)) { save() }
-                    .disabled(isSaving)
+                    .disabled(isSaving || orderProblem != nil)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 EditButton()
@@ -292,6 +294,7 @@ package struct TimeSpanEditorView: View {
                 }
             }
             .disabled(isSaving)
+            OrderProblemLabel(problem: orderProblem)
 
             LabelRowsEditor(rows: $tagRows)
                 .textFieldStyle(.roundedBorder)
@@ -322,12 +325,29 @@ package struct TimeSpanEditorView: View {
                 }
                 Button(String(localized: .historySave)) { save() }
                     .keyboardShortcut(.defaultAction)
+                    .disabled(orderProblem != nil)
             }
             .disabled(isSaving)
         }
         .padding(10)
     }
     #endif
+
+    /// Why the drafts cannot be saved as they stand (#394): the store's
+    /// own rule, so Save disables exactly where the write would be refused,
+    /// and the reason shows next to the pickers instead of as a failed save.
+    /// The pickers themselves stay unbounded — a `DatePicker(in:)` range
+    /// makes moving a span later a two-step dance (end first, then start),
+    /// and the Mac's minute stepper steps past a range anyway.
+    private var orderProblem: TimeSpan.OrderProblem? {
+        TimeSpan.orderProblem(start: start, end: end)
+    }
+
+    /// Re-Open writes the drafted start with the end cleared, which the store
+    /// refuses for a start in the future (#394) — the button goes with it.
+    private var canReopen: Bool {
+        TimeSpan.orderProblem(start: start, end: nil) == nil
+    }
 
     /// The finished-span actions (#60), next to the fields they act on.
     /// Re-Open writes what the panel shows minus the end — drafts ride
@@ -340,6 +360,7 @@ package struct TimeSpanEditorView: View {
     private func lifecycleButtons(withSymbols: Bool) -> some View {
         Button(String(localized: .historyReOpen), systemImage: "arrow.uturn.backward") { reopen() }
             .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
+            .disabled(!canReopen)
             .help(String(localized: .historyClearTheEndThis))
         Button(String(localized: .historyNewTimer), systemImage: "play.fill") { startNewTimer() }
             .labelStyle(EditorActionLabelStyle(showsSymbol: withSymbols))
@@ -423,6 +444,9 @@ private struct RunningSessionEditor: View {
                 DatePicker(String(localized: .historyStart), selection: $session.startDraft,
                            displayedComponents: [.date, .hourAndMinute])
                 Button(String(localized: .historyStopTimer), systemImage: "stop.circle") { stop() }
+                    .disabled(orderProblem != nil)
+            } footer: {
+                OrderProblemLabel(problem: orderProblem)
             }
             MarkRowsSection(rows: $session.tagDrafts)
             Section(String(localized: .historyNote)) {
@@ -464,7 +488,7 @@ private struct RunningSessionEditor: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: .historyDone)) { save() }
-                    .disabled(isSaving)
+                    .disabled(isSaving || orderProblem != nil)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 EditButton()
@@ -486,6 +510,7 @@ private struct RunningSessionEditor: View {
                     stopBadge
                 }
             }
+            OrderProblemLabel(problem: orderProblem)
 
             LabelRowsEditor(rows: $session.tagDrafts)
                 .textFieldStyle(.roundedBorder)
@@ -515,12 +540,23 @@ private struct RunningSessionEditor: View {
                 }
                 Button(String(localized: .historySave)) { save() }
                     .keyboardShortcut(.defaultAction)
+                    .disabled(orderProblem != nil)
             }
             .disabled(isSaving)
         }
         .padding(10)
     }
     #endif
+
+    /// A running span's start may not sit in the future (#394): the store
+    /// refuses the write, and until then the elapsed clocks would read 0:00.
+    /// Judged against the model's ticking clock, so a start drafted a minute
+    /// ahead comes good on its own as the minute passes. Stop goes with Save:
+    /// it commits the drafts first, and an end before the start is refused
+    /// just the same.
+    private var orderProblem: TimeSpan.OrderProblem? {
+        TimeSpan.orderProblem(start: session.startDraft, end: nil, now: model.currentDate)
+    }
 
     /// The running badge doubles as the Stop button (#60), sitting where the
     /// finished editor's End picker is — the end field and the action that
@@ -533,6 +569,7 @@ private struct RunningSessionEditor: View {
         }
         .buttonStyle(HoverIconButtonStyle())
         .font(.callout)
+        .disabled(orderProblem != nil)
         .help(String(localized: .historyStopThisTimer))
     }
 
@@ -630,6 +667,32 @@ private struct SaveAsTallyButton: View {
     }
 }
 #endif
+
+/// The inline reason Save is disabled (#394), under the time fields of
+/// either regime; nothing when the drafts are in order. Red, not the
+/// footer's secondary grey: it names a refusal, not a hint.
+private struct OrderProblemLabel: View {
+    let problem: TimeSpan.OrderProblem?
+
+    var body: some View {
+        if let problem {
+            Text(problem.reason)
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
+    }
+}
+
+extension TimeSpan.OrderProblem {
+    /// The catalog entry for each case; the store's thrown message is the
+    /// core's English, this is what the editor shows before the write.
+    var reason: LocalizedStringResource {
+        switch self {
+        case .endBeforeStart: .historyEndBeforeStart
+        case .startInFuture: .historyStartInFuture
+        }
+    }
+}
 
 /// Start and End stacked for a narrow editor: the labels in a column of
 /// their own, so the pickers start on one line whatever the label widths.
@@ -730,8 +793,10 @@ extension TimeSpan {
     package static let clock: Date.FormatStyle =
         Date.FormatStyle().hour(.twoDigits(amPM: .omitted)).minute()
 
-    /// Duration so far (running spans count up to now).
+    /// Duration so far (running spans count up to now). Never negative:
+    /// the store refuses an inverted span (#394), but an older build on
+    /// another device can still sync one in, and "-5m" is not a duration.
     package var durationSeconds: TimeInterval {
-        (end ?? Date()).timeIntervalSince(start)
+        max(0, (end ?? Date()).timeIntervalSince(start))
     }
 }

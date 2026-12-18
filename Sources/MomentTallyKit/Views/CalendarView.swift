@@ -1080,7 +1080,7 @@ package struct CalendarView: View {
     /// The whole span's length, not this day's slice of it — a block is
     /// the moment, wherever midnight cuts it. A running span counts to now.
     private func durationLabel(_ span: TimeSpan) -> String {
-        CalendarLayout.durationLabel((span.end ?? Date()).timeIntervalSince(span.start))
+        CalendarLayout.durationLabel(span.durationSeconds)
     }
 
     private func tagText(_ span: TimeSpan) -> String {

@@ -605,7 +605,8 @@ package final class LocalBackend: Backend {
     }
 
     package func updateTimeSpan(id: Int, start: Date, end: Date?, labels: [SpanLabel], note: String) async throws -> TimeSpan {
-        try await dbQueue.write { db in
+        try Self.checkOrder(start: start, end: end)
+        return try await dbQueue.write { db in
             guard var row = try TimeSpanRow.fetchOne(db, key: Int64(id)) else {
                 throw Error(message: "No such timespan: \(id)")
             }
@@ -628,11 +629,29 @@ package final class LocalBackend: Backend {
             guard var row = try TimeSpanRow.fetchOne(db, key: Int64(id)) else {
                 throw Error(message: "No such timespan: \(id)")
             }
+            try Self.checkOrder(start: row.start, end: end)
             row.end = end
             row.dirty = true
             row.modifiedAt = Date()
             try row.update(db)
             return try Self.span(for: row, db)
+        }
+    }
+
+    /// The store owns the ordering invariant (#394): a write that would
+    /// invert a span, or leave a running one starting in the future, is
+    /// refused before it reaches the database. Only the two edit paths are
+    /// checked — `startTimeSpan` is handed `Date()` by every caller, and
+    /// the sync merge writes rows straight from the remote record, since a
+    /// peer's data is not this store's to refuse (readers clamp instead).
+    static func checkOrder(start: Date, end: Date?) throws {
+        switch TimeSpan.orderProblem(start: start, end: end) {
+        case nil:
+            return
+        case .endBeforeStart:
+            throw Error(message: "The end time is before the start time.")
+        case .startInFuture:
+            throw Error(message: "A running moment cannot start in the future.")
         }
     }
 

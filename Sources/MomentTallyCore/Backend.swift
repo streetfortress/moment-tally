@@ -67,6 +67,39 @@ package struct TimeSpan: Identifiable, Equatable {
     }
 }
 
+// MARK: - Ordering (#394)
+
+extension TimeSpan {
+    /// Why a (start, end) pair cannot be a timespan. The store refuses a
+    /// write with a problem, and the editors read the same rule to disable
+    /// Save and say why — one rule, so the two never disagree.
+    package enum OrderProblem: Equatable, Sendable {
+        /// A finished span whose end is before its start: its duration would
+        /// be negative and its calendar block upside down.
+        case endBeforeStart
+        /// A running span whose start is after now: the elapsed clock (the
+        /// menu bar, the Live Activity) would sit at 0:00 until the start
+        /// arrived, which read as "stuck".
+        case startInFuture
+    }
+
+    /// How far past `now` a running span's start may sit and still be
+    /// accepted. The editors' pickers work in whole minutes and keep the
+    /// seconds of the date they were seeded with, so "the current minute"
+    /// can land a few seconds ahead of the clock; a minute of grace keeps
+    /// that from reading as a refusal of the time the picker shows.
+    package static let startGrace: TimeInterval = 60
+
+    /// The ordering problem with these fields, or nil when they can be
+    /// written. A nil `end` is a running span, judged against `now`.
+    package static func orderProblem(start: Date, end: Date?, now: Date = Date()) -> OrderProblem? {
+        if let end {
+            return end < start ? .endBeforeStart : nil
+        }
+        return start > now.addingTimeInterval(startGrace) ? .startInFuture : nil
+    }
+}
+
 // MARK: - Paging
 
 /// An opaque paging token. Backends serialise whatever state their own page
@@ -125,10 +158,13 @@ package protocol Backend {
 
     /// Update a timespan in place. Every field is written, so callers pass the
     /// current values for anything they're not changing. A nil `end` leaves
-    /// the timespan running.
+    /// the timespan running. Throws, writing nothing, when the fields are
+    /// out of order (`TimeSpan.orderProblem`, #394): an end before the
+    /// start, or a running span whose start is in the future.
     func updateTimeSpan(id: Int, start: Date, end: Date?, labels: [SpanLabel], note: String) async throws -> TimeSpan
 
-    /// Stop a running timespan.
+    /// Stop a running timespan. Throws, writing nothing, when `end` is
+    /// before the span's start (#394).
     func stopTimeSpan(id: Int, end: Date) async throws -> TimeSpan
 
     /// Delete a timespan.

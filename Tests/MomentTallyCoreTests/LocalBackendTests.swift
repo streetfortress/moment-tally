@@ -119,6 +119,91 @@ import Testing
         }
     }
 
+    // MARK: Ordering (#394)
+
+    /// The store owns the ordering invariant: an edit that puts the end
+    /// before the start is refused, and the row is left as it was.
+    @Test func updateRefusesEndBeforeStart() async throws {
+        let backend = try makeBackend()
+        let span = try await backend.startTimeSpan(
+            start: date(1_000_000), labels: [SpanLabel(key: "k", value: "v")], note: "")
+        let stopped = try await backend.stopTimeSpan(id: span.id, end: date(1_003_600))
+
+        await #expect(throws: LocalBackend.Error.self) {
+            _ = try await backend.updateTimeSpan(
+                id: span.id, start: self.date(1_004_000), end: self.date(1_003_600),
+                labels: [], note: "inverted")
+        }
+        // Nothing of the refused write landed — not the note, not the labels.
+        let fetched = try await backend.timeSpans(from: .distantPast, to: .distantFuture, page: nil)
+        #expect(fetched.timeSpans == [stopped])
+
+        // The boundary is allowed: a zero-length span is odd, not inverted.
+        let flat = try await backend.updateTimeSpan(
+            id: span.id, start: date(1_003_600), end: date(1_003_600),
+            labels: span.labels, note: "")
+        #expect(flat.start == flat.end)
+    }
+
+    /// A running span is judged against now: its start may not sit in the
+    /// future (beyond the minute of grace the pickers need), or the elapsed
+    /// clocks would show 0:00 until it arrived.
+    @Test func updateRefusesFutureStartOnRunningSpan() async throws {
+        let backend = try makeBackend()
+        // Whole seconds, like `date(_:)`, so the re-read start compares equal.
+        let now = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))
+        let span = try await backend.startTimeSpan(start: now, labels: [], note: "")
+
+        await #expect(throws: LocalBackend.Error.self) {
+            _ = try await backend.updateTimeSpan(
+                id: span.id, start: now.addingTimeInterval(3600), end: nil,
+                labels: [], note: "")
+        }
+        #expect(try await backend.timers().first?.start == span.start)
+
+        // Within the grace: the picker's "current minute" with stale seconds.
+        let nudged = try await backend.updateTimeSpan(
+            id: span.id, start: now.addingTimeInterval(30), end: nil,
+            labels: [], note: "")
+        #expect(nudged.isRunning)
+
+        // And moving the start into the past is the ordinary edit.
+        let earlier = try await backend.updateTimeSpan(
+            id: span.id, start: now.addingTimeInterval(-600), end: nil,
+            labels: [], note: "")
+        #expect(earlier.isRunning)
+    }
+
+    /// Re-Open carries a finished span's start into a running one, so the
+    /// same rule applies to an update that clears the end.
+    @Test func reopenRefusesFutureStart() async throws {
+        let backend = try makeBackend()
+        let future = Date().addingTimeInterval(7200)
+        let span = try await backend.startTimeSpan(start: Date(), labels: [], note: "")
+        // A planned moment: start and end both ahead, in order — accepted.
+        _ = try await backend.updateTimeSpan(
+            id: span.id, start: future, end: future.addingTimeInterval(600),
+            labels: [], note: "")
+        await #expect(throws: LocalBackend.Error.self) {
+            _ = try await backend.updateTimeSpan(
+                id: span.id, start: future, end: nil, labels: [], note: "")
+        }
+        #expect(try await backend.timers().isEmpty)
+    }
+
+    @Test func stopRefusesEndBeforeStart() async throws {
+        let backend = try makeBackend()
+        let span = try await backend.startTimeSpan(
+            start: date(1_000_000), labels: [], note: "")
+        await #expect(throws: LocalBackend.Error.self) {
+            _ = try await backend.stopTimeSpan(id: span.id, end: self.date(999_000))
+        }
+        // Still running, and stoppable at or after its start.
+        #expect(try await backend.timers().map(\.id) == [span.id])
+        let stopped = try await backend.stopTimeSpan(id: span.id, end: date(1_000_000))
+        #expect(stopped.end == date(1_000_000))
+    }
+
     // MARK: Label definitions
 
     @Test func labelDefinitionLifecycle() async throws {

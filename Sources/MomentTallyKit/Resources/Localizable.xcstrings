@@ -1423,6 +1423,17 @@
         }
       }
     },
+    "history.endBeforeStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end is before the start."
+          }
+        }
+      }
+    },
     "history.newTimer": {
       "extractionState": "manual",
       "localizations": {
@@ -1496,6 +1507,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "history.startInFuture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start is in the future."
           }
         }
       }
