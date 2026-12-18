@@ -111,7 +111,7 @@ struct WalkthroughView: View {
 private struct WalkthroughPage<Content: View>: View {
     let index: Int
     let title: String
-    let subtitle: String
+    var subtitle: String? = nil
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -126,9 +126,11 @@ private struct WalkthroughPage<Content: View>: View {
                     // x-height runs well under title2's.
                     .font(Brand.script(24) ?? .title2.weight(.semibold))
             }
-            Text(subtitle)
-                .font(.callout)
-                .foregroundStyle(.secondary)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.top, 12)
@@ -905,9 +907,6 @@ private struct LabelSetsConceptPage: View {
                     legend
                 }
                 preview
-                Text(.walkthroughATallyCanEven)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -1387,18 +1386,6 @@ private struct CreateLabelSetsPage: View {
                 Label(String(localized: .commonAddMark), systemImage: "plus")
             }
             .buttonStyle(.borderless)
-            if draftRows.contains(where: { $0.example != nil }) {
-                Text(.walkthroughTheGreyValuesAre)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-            if draftRows.contains(where: \.valueless) {
-                Label(String(localized: .walkthroughBlankMarkValuesAre),
-                      systemImage: "info.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             quickLabelsSection
             HStack {
                 Spacer()
@@ -1479,10 +1466,6 @@ private struct CreateLabelSetsPage: View {
                 Label(String(localized: .walkthroughAddQuickMark), systemImage: "plus")
             }
             .buttonStyle(.borderless)
-            Text(.walkthroughOfferedOnTheTallys)
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 4)
     }
@@ -1615,8 +1598,7 @@ private struct SurfacesPage: View {
     ]
 
     var body: some View {
-        WalkthroughPage(index: 6, title: String(localized: .walkthroughWhereThingsLive),
-                        subtitle: String(localized: .walkthroughEverythingYouJustDid)) {
+        WalkthroughPage(index: 6, title: String(localized: .walkthroughWhereThingsLive)) {
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(Self.surfaces) { surface in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -1644,9 +1626,6 @@ private struct SurfacesPage: View {
                 }
                 .font(.callout)
                 .padding(.top, 6)
-                Text(.walkthroughHitContinueToFinish)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
             }
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity, alignment: .center)

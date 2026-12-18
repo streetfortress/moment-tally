@@ -29,7 +29,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings…"
+            "value": "Settings..."
           }
         }
       }
@@ -40,7 +40,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a note…"
+            "value": "Add a note..."
           }
         }
       }
@@ -106,7 +106,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit marks and note"
+            "value": "Edit the marks and note"
           }
         }
       }
@@ -216,7 +216,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check for Updates…"
+            "value": "Check for Updates..."
           }
         }
       }
@@ -271,7 +271,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No tallies yet — add some in Settings."
+            "value": "No tallies yet"
           }
         }
       }
@@ -293,7 +293,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings…"
+            "value": "Settings..."
           }
         }
       }
@@ -403,7 +403,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No account setup: the iCloud account this Mac is signed into is the account."
+            "value": "No additional account required."
           }
         }
       }
@@ -414,7 +414,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional, and always available in Settings — everything works locally out of the box."
+            "value": "iCloud sync is optional and can be enabled later in Settings."
           }
         }
       }
@@ -425,7 +425,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sync moments, marks, and colors through iCloud — end-to-end encrypted."
+            "value": "Sync your data through iCloud with end-to-end encryption."
           }
         }
       }
@@ -463,17 +463,6 @@
         }
       }
     },
-    "settings.alwaysInTheDock": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always in the Dock and in ⌘-Tab, like a regular app. The menu bar item is always there."
-          }
-        }
-      }
-    },
     "settings.checkForUpdatesIn": {
       "extractionState": "manual",
       "localizations": {
@@ -481,17 +470,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check for updates in the background"
-          }
-        }
-      }
-    },
-    "settings.checksAboutOnceA": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checks about once a day and offers new versions when they appear. Off means updates only come from “Check for Updates…” in the menu."
           }
         }
       }
@@ -524,7 +502,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dock while a window is open"
+            "value": "Dock when a window is open"
           }
         }
       }
@@ -551,35 +529,13 @@
         }
       }
     },
-    "settings.neverInTheDock": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Never in the Dock or in ⌘-Tab. To return to the main window, open it from the menu bar item."
-          }
-        }
-      }
-    },
     "settings.openLoginItems": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Login Items…"
-          }
-        }
-      }
-    },
-    "settings.opensMomentTallyIn": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opens Moment Tally in the menu bar when you log in to this Mac. A per-Mac setting — it doesn’t sync."
+            "value": "Open Login Items..."
           }
         }
       }
@@ -612,18 +568,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switched off in System Settings › Login Items. Turn it back on there — the toggle above can’t override it."
-          }
-        }
-      }
-    },
-    "settings.theDockTileAnd": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Dock tile and the ⌘-Tab entry come and go with the main window. The menu bar item is always there."
+            "value": "Enable in System Settings › Login Items first."
           }
         }
       }
@@ -645,7 +590,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A healthy scheme: every mark lands in a slice, and both charts tell one story."
+            "value": "You can see where time went across every project."
           }
         }
       }
@@ -661,24 +606,13 @@
         }
       }
     },
-    "walkthrough.aTallyCanEven": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A tally can even be nothing but quick marks — a tidy home for hobbies: book:, game:, show:. Up next: create your own."
-          }
-        }
-      }
-    },
     "walkthrough.aTimerIsNothing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A timer is nothing without its marks"
+            "value": "It's about time."
           }
         }
       }
@@ -733,7 +667,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An optional extra mark as you start. Useful for dividing up time into sub categories"
+            "value": "Useful for recurring sub categories, and to avoid re-typing the same things over and over."
           }
         }
       }
@@ -744,18 +678,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Baked-in marks"
-          }
-        }
-      }
-    },
-    "walkthrough.blankMarkValuesAre": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blank mark values are fine — the tally will prompt for them when starting a timer."
+            "value": "The main marks"
           }
         }
       }
@@ -788,7 +711,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colors follow marks around: the same color on the marks and in the charts. Customize colors to your liking in Settings!"
+            "value": "Customize your color scheme to your liking!"
           }
         }
       }
@@ -826,17 +749,6 @@
         }
       }
     },
-    "walkthrough.everythingYouJustDid": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything you just did in miniature has a real surface in the app."
-          }
-        }
-      }
-    },
     "walkthrough.fix": {
       "extractionState": "manual",
       "localizations": {
@@ -865,7 +777,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways a marking scheme goes wrong — Moment Tally helps you dodge all of these by defining your marks up front. Click a card to corrupt the week; click it again and the charts heal."
+            "value": "Four ways it can go wrong — Moment Tally helps you dodge all of these by defining tally sets up front."
           }
         }
       }
@@ -876,7 +788,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways people run Moment Tally. On a first run, this page turns them into real one-click tallies."
+            "value": "Here are some ideas for your first Tallies"
           }
         }
       }
@@ -887,7 +799,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways people run Moment Tally. Open one, make it yours — it becomes a real one-click tally, quick marks and all."
+            "value": "Customize one of these presets for whatever works for you."
           }
         }
       }
@@ -910,17 +822,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grouped by "
-          }
-        }
-      }
-    },
-    "walkthrough.hitContinueToFinish": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hit Continue to finish — you'll land in the Tallies tab, next to whatever you just created."
           }
         }
       }
@@ -953,7 +854,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“I'm editing the wedding album but went down a rabbit hole recovering the second shooter's corrupted memory card — should I mark it problem: corrupted-card?”"
+            "value": "“I'm editing the wedding album but went down a rabbit hole recovering a corrupted memory card — should I mark it problem: corrupted-card?”"
           }
         }
       }
@@ -986,7 +887,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "manage them in Settings → Tallies"
+            "value": "manage them in Settings > Tallies"
           }
         }
       }
@@ -1008,7 +909,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark Review shows when notes develop a trend — problem: this, problem: that. If you notice that happening, it's okay to add to your scheme. Decide what works best in your workflow."
+            "value": "If you notice a trend, you can update your scheme in Mark Review. Decide what works best in your workflow."
           }
         }
       }
@@ -1052,7 +953,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merge drifted keys and stray values. With Moment Tally it's easy to catch these outliers and correct them before they impact downstream."
+            "value": "Merge drifted keys and stray values back into the scheme."
           }
         }
       }
@@ -1063,7 +964,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moment Tally lets you save custom marking schemes as Tallies — that's next."
+            "value": "Moment Tally lets you save presets as “Tallies” — that's up next."
           }
         }
       }
@@ -1074,7 +975,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name and edit the tallies behind one-click timers. Set up quick marks to fit your workflow."
+            "value": "Set up tallies to fit your workflow."
           }
         }
       }
@@ -1107,18 +1008,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders, no project tree — a timer records a stretch of time plus key: value marks and notes. This one is live: try it."
-          }
-        }
-      }
-    },
-    "walkthrough.offeredOnTheTallys": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offered on the tally's row as one-click swap-ins — a shared key means they swap with each other."
+            "value": "Mark it with something to remember by."
           }
         }
       }
@@ -1162,7 +1052,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rabbit hole: recovering the corrupted memory card."
+            "value": "Recovering the corrupted memory card."
           }
         }
       }
@@ -1195,7 +1085,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review and freely edit moments after-the-fact: because real work overlaps, gets interrupted, and needs correcting."
+            "value": "Review and edit moments after-the-fact: because real work overlaps, gets interrupted, and needs correcting."
           }
         }
       }
@@ -1217,7 +1107,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save your marking scheme as named tallies that start with one click. This mock tally wears all three moving parts — it's live, click around."
+            "value": "Save your marking scheme as named tallies that start with one click."
           }
         }
       }
@@ -1228,7 +1118,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved tallies as one-click cards — icons and colors for the way you actually organize work. Tallies that are already running light up."
+            "value": "Start and stop timers from your Tallies"
           }
         }
       }
@@ -1261,7 +1151,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then just type or paste the value when starting a timer"
+            "value": "Leave the value field blank, and you can fill it in when starting a timer."
           }
         }
       }
@@ -1283,7 +1173,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start and stop timers, add notes or change marks on the fly."
+            "value": "Start and stop timers, add notes or edit on the fly."
           }
         }
       }
@@ -1354,24 +1244,13 @@
         }
       }
     },
-    "walkthrough.theGreyValuesAre": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The grey values are examples — type your own, or press Tab to keep one."
-          }
-        }
-      }
-    },
     "walkthrough.theTallysMainMarks": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The tally's main marks. Clicking the row starts a timer with just the tally's own marks."
+            "value": "A tally always starts a timer with these attached."
           }
         }
       }
@@ -1404,7 +1283,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "this information is better suited for a Note. Notes stick with the moment, so the context is preserved without complicating the scheme."
+            "value": "this information is better suited as a note on the moment instead of a new 'problem' series."
           }
         }
       }
@@ -1492,7 +1371,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can add as many Tallies as you'd like in Settings after onboarding."
+            "value": "You can add as many Tallies as you'd like."
           }
         }
       }
@@ -1503,7 +1382,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can always start a blank timer and mark it later, if you want."
+            "value": "You can always edit a timespan later."
           }
         }
       }
@@ -1536,7 +1415,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your week laid out hour by hour. Overlapping timers share columns, so multi-tasking is visible instead of hidden."
+            "value": "Break free from the log view and see your time on a calendar."
           }
         }
       }

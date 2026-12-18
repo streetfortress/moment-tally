@@ -706,9 +706,6 @@ struct IOSTalliesConceptPage: View {
                 mockCard
                 preview
                 legend
-                Text(.walkthroughATallyCanEven)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
             }
         }
     }
@@ -773,7 +770,7 @@ struct IOSTalliesConceptPage: View {
 
     private var legend: some View {
         VStack(alignment: .leading, spacing: 12) {
-            legendRow(1, "Baked-in marks",
+            legendRow(1, String(localized: .walkthroughTheMainMarks),
                       String(localized: .walkthroughTheTallysMainMarks))
             legendRow(2, "A valueless mark",
                       String(localized: .walkthroughSometimesYouDontKnow))
@@ -875,8 +872,7 @@ struct IOSSurfacesPage: View {
     ]
 
     var body: some View {
-        IOSWalkthroughPage(page: .surfaces, title: String(localized: .walkthroughWhereThingsLive),
-                           subtitle: String(localized: .walkthroughEverythingYouJustDid)) {
+        IOSWalkthroughPage(page: .surfaces, title: String(localized: .walkthroughWhereThingsLive)) {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Self.surfaces) { surface in
                     HStack(alignment: .top, spacing: 12) {
@@ -906,11 +902,11 @@ struct IOSSurfacesPage: View {
                 }
                 .font(.callout)
                 .padding(.top, 4)
-                Text(replay
-                     ? String(localized: .walkthroughReplayTheTourAny)
-                     : String(localized: .walkthroughTapGetStartedTo))
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                if replay {
+                    Text(.walkthroughReplayTheTourAny)
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
             }
         }
     }

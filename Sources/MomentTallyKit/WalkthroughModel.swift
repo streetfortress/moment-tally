@@ -237,8 +237,8 @@ package final class WalkthroughModel {
             // invoice numbers here: invoice-1041 mirrors the books and is an
             // encouraged pattern, not this smell.
             let junk = ["asdklfjasdf", "blah", "stuff", "asdf", "zzz",
-                        "final-2", "jjj", "qq", "jkljkl", "tmp", "x2",
-                        "wip-wip", "kjhgf", "zxcv", "misc7", "aaa", "test3"]
+                        "final-2", "final-1", "final-for-real", "more-wip", "tmp", "x2",
+                        "wip", "kjhgf", "zxcv", "misc7", "aaa", "test3"]
             return spans.map { span in
                 var out = span
                 out.labels = span.labels.map {

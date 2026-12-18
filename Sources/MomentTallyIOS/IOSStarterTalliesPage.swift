@@ -170,15 +170,6 @@ private struct IOSStarterTallyEditor: View {
                     }
                 } header: {
                     Text(.commonMarks)
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if rows.contains(where: { $0.example != nil && $0.trimmedValue.isEmpty }) {
-                            Text(.starterTalliesTheGreyValuesAre)
-                        }
-                        if rows.contains(where: \.valueless) {
-                            Text(.starterTalliesBlankMarkValuesAre)
-                        }
-                    }
                 }
                 Section {
                     ForEach($quickRows) { $row in
@@ -192,8 +183,6 @@ private struct IOSStarterTallyEditor: View {
                     }
                 } header: {
                     Text(.starterTalliesQuickMarks)
-                } footer: {
-                    Text(.starterTalliesOfferedOnTheTallys)
                 }
             }
             .navigationTitle(persona.name)

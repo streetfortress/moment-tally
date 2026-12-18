@@ -171,7 +171,7 @@ enum OnboardingPage: Int, Identifiable, CaseIterable {
 struct IOSWalkthroughPage<Content: View>: View {
     let page: OnboardingPage
     let title: String
-    let subtitle: String
+    var subtitle: String? = nil
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -188,10 +188,12 @@ struct IOSWalkthroughPage<Content: View>: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-                Text(subtitle)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 content
                     .padding(.top, 14)
             }

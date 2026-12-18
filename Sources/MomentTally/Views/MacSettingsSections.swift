@@ -20,9 +20,6 @@ struct MacSettingsSections: View {
                 Text(.settingsDockAndMenuBar).tag(DockPresence.always)
                 Text(.settingsMenuBarOnly).tag(DockPresence.menuBarOnly)
             }
-            Text(dockPresenceCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         // Start at Login (#169). Absent from dev builds and demos, where
         // there is no bundle to register — see LoginItemModel.
@@ -40,10 +37,6 @@ struct MacSettingsSections: View {
                         Spacer()
                         Button(String(localized: .settingsOpenLoginItems)) { loginItem.openSystemSettings() }
                     }
-                } else {
-                    Text(.settingsOpensMomentTallyIn)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 if let error = loginItem.lastError {
                     Text(error)
@@ -60,20 +53,7 @@ struct MacSettingsSections: View {
             Section(String(localized: .settingsUpdates)) {
                 Toggle(String(localized: .settingsCheckForUpdatesIn),
                        isOn: $updater.automaticallyChecksForUpdates)
-                Text(.settingsChecksAboutOnceA)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-        }
-    }
-
-    /// What the chosen presence means for the Dock tile and ⌘-Tab; the menu
-    /// bar item is there in every mode.
-    private var dockPresenceCaption: LocalizedStringResource {
-        switch appDockPresence.presence {
-        case .whileWindowOpen: .settingsTheDockTileAnd
-        case .always: .settingsAlwaysInTheDock
-        case .menuBarOnly: .settingsNeverInTheDock
         }
     }
 }

@@ -51,8 +51,8 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
     }
 
     #if os(macOS)
-    /// The Mac window's Storage section: the path is useful there, where
-    /// Finder can open it.
+    /// The Mac window's Storage section. The database path folds behind a
+    /// disclosure, as on iOS: it is for support questions, not every visit.
     private var macStorageSection: some View {
         Section(String(localized: .settingsStorage)) {
             // In demo mode the section is pinned to the demo store, and
@@ -60,20 +60,12 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             // the popover so screenshots include it only deliberately).
             if model.isDemo {
                 Label(String(localized: .settingsDemoMode), systemImage: "sparkles")
-                Text(.settingsSeededSampleDataRegenerated)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             } else {
                 Text(.settingsEverythingLivesInALocalDatabase)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if let path = model.localDatabasePath {
-                Text(path)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            }
+            databaseLocationRow
             HStack {
                 Text(.settingsSaveEveryMomentMark)
                     .font(.caption)
@@ -85,6 +77,19 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
         }
     }
     #endif
+
+    /// The database path, folded behind a disclosure on both platforms.
+    @ViewBuilder
+    private var databaseLocationRow: some View {
+        if let path = model.localDatabasePath {
+            DisclosureGroup(String(localized: .settingsDatabaseLocation)) {
+                Text(path)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        }
+    }
 
     /// The export's outcome, under the button that started it.
     @ViewBuilder
@@ -194,18 +199,9 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
             }
             Button(String(localized: .settingsExportAsJson), systemImage: "square.and.arrow.up", action: prepareExport)
             exportStatusRows
-            if let path = model.localDatabasePath {
-                DisclosureGroup(String(localized: .settingsDatabaseLocation)) {
-                    Text(path)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                }
-            }
+            databaseLocationRow
         } header: {
             Text(.settingsStorage)
-        } footer: {
-            Text(.settingsEverythingLivesInA)
         }
     }
     #endif
@@ -341,19 +337,12 @@ package struct GeneralSettingsView<PlatformSections: View>: View {
                         .labelsHidden()
                 }
             }
-            Text(.settingsHowManyTalliesThe)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
     private var marksSection: some View {
         @Bindable var model = model
         return Section(String(localized: .commonMarks)) {
-            Toggle(String(localized: .settingsColorMarksByValue), isOn: $model.colorTagsByValue)
-            Text(.settingsPickAColorPer)
-                .font(.caption)
-                .foregroundStyle(.secondary)
             Toggle(String(localized: .settingsShowKeysOnQuick), isOn: $model.showQuickLabelKeys)
             Text(.settingsChipsInTheMenu)
                 .font(.caption)

@@ -1913,7 +1913,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chips in the menu and on Launcher cards read “+type: review” instead of “+review” — handy when a tally’s quick labels span several keys."
+            "value": "Display as “+type: review” instead of “+review”"
           }
         }
       }
@@ -1925,17 +1925,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color"
-          }
-        }
-      }
-    },
-    "settings.colorMarksByValue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color marks by value"
           }
         }
       }
@@ -2061,17 +2050,6 @@
         }
       }
     },
-    "settings.everythingLivesInA": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything lives in a database on this device. Export saves every moment, mark, color, and tally as one JSON file."
-          }
-        }
-      }
-    },
     "settings.everythingLivesInALocalDatabase": {
       "extractionState": "manual",
       "localizations": {
@@ -2089,7 +2067,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything syncs through your iCloud account: moments, mark keys and colors, tallies, and the settings below. End-to-end encrypted — neither Apple nor Street Fortress can read your data."
+            "value": "Everything syncs through your iCloud account with end-to-end encryption."
           }
         }
       }
@@ -2123,17 +2101,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "History"
-          }
-        }
-      }
-    },
-    "settings.howManyTalliesThe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How many tallies the popover lists (0 shows all), in the order from the Tallies tab — drag to reorder there. The rest stay a click away behind a “more…” row."
           }
         }
       }
@@ -2336,17 +2303,6 @@
         }
       }
     },
-    "settings.pickAColorPer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick a color per key: value pair, so e.g. recipe: sourdough and recipe: focaccia look different. Pairs without an override keep their key color."
-          }
-        }
-      }
-    },
     "settings.quickMarks": {
       "extractionState": "manual",
       "localizations": {
@@ -2364,7 +2320,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quick-start tallies"
+            "value": "Menu-Bar Quick-start tallies"
           }
         }
       }
@@ -2375,18 +2331,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save every moment, mark, color, and tally as a JSON file — an archive of the database above."
-          }
-        }
-      }
-    },
-    "settings.seededSampleDataRegenerated": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seeded sample data, regenerated on every demo launch. Your real database and settings are untouched — quit and relaunch without MOMENTTALLY_DEMO to get back to them."
+            "value": "Export as JSON and open with your data visualization tool of choice."
           }
         }
       }
@@ -3230,7 +3175,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A few recent moments say proj, the rest of the week says project. Each chart only sees its own key; history silently splits into two series."
+            "value": "Don't mix up keys, like 'proj:' and 'project:'. The chart engine relies on consistent keying to group timespans."
           }
         }
       }
@@ -3263,7 +3208,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fused facts"
+            "value": "More than one fact in a value"
           }
         }
       }
@@ -3296,7 +3241,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mirror the exact names of systems you join against, letter for letter. Mark Review can merge the strays."
+            "value": "Mirror the exact names of systems you join against. Use Mark Review to correct stray timespans after the fact."
           }
         }
       }
@@ -3318,7 +3263,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One fact per key — project: wedding-shoot, deliverable: album, type: editing — so every question keeps an axis to group by."
+            "value": "One fact per key — project: wedding-shoot, deliverable: album, type: editing."
           }
         }
       }
@@ -3329,7 +3274,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One mark fuses project, deliverable, and type into a single value — group by any one of them and there is nothing left to join on."
+            "value": "Don't fuse the project name, deliverable, and job type into a single value."
           }
         }
       }
@@ -3373,7 +3318,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Values become whatever got typed in the moment — keyboard mash that mirrors nothing — so no two moments agree and nothing accumulates."
+            "value": "Don't type in something random because you don't want to think about it in the moment."
           }
         }
       }
@@ -3384,7 +3329,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Values should mirror something — a deliverable, an invoice, a system you join against. deliverable: invoice-1041 is great; if it helps you stay organized across systems, go with it. Mash that mirrors nothing belongs in the note."
+            "value": "Use values to record something tangible about your process, and use notes to add extra details as necessary."
           }
         }
       }
@@ -3417,7 +3362,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With these marks, this timer can be found by %@."
+            "value": "You can look up this time by either %@."
           }
         }
       }

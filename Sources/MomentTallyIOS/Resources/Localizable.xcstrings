@@ -7,7 +7,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a note…"
+            "value": "Add a note..."
           }
         }
       }
@@ -860,7 +860,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional, and always available in Settings — everything works on this device out of the box."
+            "value": "iCloud sync is optional and can be enabled later in Settings."
           }
         }
       }
@@ -893,7 +893,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sync moments, marks, and colors through iCloud — end-to-end encrypted. No account setup: the iCloud account on this device is the account."
+            "value": "Sync your data through iCloud with end-to-end encryption. No additional account required."
           }
         }
       }
@@ -1333,17 +1333,6 @@
         }
       }
     },
-    "starterTallies.blankMarkValuesAre": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blank mark values are fine — the tally will prompt for them when starting a timer."
-          }
-        }
-      }
-    },
     "starterTallies.createYourFirstTallies": {
       "extractionState": "manual",
       "localizations": {
@@ -1383,7 +1372,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways people run Moment Tally. On a first run, this page turns them into real one-tap tallies."
+            "value": "Here are some ideas for your first Tallies"
           }
         }
       }
@@ -1394,18 +1383,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways people run Moment Tally. Open one, make it yours — it becomes a real one-tap tally, quick marks and all."
-          }
-        }
-      }
-    },
-    "starterTallies.offeredOnTheTallys": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Offered on the tally's card as one-tap swap-ins — a shared key means they swap with each other."
+            "value": "Customize one of these presets for whatever works for you."
           }
         }
       }
@@ -1443,17 +1421,6 @@
         }
       }
     },
-    "starterTallies.theGreyValuesAre": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The grey values are examples — type your own."
-          }
-        }
-      }
-    },
     "starterTallies.use": {
       "extractionState": "manual",
       "localizations": {
@@ -1471,7 +1438,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can add as many tallies as you'd like later, from the ⋯ menu's Tallies."
+            "value": "You can add as many Tallies as you'd like."
           }
         }
       }
@@ -1493,7 +1460,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A healthy scheme: every mark lands in a slice, and both charts tell one story."
+            "value": "You can see where time went across every project."
           }
         }
       }
@@ -1509,24 +1476,13 @@
         }
       }
     },
-    "walkthrough.aTallyCanEven": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A tally can even be nothing but quick marks — a tidy home for hobbies: book:, game:, show:. Up next: create your own."
-          }
-        }
-      }
-    },
     "walkthrough.aTimerIsNothing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A timer is nothing without its marks"
+            "value": "It's about time."
           }
         }
       }
@@ -1548,7 +1504,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An optional extra mark as you start. Useful for dividing up time into sub categories."
+            "value": "Useful for recurring sub categories, and to avoid re-typing the same things over and over."
           }
         }
       }
@@ -1581,7 +1537,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colors follow marks around: the same color on the marks and in the charts. Customize colors to your liking in Settings!"
+            "value": "Customize your color scheme to your liking!"
           }
         }
       }
@@ -1630,17 +1586,6 @@
         }
       }
     },
-    "walkthrough.everythingYouJustDid": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything you just did in miniature has a real place in the app."
-          }
-        }
-      }
-    },
     "walkthrough.fix": {
       "extractionState": "manual",
       "localizations": {
@@ -1669,7 +1614,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Four ways a marking scheme goes wrong — Moment Tally helps you dodge all of these by defining your marks up front. Tap a card to corrupt the week; tap it again and the charts heal."
+            "value": "Four ways it can go wrong — Moment Tally helps you dodge all of these by defining tally sets up front."
           }
         }
       }
@@ -1735,7 +1680,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“I'm editing the wedding album but went down a rabbit hole recovering the second shooter's corrupted memory card — should I mark it problem: corrupted-card?”"
+            "value": "“I'm editing the wedding album but went down a rabbit hole recovering a corrupted memory card — should I mark it problem: corrupted-card?”"
           }
         }
       }
@@ -1757,7 +1702,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mark Review shows when notes develop a trend — problem: this, problem: that. If you notice that happening, it's okay to add to your scheme. Decide what works best in your workflow."
+            "value": "If you notice a trend, you can update your scheme in Mark Review. Decide what works best in your workflow."
           }
         }
       }
@@ -1790,7 +1735,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merge drifted keys and stray values, under History. Catch these outliers and correct them before they impact downstream."
+            "value": "Merge drifted keys and stray values back into the scheme."
           }
         }
       }
@@ -1801,7 +1746,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moment Tally lets you save custom marking schemes as Tallies — that's next."
+            "value": "Moment Tally lets you save presets as “Tallies” — that's up next."
           }
         }
       }
@@ -1812,7 +1757,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name and edit the tallies behind one-tap timers, from the ⋯ menu. Set up quick marks to fit your workflow."
+            "value": "Set up tallies to fit your workflow."
           }
         }
       }
@@ -1834,7 +1779,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No folders, no project tree — a timer records a stretch of time plus key: value marks and notes. This one is live: try it."
+            "value": "Mark it with something to remember it by."
           }
         }
       }
@@ -1867,7 +1812,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rabbit hole: recovering the corrupted memory card."
+            "value": "Recovering the corrupted memory card."
           }
         }
       }
@@ -1922,7 +1867,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review and freely edit moments after the fact: because real work overlaps, gets interrupted, and needs correcting."
+            "value": "Review and edit moments after the fact: because real work overlaps, gets interrupted, and needs correcting."
           }
         }
       }
@@ -1933,7 +1878,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save your marking scheme as named tallies that start with one tap. This mock tally wears all three moving parts — it's live, tap around."
+            "value": "Save your marking scheme as named tallies that start with one tap."
           }
         }
       }
@@ -1944,7 +1889,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved tallies as one-tap cards, plus your running timers — stop them, add notes, or change marks on the fly."
+            "value": "Start and stop timers from your Tallies, add notes or edit on the fly."
           }
         }
       }
@@ -1955,7 +1900,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sometimes you don't know what the mark should be until you're ready to start a timer. Leave the value field blank, then tap the running timer to type or paste the value."
+            "value": "Leave the value field blank, and you can fill it in when starting a timer."
           }
         }
       }
@@ -2015,13 +1960,13 @@
         }
       }
     },
-    "walkthrough.tapGetStartedTo": {
+    "walkthrough.theMainMarks": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap Get Started to finish — you'll land on the launcher, with whatever tallies you just created ready to start."
+            "value": "The main marks"
           }
         }
       }
@@ -2032,7 +1977,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The tally's main marks. Tapping the card starts a timer with just the tally's own marks."
+            "value": "A timer started from here will always carry these marks."
           }
         }
       }
@@ -2076,7 +2021,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "this information is better suited for a Note. Notes stick with the moment, so the context is preserved without complicating the scheme."
+            "value": "this information is better suited as a note on the moment instead of a new 'problem' series."
           }
         }
       }
@@ -2087,7 +2032,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is what a typical week of marked moments looks like. See where time was spent simply by grouping these marks together."
+            "value": "This is what a typical week of marked moments looks like."
           }
         }
       }
@@ -2164,7 +2109,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can always start a blank timer and mark it later, if you want."
+            "value": "You can always edit a timespan later."
           }
         }
       }
@@ -2186,7 +2131,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your week laid out hour by hour. Overlapping timers share columns, so multitasking is visible instead of hidden."
+            "value": "Break free from the log view and see your time on a calendar."
           }
         }
       }
