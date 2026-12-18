@@ -31,14 +31,12 @@ What lives here:
   (#299); the grid does not move. The grid, the panel and its lift are
   the kit's (`LauncherQuickMarkPanel.swift`), shared with the Mac launcher
   since #376; this file owns which card is open, arrange mode, the
-  floating blank-timer button and the editor sheet — what only touch
-  needs.
-- `IOSSpanEditor.swift` — the launcher's editor for a running span, as a
-  sheet: marks and note.
-- `IOSMomentEditorSheet.swift` — the full moment editor
+  floating blank-timer button — what only touch needs.
+- `IOSMomentEditorSheet.swift` — the one moment editor
   (`TimeSpanEditorView`, a form on iOS) as a sheet over any tab. The
-  root injects it as the `editSpan` action: Log rows, Calendar blocks and
-  Marks moments open it; the Log does not expand rows in place on iOS.
+  root injects it as the `editSpan` action: launcher running rows, Log
+  rows, Calendar blocks and Marks moments open it (#404); the Log does
+  not expand rows in place on iOS.
 - `IOSMarksView.swift`, `IOSMarkKeyView.swift`, `IOSMarkValueView.swift`,
   `IOSMarkMoveSheet.swift`, `IOSStagedChangesSheet.swift` — the touch
   mark review: keys, then a key's values, then a value's moments, one

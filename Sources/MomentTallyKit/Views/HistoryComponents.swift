@@ -95,6 +95,10 @@ package struct TimeSpanEditorView: View {
     /// Save, Cancel, and Delete closed the editor on purpose — the teardown
     /// autosave below must not re-commit (or resurrect) their drafts.
     @State private var closedExplicitly = false
+    #if os(iOS)
+    /// The form's edit mode: the mark rows' handles, behind Rearrange Marks.
+    @State private var editMode: EditMode = .inactive
+    #endif
 
     package init(span: TimeSpan, onDone: @escaping () -> Void,
          onOpen: ((TimeSpan) -> Void)? = nil) {
@@ -205,11 +209,11 @@ package struct TimeSpanEditorView: View {
     // MARK: Finished span — view-local drafts
 
     #if os(iOS)
-    /// The touch editor is a form in a sheet (the Log and the Calendar both
-    /// present it through the `editSpan` seam), styled like the running
-    /// timer's sheet: times, marks, note, actions, Delete; Cancel and Done in
-    /// the toolbar. Done saves; a swipe-dismiss saves too, through the
-    /// teardown autosave (#224).
+    /// The touch editor is a form in a sheet (the launcher, the Log and the
+    /// Calendar all present it through the `editSpan` seam): times, marks,
+    /// note, actions, Delete; Cancel and Done alone in the toolbar, with
+    /// Rearrange Marks among the actions (#404). Done saves; a swipe-dismiss
+    /// saves too, through the teardown autosave (#224).
     private var finishedBody: some View {
         Form {
             Section {
@@ -230,6 +234,9 @@ package struct TimeSpanEditorView: View {
             Section {
                 lifecycleButtons(withSymbols: true)
                 SaveAsTallyButton(labels: tagRows.labels)
+                if RearrangeMarksButton.isOffered(markCount: tagRows.count, editMode: editMode) {
+                    RearrangeMarksButton(editMode: $editMode)
+                }
             }
             Section {
                 Button(String(localized: .historyDeleteMoment), role: .destructive) {
@@ -243,6 +250,7 @@ package struct TimeSpanEditorView: View {
                 }
             }
         }
+        .environment(\.editMode, $editMode)
         .disabled(isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -254,9 +262,6 @@ package struct TimeSpanEditorView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: .historyDone)) { save() }
                     .disabled(isSaving || orderProblem != nil)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                EditButton()
             }
         }
     }
@@ -436,6 +441,9 @@ private struct RunningSessionEditor: View {
     @State private var confirmingDelete = false
 
     #if os(iOS)
+    /// The form's edit mode: the mark rows' handles, behind Rearrange Marks.
+    @State private var editMode: EditMode = .inactive
+
     /// The finished editor's form, with Stop in place of End and the
     /// lifecycle actions: one section for when it started and stopping it.
     var body: some View {
@@ -454,9 +462,17 @@ private struct RunningSessionEditor: View {
                     .lineLimit(1...4)
             }
             let labels = session.tagDrafts.labels
-            if !labels.isEmpty, !model.hasTagSet(matching: labels) {
+            let offersTally = !labels.isEmpty && !model.hasTagSet(matching: labels)
+            let offersRearrange = RearrangeMarksButton.isOffered(
+                markCount: session.tagDrafts.count, editMode: editMode)
+            if offersTally || offersRearrange {
                 Section {
-                    SaveAsTallyButton(labels: labels)
+                    if offersTally {
+                        SaveAsTallyButton(labels: labels)
+                    }
+                    if offersRearrange {
+                        RearrangeMarksButton(editMode: $editMode)
+                    }
                 }
             }
             Section {
@@ -478,6 +494,7 @@ private struct RunningSessionEditor: View {
                 }
             }
         }
+        .environment(\.editMode, $editMode)
         .disabled(isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -489,9 +506,6 @@ private struct RunningSessionEditor: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: .historyDone)) { save() }
                     .disabled(isSaving || orderProblem != nil)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                EditButton()
             }
         }
     }

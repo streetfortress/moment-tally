@@ -1030,28 +1030,6 @@
         }
       }
     },
-    "spanEditor.note": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Note"
-          }
-        }
-      }
-    },
-    "spanEditor.nothingToEdit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing to edit"
-          }
-        }
-      }
-    },
     "stagedChanges.alreadyAMarkSkipped": {
       "extractionState": "manual",
       "localizations": {

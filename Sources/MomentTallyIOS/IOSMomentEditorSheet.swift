@@ -43,7 +43,7 @@ struct IOSMomentEditorSheet: View {
         .presentationDetents([.medium, .large])
         // Closed by Save, Cancel, Delete, or a swipe. A running moment's
         // session closes with the sheet, committing what's drafted, as the
-        // launcher's sheet does; the editor's own teardown already saved
+        // Mac popover closing does (#70); the editor's own teardown already saved
         // a finished one's drafts (#224). Cancel cleared the session
         // first, so nothing is written for it.
         .onDisappear {

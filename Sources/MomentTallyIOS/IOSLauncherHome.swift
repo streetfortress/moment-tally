@@ -12,21 +12,17 @@ import MomentTallyKit
 /// launcher since #376; this surface owns which card is open and what only
 /// touch needs around it. The iPhone home wraps it in a NavigationStack
 /// with a toolbar; the iPad split root embeds it as the leading column with
-/// section buttons below. Owns the scroll, the column math, the shared
-/// edit-session sheet, and pull-to-refresh.
+/// section buttons below. Owns the scroll, the column math, and
+/// pull-to-refresh. A running timer opens in the root's moment sheet
+/// (`editSpan`), the one editor the Log and the Calendar open too (#404).
 struct LauncherSurface: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
+    @Environment(\.editSpan) private var editSpan
     @Environment(\.scenePhase) private var scenePhase
     /// The card whose quick marks are open (#255) — grid state, since the
     /// grid floats the panel over that card and its neighbor (#299).
     @State private var expandedID: TagSet.ID?
-    /// The running span whose editor this surface presented as a sheet.
-    /// The sheet shows only for sessions opened *here* (a running row, the
-    /// blank timer, a value-less start with #395's setting on): the Log's expanded row and the
-    /// root's moment sheet claim the same shared session, and a sheet
-    /// popping over them would fight their editor.
-    @State private var sheetSpanID: TimeSpan.ID?
     /// Arrange mode (#289), the home-screen idiom: a long press on any
     /// card makes every card jiggle; then a drag on a card moves it and a
     /// tap opens it in the Tallies editor. Done, or a tap off the cards,
@@ -99,27 +95,6 @@ struct LauncherSurface: View {
                         .padding(.bottom, 8)
                 }
             }
-        }
-        // The one shared edit session, as a sheet: tap a running row to
-        // open it; dismissing by swipe commits, like the popover closing
-        // (#70's "drafts must survive teardown" lesson — commits go
-        // through the model's one funnel either way).
-        .sheet(isPresented: Binding(
-            get: { sheetSpanID != nil && model.editSession?.spanID == sheetSpanID },
-            set: { shown in
-                if !shown {
-                    sheetSpanID = nil
-                    if model.editSession != nil {
-                        Task { await model.finishEditing() }
-                    }
-                }
-            }
-        )) {
-            IOSSpanEditorSheet()
-                .presentationDetents([.medium, .large])
-                // Glass at the medium detent let the cards show through
-                // the form; the grouped backing keeps its text legible.
-                .presentationBackground(Color(.systemGroupedBackground))
         }
         .task { await model.refresh() }
         // The press reads as "grabbed" before the cards start to move.
@@ -251,8 +226,7 @@ struct LauncherSurface: View {
         starts += 1
         if model.opensEditorOnValuelessStart,
            labels.contains(where: { $0.value.isEmpty }) {
-            sheetSpanID = created.id
-            await model.beginEditing(created)
+            editSpan?(created)
         }
     }
 
@@ -280,8 +254,7 @@ struct LauncherSurface: View {
             Task {
                 if let created = await model.start(tags: []) {
                     starts += 1
-                    sheetSpanID = created.id
-                    await model.beginEditing(created)
+                    editSpan?(created)
                 }
             }
         } label: {
@@ -311,8 +284,7 @@ struct LauncherSurface: View {
     private func runningRow(_ timer: TimeSpan) -> some View {
         HStack(spacing: 12) {
             Button {
-                sheetSpanID = timer.id
-                Task { await model.beginEditing(timer) }
+                editSpan?(timer)
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(model.elapsedString(since: timer.start))

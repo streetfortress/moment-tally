@@ -1819,6 +1819,28 @@
         }
       }
     },
+    "markRows.doneRearranging": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done Rearranging"
+          }
+        }
+      }
+    },
+    "markRows.rearrange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rearrange Marks"
+          }
+        }
+      }
+    },
     "popoverColorPicker.chooseColor": {
       "extractionState": "manual",
       "localizations": {
