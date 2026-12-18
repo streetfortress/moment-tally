@@ -23,12 +23,14 @@ struct MenuContentView: View {
     /// reorder's slot math — see GestureReorderGrip in RowReorder.swift.
     @State private var editorRowHeight: CGFloat = 24
 
-    /// One-shot request from the quick-start path (#149): a set with a
-    /// value-less label (`issue:` — a key whose value is typed fresh each
-    /// start) opens the new span's editor, and the editor's appearance
-    /// consumes this to land focus on that value field. Focus can't be set
-    /// at start time — the field doesn't exist until the editor renders.
-    @State private var wantsValueFocusOnEditorAppear = false
+    /// One-shot request from a start that opens the editor: a quick start
+    /// carrying a value-less label (`issue:` — a key whose value is typed
+    /// fresh each start, #149) or the blank timer (#324). The editor's
+    /// appearance consumes it to land focus on the first field that needs
+    /// typing — the blank row's key, or the value-less label's value. Focus
+    /// can't be set at start time — the field doesn't exist until the editor
+    /// renders.
+    @State private var wantsFieldFocusOnEditorAppear = false
 
     /// The quick-start row whose quick-label chips are expanded — set only
     /// after the pointer *rests* on the row (hover intent, below), so the
@@ -307,7 +309,7 @@ struct MenuContentView: View {
     private func quickStart(labels: [SpanLabel]) async {
         guard let created = await model.start(tags: labels) else { return }
         if labels.contains(where: { $0.value.isEmpty }) {
-            wantsValueFocusOnEditorAppear = true
+            wantsFieldFocusOnEditorAppear = true
             await model.beginEditing(created)
         }
     }
@@ -353,10 +355,14 @@ struct MenuContentView: View {
 
         // Ad-hoc start with no tags — capture time first, classify it in the
         // row editor while the clock runs. Available even while timers run:
-        // the blank timespan starts alongside them.
+        // the blank timespan starts alongside them. The editor opens with
+        // the cursor in its empty row's key field (#324): a keyboard start
+        // (Tab to the row, Space) is followed by typing the key, not by
+        // Tab-hunting for the field.
         Button {
             Task {
                 if let created = await model.start(tags: []) {
+                    wantsFieldFocusOnEditorAppear = true
                     await model.beginEditing(created)
                 }
             }
@@ -470,7 +476,9 @@ struct MenuContentView: View {
                 }
             }
             Button {
-                session.tagDrafts.append(TagRow())
+                let row = TagRow()
+                session.tagDrafts.append(row)
+                $focusedField.focusAfterInsert(.key(row.id))
             } label: {
                 Label(String(localized: .commonAddMark), systemImage: "plus")
             }
@@ -489,15 +497,17 @@ struct MenuContentView: View {
         }
         .onChange(of: focusedField) { _, _ in commit() }
         .onAppear {
-            // Consume a quick-start focus request (#149): aim at the first
-            // value-less draft. Deferred a runloop hop — a @FocusState write
-            // in the same pass that inserts the field can be dropped.
-            guard wantsValueFocusOnEditorAppear else { return }
-            wantsValueFocusOnEditorAppear = false
-            guard let target = session.tagDrafts.first(where: {
-                !$0.key.isEmpty && $0.value.isEmpty
-            }) else { return }
-            DispatchQueue.main.async { focusedField = .value(target.id) }
+            // Consume a start's focus request (#149, #324): the first field
+            // that needs typing — a blank row's key, else a keyed row's
+            // empty value. Deferred a runloop hop, as every focus write
+            // into a field the same pass creates must be.
+            guard wantsFieldFocusOnEditorAppear else { return }
+            wantsFieldFocusOnEditorAppear = false
+            if let blank = session.tagDrafts.first(where: { $0.key.isEmpty }) {
+                $focusedField.focusAfterInsert(.key(blank.id))
+            } else if let valueless = session.tagDrafts.first(where: { $0.value.isEmpty }) {
+                $focusedField.focusAfterInsert(.value(valueless.id))
+            }
         }
     }
 

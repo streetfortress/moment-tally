@@ -364,7 +364,9 @@ private struct SpanIsLabelsPage: View {
                 }
             }
             Button {
-                tagDrafts.append(TagRow())
+                let row = TagRow()
+                tagDrafts.append(row)
+                $focusedField.focusAfterInsert(.key(row.id))
             } label: {
                 Label(String(localized: .commonAddMark), systemImage: "plus")
             }
@@ -1109,6 +1111,9 @@ private struct CreateLabelSetsPage: View {
     @State private var cardHeightLocked = false
     @State private var draftName = ""
     @State private var draftRows: [DraftRow] = []
+    /// Key field to focus by row id — where an "+ Add" button lands the
+    /// cursor (#324), in either list.
+    @FocusState private var focusedKeyRow: UUID?
     /// Rows flagged by a failed add — their empty fields stay outlined red
     /// until filled. No "required" copy anywhere, per the review.
     @State private var invalidRows: Set<UUID> = []
@@ -1374,8 +1379,10 @@ private struct CreateLabelSetsPage: View {
                 editorRow($row, removeFrom: $draftRows)
             }
             Button {
-                draftRows.append(DraftRow(key: "", value: "",
-                                          color: WalkthroughModel.keyColor("")))
+                let row = DraftRow(key: "", value: "",
+                                   color: WalkthroughModel.keyColor(""))
+                draftRows.append(row)
+                $focusedKeyRow.focusAfterInsert(row.id)
             } label: {
                 Label(String(localized: .commonAddMark), systemImage: "plus")
             }
@@ -1424,6 +1431,7 @@ private struct CreateLabelSetsPage: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .frame(width: LabelEditorStyle.keyFieldWidth)
+                .focused($focusedKeyRow, equals: row.wrappedValue.id)
                 .overlay(invalidOutline(flagged(row.wrappedValue)
                     && row.wrappedValue.trimmedKey.isEmpty))
             Text(verbatim: ":").foregroundStyle(.secondary)
@@ -1463,8 +1471,10 @@ private struct CreateLabelSetsPage: View {
                 editorRow($row, removeFrom: $quickDrafts)
             }
             Button {
-                quickDrafts.append(DraftRow(key: Persona.quickKey, value: "",
-                                            color: WalkthroughModel.keyColor(Persona.quickKey)))
+                let row = DraftRow(key: Persona.quickKey, value: "",
+                                   color: WalkthroughModel.keyColor(Persona.quickKey))
+                quickDrafts.append(row)
+                $focusedKeyRow.focusAfterInsert(row.id)
             } label: {
                 Label(String(localized: .walkthroughAddQuickMark), systemImage: "plus")
             }

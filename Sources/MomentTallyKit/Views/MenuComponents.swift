@@ -379,3 +379,17 @@ extension View {
     }
 }
 #endif
+
+extension FocusState.Binding {
+    /// Move focus to `value` once the current update has committed — for a
+    /// field the same action is inserting (#324, #260). A `@FocusState`
+    /// write in the pass that appends the row is dropped, because the row's
+    /// field is not in the view tree yet to take it; a runloop hop later it
+    /// is. Every "+ Add Mark" button lands the cursor in the new row's key
+    /// field this way, so Space on the button is followed by typing the key,
+    /// not by Shift-Tab back past the row's other controls.
+    @MainActor
+    package func focusAfterInsert(_ value: Value) {
+        Task { @MainActor in wrappedValue = value }
+    }
+}

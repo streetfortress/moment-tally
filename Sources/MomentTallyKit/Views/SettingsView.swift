@@ -685,12 +685,11 @@ package struct TagSetDetailView: View {
     }
 
     /// Append an empty mark row and put the cursor in its key field — the
-    /// next keystroke types the key.
+    /// next keystroke types the key (#260, #324).
     private func appendRow(to rows: Binding<[TagRow]>) {
         let row = TagRow()
         rows.wrappedValue.append(row)
-        // Next runloop turn, once the row's field exists to take it.
-        Task { @MainActor in focusedKeyRow = row.id }
+        $focusedKeyRow.focusAfterInsert(row.id)
     }
 
     #if os(iOS)
@@ -909,7 +908,7 @@ package struct TagSetDetailView: View {
                     #endif
                 }
                 Button {
-                    tagSet.tags.append(TagRow())
+                    appendRow(to: $tagSet.tags)
                 } label: {
                     Label(String(localized: .commonAddMark), systemImage: "plus")
                 }
@@ -969,6 +968,7 @@ package struct TagSetDetailView: View {
                         .multilineTextAlignment(.leading)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.keyFieldWidth)
+                        .focused($focusedKeyRow, equals: tag.id)
                     Text(verbatim: ":").foregroundStyle(.secondary)
                     TextField(String(localized: .commonValue), text: $tag.value, prompt: Text(.commonValue))
                         .textFieldStyle(.roundedBorder)
@@ -993,7 +993,7 @@ package struct TagSetDetailView: View {
                 #endif
             }
             Button {
-                quickRows.wrappedValue.append(TagRow())
+                appendRow(to: quickRows)
             } label: {
                 Label(String(localized: .settingsAddQuickMark), systemImage: "plus")
             }

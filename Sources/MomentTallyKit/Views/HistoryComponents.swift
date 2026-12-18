@@ -606,6 +606,9 @@ private struct LabelRowsEditor: View {
     @Binding var rows: [TagRow]
     /// The row being drag-reordered — see RowReorder.swift.
     @State private var dragged: UUID?
+    /// Key field to focus by row id — where "+ Add Mark" lands the cursor
+    /// (#324).
+    @FocusState private var focusedKeyRow: UUID?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -616,6 +619,7 @@ private struct LabelRowsEditor: View {
                     TextField(String(localized: .commonKey), text: $tag.key)
                         .autocorrectionDisabled()
                         .frame(width: LabelEditorStyle.keyFieldWidth)
+                        .focused($focusedKeyRow, equals: tag.id)
                     Text(verbatim: ":").foregroundStyle(.secondary)
                     TextField(String(localized: .commonValue), text: $tag.value)
                         .autocorrectionDisabled()
@@ -633,7 +637,9 @@ private struct LabelRowsEditor: View {
                 .rowReorderDrop(tag, rows: $rows, dragged: $dragged)
             }
             Button {
-                rows.append(TagRow())
+                let row = TagRow()
+                rows.append(row)
+                $focusedKeyRow.focusAfterInsert(row.id)
             } label: {
                 Label(String(localized: .commonAddMark), systemImage: "plus")
             }
