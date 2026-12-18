@@ -66,6 +66,68 @@ package enum CalendarLayout {
         return days / 7
     }
 
+    /// The month scroll's geometry (#365): square day cards and one gap,
+    /// the same between columns as between rows, so a card's neighbours
+    /// sit as close across as they do down. The gap grows with the card
+    /// (`gapRatio` of its side, within `gapRange`): 6pt reads as a seam
+    /// between phone-sized cards and as cramped between iPad ones.
+    ///
+    /// Cards fill the width, but never so tall that a six-row month and
+    /// its title overflow the viewport — a month is never taller than the
+    /// page. When the height caps the cards, the grid keeps its gap and
+    /// centres in the width; the leftover becomes side margin, not wider
+    /// columns.
+    package struct MonthGrid: Equatable {
+        package var side: CGFloat
+        package var gap: CGFloat
+
+        /// The month title's own band; the title row adds a gap below it.
+        package static let titleBand: CGFloat = 24
+        /// The least margin each side of the grid.
+        package static let minInset: CGFloat = 8
+        package static let gapRatio: CGFloat = 0.12
+        package static let gapRange: ClosedRange<CGFloat> = 6...18
+        package static let minSide: CGFloat = 40
+
+        package init(side: CGFloat, gap: CGFloat) {
+            self.side = side
+            self.gap = gap
+        }
+
+        /// The largest grid that fits `width` and, as a six-row titled
+        /// section, `height` (`.infinity` for no cap), at most `maxSide`.
+        package init(width: CGFloat, height: CGFloat = .infinity, maxSide: CGFloat = .infinity) {
+            let available = max(0, width - 2 * Self.minInset)
+            // A six-row section is the title band, six sides and eight
+            // gaps (`sectionHeight`).
+            func fit(_ gap: CGFloat) -> CGFloat {
+                let byWidth = (available - 6 * gap) / 7
+                let byHeight = (height - Self.titleBand - 8 * gap) / 6
+                return max(Self.minSide, min(byWidth, byHeight, maxSide))
+            }
+            // The gap from the side it would give, then the side from that
+            // gap; the clamp only shrinks a gap, so that side still fits.
+            let estimate = max(Self.minSide, min(available / (7 + 6 * Self.gapRatio),
+                                                 (height - Self.titleBand) / (6 + 8 * Self.gapRatio),
+                                                 maxSide))
+            let gap = min(max((estimate * Self.gapRatio).rounded(), Self.gapRange.lowerBound),
+                          Self.gapRange.upperBound)
+            self.init(side: fit(gap).rounded(.down), gap: gap)
+        }
+
+        /// Seven cards and the six gaps between them.
+        package var width: CGFloat { 7 * side + 6 * gap }
+
+        /// The title row: its band and the gap below it.
+        package var titleHeight: CGFloat { Self.titleBand + gap }
+
+        /// A titled section of `rows` weeks: a gap above, the title row,
+        /// then each row with the gap below it.
+        package func sectionHeight(rows: Int) -> CGFloat {
+            gap + titleHeight + CGFloat(rows) * (side + gap)
+        }
+    }
+
     /// The first days of every month from `first` through `last` (both
     /// month starts, inclusive) — the month scroll's sections (#304).
     package static func months(from first: Date, through last: Date,

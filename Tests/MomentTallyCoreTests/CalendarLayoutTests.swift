@@ -84,6 +84,45 @@ import Testing
         #expect(rows == [4, 5, 6])
     }
 
+    // MARK: Month grid geometry (#365)
+
+    @Test func monthGridOnAWideViewportCentresAtTheHeightsSize() {
+        // A landscape iPad's calendar: the height caps the cards, so the
+        // grid keeps one gap down and across and leaves side margin.
+        let grid = CalendarLayout.MonthGrid(width: 1376, height: 875)
+        #expect(grid.gap > 6)
+        #expect(grid.sectionHeight(rows: 6) <= 875)
+        #expect(grid.width < 1376 - 2 * CalendarLayout.MonthGrid.minInset)
+    }
+
+    @Test func monthGridOnANarrowViewportFillsTheWidth() {
+        // A phone: the width sets the cards, the gap stays at its least,
+        // and the grid spans the width less the insets, to the point.
+        let grid = CalendarLayout.MonthGrid(width: 393, height: 700)
+        #expect(grid.gap == CalendarLayout.MonthGrid.gapRange.lowerBound)
+        let available = 393 - 2 * CalendarLayout.MonthGrid.minInset
+        #expect(grid.width <= available && grid.width > available - 7)
+    }
+
+    @Test func monthGridHonoursTheSideCapAndTheGapRange() {
+        let capped = CalendarLayout.MonthGrid(width: 1000, maxSide: 96)
+        #expect(capped.side == 96)
+        let huge = CalendarLayout.MonthGrid(width: 4000, height: 4000)
+        #expect(huge.gap == CalendarLayout.MonthGrid.gapRange.upperBound)
+        #expect(huge.sectionHeight(rows: 6) <= 4000)
+        let tiny = CalendarLayout.MonthGrid(width: 100, height: 100)
+        #expect(tiny.side == CalendarLayout.MonthGrid.minSide)
+    }
+
+    @Test func monthGridSectionHeightCountsTitleRowsAndGaps() {
+        let grid = CalendarLayout.MonthGrid(side: 100, gap: 10)
+        // A gap above, the 24pt title band and its gap, five rows each
+        // with the gap below.
+        let expected: CGFloat = 10 + 24 + 10 + 5 * 110
+        #expect(grid.sectionHeight(rows: 5) == expected)
+        #expect(grid.width == CGFloat(760))
+    }
+
     // MARK: Day groups
 
     @Test func dayGroupsSumByFirstLabelLargestFirst() {

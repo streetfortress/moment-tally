@@ -94,6 +94,9 @@ package struct CalendarView: View {
     /// the whole calendar on every frame — the month scroll's stutter.
     @State private var nearMonths: Set<Date> = []
     @State private var passedMonths: Set<Date> = []
+    /// The area below the month view's weekday headers, which size the
+    /// headers to the grid's columns (#365). It changes only on a resize.
+    @State private var monthArea: CGSize = .zero
     /// False until the initial scroll to the calendar month has landed.
     @State private var monthScrollSettled = false
 
@@ -1118,21 +1121,26 @@ package struct CalendarView: View {
     /// initial anchor is arithmetic, and `scrollTo` is exact.
     private var monthScroll: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 0) {
+            // The headers sit over the columns: the same grid, from the
+            // area measured below them (#365).
+            let headerGrid = monthGrid(in: monthArea)
+            HStack(spacing: headerGrid.gap) {
                 ForEach(weekdayHeaders, id: \.self) { name in
                     Text(name)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
+                        .lineLimit(1)
+                        .frame(width: headerGrid.side)
                         .padding(.vertical, 4)
                 }
             }
-            .padding(.horizontal, Self.monthInset)
+            .frame(maxWidth: .infinity)
             Divider()
             if outerScroll != nil {
-                // Embedded in a page scroll: the calendar month alone, at
-                // a fixed card size.
-                MonthSection(month: model.history.calendarMonth, side: 96, titled: false)
+                // Embedded in a page scroll: the calendar month alone, its
+                // cards no larger than 96pt.
+                MonthSection(month: model.history.calendarMonth, grid: headerGrid, titled: false)
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { monthArea = $0 }
             } else {
                 GeometryReader { geo in
                     if #available(iOS 18.0, macOS 15.0, *) {
@@ -1140,16 +1148,16 @@ package struct CalendarView: View {
                         // place of ScrollViewReader and a geometry reading
                         // per month: nothing re-runs per frame but the
                         // offset arithmetic.
-                        PositionedMonthScroll(side: cardSide(in: geo.size),
+                        PositionedMonthScroll(grid: monthGrid(in: geo.size),
                                               viewportHeight: geo.size.height)
                     } else {
-                    let side = cardSide(in: geo.size)
+                    let grid = monthGrid(in: geo.size)
                     let months = monthRange
                     // Computed here, not in the reader's content: that
                     // closure runs again on every scroll frame (its proxy
                     // follows the scroll targets), and these don't change
                     // with the scroll (#346).
-                    let heights = months.map { Self.monthHeight($0, side: side) }
+                    let heights = months.map { Self.monthHeight($0, grid: grid) }
                     let anchor = Self.monthAnchor(for: model.history.calendarMonth, months: months,
                                              heights: heights, viewportHeight: geo.size.height)
                     ScrollViewReader { proxy in
@@ -1167,7 +1175,7 @@ package struct CalendarView: View {
                                 }
                                 .buttonStyle(.plain)
                                 ForEach(Array(zip(months, heights)), id: \.0) { month, height in
-                                    monthSlot(month, height: height, side: side,
+                                    monthSlot(month, height: height, grid: grid,
                                               viewportHeight: geo.size.height)
                                         .id(month)
                                 }
@@ -1200,8 +1208,18 @@ package struct CalendarView: View {
                     }
                     }
                 }
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { monthArea = $0 }
             }
         }
+    }
+
+    /// The month grid for the area below the weekday headers: the scroll's
+    /// viewport, or, embedded in a page scroll, its width alone with the
+    /// cards capped at 96pt.
+    private func monthGrid(in area: CGSize) -> CalendarLayout.MonthGrid {
+        outerScroll != nil
+            ? CalendarLayout.MonthGrid(width: area.width, maxSide: 96)
+            : CalendarLayout.MonthGrid(width: area.width, height: area.height)
     }
 
     /// The month sections on screen: the trailing two years through the
@@ -1276,24 +1294,11 @@ package struct CalendarView: View {
         return UnitPoint(x: 0, y: min(1, offset / scrollable))
     }
 
-    /// Cards are squares sized by the column width, capped so six rows and
-    /// the title fit the viewport — a month is never taller than the page.
-    private func cardSide(in size: CGSize) -> CGFloat {
-        let byWidth = (size.width - 2 * Self.monthInset) / 7 - Self.cardGap
-        let byHeight = (size.height - Self.monthTitleHeight) / 6 - Self.cardGap
-        return max(40, min(byWidth, byHeight))
+    /// A section's height — what `MonthSection` lays out.
+    fileprivate static func monthHeight(_ month: Date, grid: CalendarLayout.MonthGrid) -> CGFloat {
+        grid.sectionHeight(rows: CalendarLayout.monthGridRows(month: month))
     }
 
-    /// A section's height: title, rows of cards with their gaps, and the
-    /// vertical padding — what `MonthSection` lays out.
-    fileprivate static func monthHeight(_ month: Date, side: CGFloat) -> CGFloat {
-        let rows = CGFloat(CalendarLayout.monthGridRows(month: month))
-        return monthTitleHeight + rows * (side + cardGap) + cardGap
-    }
-
-    fileprivate static let cardGap: CGFloat = 6
-    fileprivate static let monthInset: CGFloat = 8
-    fileprivate static let monthTitleHeight: CGFloat = 30
     fileprivate static let earlierRowHeight: CGFloat = 32
 
     /// The calendar's weekday names in its first-weekday order.
@@ -1311,9 +1316,9 @@ package struct CalendarView: View {
     /// The month under the top edge is the latest that has passed it, or
     /// the first month while the scroll sits above every section (the
     /// "Earlier months" row).
-    private func monthSlot(_ month: Date, height: CGFloat, side: CGFloat,
+    private func monthSlot(_ month: Date, height: CGFloat, grid: CalendarLayout.MonthGrid,
                            viewportHeight: CGFloat) -> some View {
-        MonthSlot(month: month, height: height, side: side, isNear: nearMonths.contains(month))
+        MonthSlot(month: month, height: height, grid: grid, isNear: nearMonths.contains(month))
             .onGeometryChange(for: MonthSlotPlace.self) { proxy in
                 let top = proxy.frame(in: .named("monthScroll")).minY
                 return MonthSlotPlace(near: top < 2 * viewportHeight && top + height > -viewportHeight,
@@ -1400,7 +1405,7 @@ package struct CalendarView: View {
 @available(iOS 18.0, macOS 15.0, *)
 private struct PositionedMonthScroll: View {
     @Environment(AppModel.self) private var model
-    let side: CGFloat
+    let grid: CalendarLayout.MonthGrid
     let viewportHeight: CGFloat
 
     @State private var position = ScrollPosition()
@@ -1418,7 +1423,7 @@ private struct PositionedMonthScroll: View {
 
     var body: some View {
         let months = months
-        let heights = months.map { CalendarView.monthHeight($0, side: side) }
+        let heights = months.map { CalendarView.monthHeight($0, grid: grid) }
         let tops = Self.tops(heights)
         ScrollView {
             VStack(spacing: 0) {
@@ -1434,7 +1439,7 @@ private struct PositionedMonthScroll: View {
                 }
                 .buttonStyle(.plain)
                 ForEach(Array(zip(months, heights)), id: \.0) { month, height in
-                    MonthSlot(month: month, height: height, side: side,
+                    MonthSlot(month: month, height: height, grid: grid,
                               isNear: window.near.contains(month))
                 }
             }
@@ -1499,7 +1504,7 @@ private struct PositionedMonthScroll: View {
               let earlier = Calendar.current.date(byAdding: .month, value: -12, to: first) else { return }
         rangeFirst = earlier
         let added = CalendarLayout.months(from: earlier, through: first).dropLast()
-        let shift = added.reduce(0) { $0 + CalendarView.monthHeight($1, side: side) }
+        let shift = added.reduce(0) { $0 + CalendarView.monthHeight($1, grid: grid) }
         // The taller content lays out first; the scroll follows a beat later.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
             position.scrollTo(y: CalendarView.earlierRowHeight + shift)
@@ -1521,7 +1526,7 @@ private struct PositionedMonthScroll: View {
                                           first: rangeFirst, last: rangeLast)
         guard let index = all.firstIndex(of: month) else { return }
         let y = CalendarView.earlierRowHeight
-            + all[..<index].reduce(0) { $0 + CalendarView.monthHeight($1, side: side) }
+            + all[..<index].reduce(0) { $0 + CalendarView.monthHeight($1, grid: grid) }
         let scroll = {
             if animated {
                 withAnimation(.snappy) { position.scrollTo(y: y) }
@@ -1552,7 +1557,7 @@ private struct MonthWindow: Equatable {
 private struct MonthSlot: View {
     let month: Date
     let height: CGFloat
-    let side: CGFloat
+    let grid: CalendarLayout.MonthGrid
     let isNear: Bool
 
     var body: some View {
@@ -1560,7 +1565,7 @@ private struct MonthSlot: View {
             .frame(height: height)
             .overlay(alignment: .top) {
                 if isNear {
-                    MonthSection(month: month, side: side, titled: true)
+                    MonthSection(month: month, grid: grid, titled: true)
                 }
             }
     }
@@ -1574,10 +1579,8 @@ private struct MonthSection: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openAppSection) private var openAppSection
     let month: Date
-    let side: CGFloat
+    let grid: CalendarLayout.MonthGrid
     let titled: Bool
-
-    private var cardGap: CGFloat { CalendarView.cardGap }
 
     var body: some View {
         let history = model.history
@@ -1585,27 +1588,27 @@ private struct MonthSection: View {
         let rows = days.count / 7
         let interval = HistoryModel.monthInterval(of: month)
         let spans = history.monthSpans(for: month)
-        VStack(spacing: cardGap) {
+        // One gap down and across, the grid centred in the width (#365).
+        VStack(alignment: .leading, spacing: grid.gap) {
             if titled {
                 Text(month.formatted(.dateTime.month(.wide).year()))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: CalendarView.monthTitleHeight - cardGap)
+                    .frame(height: CalendarLayout.MonthGrid.titleBand)
                     .padding(.horizontal, 4)
             }
             ForEach(0..<rows, id: \.self) { row in
-                HStack(spacing: 0) {
+                HStack(spacing: grid.gap) {
                     ForEach(days[row * 7..<(row + 1) * 7], id: \.self) { day in
                         cell(day, spans: spans, inMonth: interval.contains(day))
-                            .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(height: side)
+                .frame(height: grid.side)
             }
         }
-        .padding(.horizontal, CalendarView.monthInset)
-        .padding(.vertical, cardGap)
+        .frame(width: grid.width, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, grid.gap)
         .task(id: "\(month.timeIntervalSince1970)-\(history.monthDataVersion)") {
             await history.loadMonthIfNeeded(month)
         }
@@ -1626,7 +1629,7 @@ private struct MonthSection: View {
         return Button {
             history.showDay(dayStart, switchingMode: true)
         } label: {
-            DayCard(dayStart: dayStart, side: side, inMonth: inMonth,
+            DayCard(dayStart: dayStart, side: grid.side, inMonth: inMonth,
                     isToday: day.contains(Date()), isFuture: dayStart > Date(),
                     groups: groups, total: total,
                     topSet: topSet, color: { color(for: $0) })
