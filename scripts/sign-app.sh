@@ -20,9 +20,10 @@ sign() { codesign --force --options runtime --timestamp --sign "$IDENTITY" "$@";
 # The app's claim of what it may do (#115, #121) — embedding it in the
 # signature is what turns it on; there is no build-time step. Always work on
 # a copy: the iCloud handling below edits it.
-APP_ENTITLEMENTS="$(mktemp -t app-entitlements).plist"
-HELPER_ENTITLEMENTS="$(mktemp -t dev-helper-entitlements).plist"
-trap 'rm -f "$APP_ENTITLEMENTS" "$HELPER_ENTITLEMENTS"' EXIT
+SCRATCH="$(mktemp -d -t sign-app)"
+trap 'rm -rf "$SCRATCH"' EXIT
+APP_ENTITLEMENTS="$SCRATCH/app-entitlements.plist"
+HELPER_ENTITLEMENTS="$SCRATCH/helper-entitlements.plist"
 cp "$ROOT/scripts/MomentTally.entitlements" "$APP_ENTITLEMENTS"
 
 # iCloud (#121): restricted entitlements — an app carrying them launches
@@ -32,15 +33,18 @@ cp "$ROOT/scripts/MomentTally.entitlements" "$APP_ENTITLEMENTS"
 # stays launchable — the app's runtime gate then simply doesn't offer
 # iCloud sync.
 #
-# Developer ID signing defaults to the machine-conventional profile path
-# (the BRAND_FONTS_DIR precedent: present on the publishing machine,
-# gracefully absent on a mirror build). Only for Developer ID — a profile
-# only launches apps signed by certificates it lists, so defaulting it for
-# a dev identity would produce an app that signs cleanly and dies at
-# launch; dev runs pass their development profile explicitly.
-if [[ "$IDENTITY" == "Developer ID Application"* ]]; then
-    MT_PROVISIONING_PROFILE="${MT_PROVISIONING_PROFILE:-$HOME/.sfi/provisioning/Moment_Tally_Developer_ID_Profile.provisionprofile}"
-    [[ -f "$MT_PROVISIONING_PROFILE" ]] || MT_PROVISIONING_PROFILE=""
+# Developer ID signing defaults to the Developer ID profile, decrypted from
+# the brand-assets checkout (scripts/signing-material.sh), and fails when
+# it cannot be had: since 2.0 iCloud sync is the point of the app, and a
+# release build that silently dropped it used to be a stderr note away.
+# Only for Developer ID — a profile only launches apps signed by
+# certificates it lists, so defaulting it for a dev identity would produce
+# an app that signs cleanly and dies at launch; dev runs pass their
+# development profile explicitly, or none and lose iCloud.
+if [[ "$IDENTITY" == "Developer ID Application"* && -z "${MT_PROVISIONING_PROFILE:-}" ]]; then
+    MT_PROVISIONING_PROFILE="$SCRATCH/embedded.provisionprofile"
+    "$ROOT/scripts/signing-material.sh" \
+        Moment_Tally_Developer_ID_Profile.provisionprofile "$MT_PROVISIONING_PROFILE"
 fi
 if [[ -n "${MT_PROVISIONING_PROFILE:-}" ]]; then
     cp "$MT_PROVISIONING_PROFILE" "$APP/Contents/embedded.provisionprofile"
@@ -48,7 +52,7 @@ if [[ -n "${MT_PROVISIONING_PROFILE:-}" ]]; then
     # application-identifier + team-identifier entitlements — Xcode injects
     # them from the profile; do the same here. Copying the profile's own
     # values keeps signature and profile agreeing by construction.
-    PROFILE_PLIST="$(mktemp -t profile).plist"
+    PROFILE_PLIST="$SCRATCH/profile.plist"
     security cms -D -i "$MT_PROVISIONING_PROFILE" > "$PROFILE_PLIST"
     for KEY in com.apple.application-identifier com.apple.developer.team-identifier; do
         /usr/libexec/PlistBuddy -c "Add :$KEY string $(/usr/libexec/PlistBuddy \
@@ -68,7 +72,6 @@ if [[ -n "${MT_PROVISIONING_PROFILE:-}" ]]; then
             -c "Add :com.apple.developer.icloud-container-environment string $CK_ENV" \
             "$APP_ENTITLEMENTS"
     fi
-    rm -f "$PROFILE_PLIST"
 else
     echo "note: MT_PROVISIONING_PROFILE unset — signing without iCloud entitlements" >&2
     /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.icloud-services" \

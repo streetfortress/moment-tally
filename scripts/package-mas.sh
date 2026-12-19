@@ -17,9 +17,10 @@
 #                 concept; store builds rely on the sandbox alone (this is
 #                 what Xcode does for App Store archives too).
 #   profile       a "Mac App Store" provisioning profile must ride at
-#                 Contents/embedded.provisionprofile; pass its path via
-#                 MAS_PROFILE. (Create it in the developer portal once the
-#                 distribution certs exist.)
+#                 Contents/embedded.provisionprofile. It comes sops-encrypted
+#                 from the private sfi/brand-assets repo
+#                 (scripts/signing-material.sh); MAS_PROFILE overrides with a
+#                 plaintext path.
 #
 # No nested code to sign: the MAS bundle has no frameworks, XPC services, or
 # helpers — one codesign of the outer bundle covers everything.
@@ -27,9 +28,9 @@
 # Usage: package-mas.sh <app-bundle> [<app-identity>] [<installer-identity>]
 # Env:
 #   TEAM_ID      Apple Developer team (default: 2GY54R95TD)
-#   MAS_PROFILE  path to the Mac App Store .provisionprofile (defaults to
-#                the profile in ~/.sfi/provisioning when present; a warning
-#                reminds you if neither exists)
+#   MAS_PROFILE  path to a plaintext Mac App Store .provisionprofile
+#                (default: decrypted from ~/.sfi/brand-assets/signing — see
+#                signing-material.sh and its MT_SIGNING_DIR)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,30 +47,31 @@ TEAM_ID="${TEAM_ID:-2GY54R95TD}"
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
 
-# Provisioning material lives in ~/.sfi/provisioning on release machines;
-# fall back to it so the common path needs no env. An explicit MAS_PROFILE
-# still wins (and a bad explicit path fails hard at the cp below).
-DEFAULT_PROFILE="$HOME/.sfi/provisioning/Moment_Tally_MAS_Distribution_Profile.provisionprofile"
-if [[ -z "${MAS_PROFILE:-}" && -f "$DEFAULT_PROFILE" ]]; then
-    MAS_PROFILE="$DEFAULT_PROFILE"
-fi
+# Scratch for the throwaway copies — the entitlements with the identity keys
+# (below) and the decrypted profile; gone on exit.
+SCRATCH="$(mktemp -d -t package-mas)"
+trap 'rm -rf "$SCRATCH"' EXIT
+ENTITLEMENTS="$SCRATCH/entitlements.plist"
 
-if [[ -n "${MAS_PROFILE:-}" ]]; then
-    cp "$MAS_PROFILE" "$APP/Contents/embedded.provisionprofile"
-    # A browser-downloaded profile carries com.apple.quarantine, which App
-    # Store Connect rejects anywhere in a submission (error 91109) — and cp
-    # propagates it (or, when overwriting, keeps the destination's old
-    # xattrs, since the inode survives). Clear them on the copy.
-    xattr -c "$APP/Contents/embedded.provisionprofile"
-else
-    echo "warning: no MAS_PROFILE — App Store Connect will reject the upload" \
-         "without Contents/embedded.provisionprofile" >&2
+# The profile is not optional: App Store Connect rejects a submission with
+# no Contents/embedded.provisionprofile, and a MAS build without one is
+# never what a `just package-mas` wanted. An explicit MAS_PROFILE wins (a
+# bad path fails hard at the cp); otherwise decrypt the store profile from
+# the brand-assets checkout, and fail if that is missing too.
+if [[ -z "${MAS_PROFILE:-}" ]]; then
+    MAS_PROFILE="$SCRATCH/embedded.provisionprofile"
+    "$ROOT/scripts/signing-material.sh" \
+        Moment_Tally_MAS_Distribution_Profile.provisionprofile "$MAS_PROFILE"
 fi
+cp "$MAS_PROFILE" "$APP/Contents/embedded.provisionprofile"
+# A browser-downloaded profile carries com.apple.quarantine, which App
+# Store Connect rejects anywhere in a submission (error 91109) — and cp
+# propagates it (or, when overwriting, keeps the destination's old
+# xattrs, since the inode survives). Clear them on the copy.
+xattr -c "$APP/Contents/embedded.provisionprofile"
 
-# The MAS entitlements plus the team-specific identity keys, injected into a
-# throwaway copy so the checked-in file stays team-free.
-ENTITLEMENTS="$(mktemp -t mas-entitlements).plist"
-trap 'rm -f "$ENTITLEMENTS"' EXIT
+# The MAS entitlements plus the team-specific identity keys, injected into
+# the throwaway copy so the checked-in file stays team-free.
 cp "$ROOT/scripts/MomentTally-MAS.entitlements" "$ENTITLEMENTS"
 /usr/libexec/PlistBuddy \
     -c "Add :com.apple.application-identifier string $TEAM_ID.$BUNDLE_ID" \
