@@ -59,10 +59,24 @@ fi
 ARCHS="${ARCHS:-arm64 x86_64}"
 ARCH_FLAGS=()
 for ARCH in $ARCHS; do ARCH_FLAGS+=(--arch "$ARCH"); done
+# swift-build.sh is `swift build` plus the linked-SDK stamp (#408).
 env ${BUILD_ENV[@]+"${BUILD_ENV[@]}"} \
-    swift build --package-path "$ROOT" -c release "${ARCH_FLAGS[@]}" \
+    "$ROOT/scripts/swift-build.sh" --package-path "$ROOT" -c release "${ARCH_FLAGS[@]}" \
     ${BUILD_FLAGS[@]+"${BUILD_FLAGS[@]}"}
 REL="$SCRATCH/out/Products/Release"
+
+# The stamp guard (#408): every slice must read as linked against the SDK
+# that built it. The fix in swift-build.sh leans on a swift-driver quirk a
+# toolchain update can move; a binary stamped with the deployment target
+# would ship the popover in compatibility mode, so stop here instead.
+WANT_SDK=$(xcrun --sdk macosx --show-sdk-version)
+for BIN in "$APP_NAME" $([[ "$VARIANT" == direct ]] && echo moment-tally-cli); do
+    GOT_SDK=$(vtool -show-build "$REL/$BIN" | awk '$1 == "sdk" { print $2 }' | sort -u | tr '\n' ' ')
+    if [[ "$GOT_SDK" != "$WANT_SDK " ]]; then
+        echo "bundle-app: $BIN is stamped sdk ${GOT_SDK}but the SDK is $WANT_SDK (#408)" >&2
+        exit 1
+    fi
+done
 
 # Copy <product> to <dest>: the build already made it universal.
 install_bin() {

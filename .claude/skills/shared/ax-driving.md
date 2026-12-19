@@ -304,3 +304,17 @@ skills, so the two don't drift.
   — good enough for restoring its key; use coordinates for the rest. The
   legend's Other row (#292) is a plain button labelled "Other, N values"
   with value expanded/collapsed.
+- **No Accessibility or Screen Recording grant? Drive the popover from
+  inside the process** (2026-12-19, #408 verify on macbook-air): osascript,
+  cliclick and `screencapture` all fail from a shell without the grants
+  (`-1719`, "could not create image"), but a scratch hook in the app needs
+  none of them. Find the status item's `NSStatusBarButton` by walking the
+  subviews of the `NSStatusBarWindow` in `NSApp.windows` and call
+  `performClick(nil)` to open the popover; set the hover state directly for
+  an expansion; log `window.frame` against `contentView.bounds` (a content
+  taller than its window is the clipping symptom); and capture the popover
+  with `CGWindowListCreateImage(.null, [.optionIncludingWindow], windowID,
+  [.boundsIgnoreFraming, .bestResolution])` — an app's own window needs no
+  TCC grant, and the image includes the window's material. Gate every step
+  on an `MT_DEBUG_*` environment variable, and strip the hook before the
+  commit: it is a verify tool, not a feature.

@@ -77,7 +77,7 @@ Every capture above is Demo Mode — a seeded, throwaway copy of the app's data 
 ```sh
 git clone <this repo>
 cd moment-tally
-swift build
+just build        # scripts/swift-build.sh: swift build with the linked-SDK stamp (#408)
 ./.build/debug/MomentTally --demo
 ```
 

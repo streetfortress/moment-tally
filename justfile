@@ -1,5 +1,8 @@
+# swift build, plus the linked-SDK stamp the toolchain drops (#408): a bare
+# `swift build` compiles the same code, but its popover renders in pre-26
+# compatibility mode. See scripts/swift-build.sh.
 build:
-  swift build
+  scripts/swift-build.sh
 
 run:
   ./.build/debug/MomentTally

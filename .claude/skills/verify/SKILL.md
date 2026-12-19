@@ -23,12 +23,15 @@ description: Build, launch, and verify Moment Tally changes — the Mac app AX-d
 ## Build & launch
 
 ```bash
-just build          # swift build + codesign with "TraggoMenuApp Dev"
+just build          # scripts/swift-build.sh: swift build + the linked-SDK stamp (#408)
 ./.build/debug/MomentTally > /tmp/app.log 2>&1 &   # plain bash background; wait ~5-10s
 ```
 
-On a machine with no codesigning identity, skip `just
-build` and use plain `swift build`. Demo mode (`--demo` or `MOMENTTALLY_DEMO=1`)
+Always `just build`, never a bare `swift build`: the bare build's binary
+reads as linked against the macOS 14 SDK, and its popover renders in
+compatibility mode — flat material, smaller radius, and a window that clips
+instead of growing when a row expands (#408). Nothing seen in such a
+popover counts as verified. Demo mode (`--demo` or `MOMENTTALLY_DEMO=1`)
 never touches the Keychain — token reads and sync connects are guarded by
 `!isDemo` — so the unsigned binary launches with zero prompts and is the
 preferred target for screenshots and AX driving there. Add

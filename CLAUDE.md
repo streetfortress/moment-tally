@@ -16,7 +16,7 @@ history, but iOS is not an add-on.
 | --- | --- | --- | --- |
 | Domain + store | `MomentTallyCore` | `Sources/MomentTallyCore` | `swift build`, any host incl. Linux |
 | Shared app layer | `MomentTallyKit` | `Sources/MomentTallyKit` | `swift build` on a Mac |
-| Mac shell | `MomentTally` | `Sources/MomentTally` | `swift build`; `scripts/bundle-app.sh` makes the .app |
+| Mac shell | `MomentTally` | `Sources/MomentTally` | `just build`; `scripts/bundle-app.sh` makes the .app |
 | iOS shell | `MomentTallyIOS` | `Sources/MomentTallyIOS` | the Xcode project below |
 | Xcode app target | `MomentTallyIOSApp` | `ios/` (`project.yml` → committed `MomentTally.xcodeproj`) | `just ios-*`, Xcode, Bitrig |
 | CLI | `MomentTallyCLI` | `Sources/MomentTallyCLI` | `swift build` |
@@ -28,7 +28,12 @@ machinery, the shell.
 
 **Entry points.** The Mac app is pure SwiftPM and must stay buildable with
 the Xcode toolchain's `swift build` alone — do not add a Mac target to the Xcode project; two
-build paths for one app drift. The iOS app is entered through
+build paths for one app drift. Build it with `just build`, which is
+`scripts/swift-build.sh`: `swift build` plus the linked-SDK stamp the Swift
+Build backend drops (#408). A bare `swift build` compiles the same code, but
+its binary reads as linked against the macOS 14 SDK, and the popover then
+renders in compatibility mode (flat material, a window that does not grow
+with a hover expansion) — never judge the popover from one. The iOS app is entered through
 `ios/MomentTally.xcodeproj`, which is generated from `ios/project.yml` and
 committed. After editing the spec, run `just ios-project` and commit both.
 Version numbers come from git at build time (bundle-app.sh for the Mac,
@@ -104,7 +109,7 @@ demo-mode launch.
   scheme per app target and never offers it. `bitrig preview` launches
   where the user's preview is; to see another device, `bitrig build` and
   `bitrig run … -destination id=builtin/ipad`.
-- **In a plain terminal**, `just build` / `swift build` then launch in
+- **In a plain terminal**, `just build` then launch in
   demo mode for the Mac; `just ios-run` and `just ios-test` for iOS. The
   `verify` skill holds that loop and the AX caveats; the `capture` skill
   produces release assets. Neither is tied to a host.
@@ -144,4 +149,4 @@ The Gitea Actions job runs on Linux: the core suite plus a parse of every
 Swift file. Neither app is compiled in CI — a Mac runner is a separate
 decision. Until then, a change to the kit or either shell is only known to
 build when a Mac has built it, so say in the PR what was built and how
-(Bitrig for iOS, `swift build` for the Mac).
+(Bitrig for iOS, `just build` for the Mac).
