@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The favicon's tally-mark geometry as a SwiftUI `Shape`: four rounded bars
-/// and the -27° strike, in the 64×64 box of Resources/AppIcon.svg, scaled to
-/// whatever rect it's asked to fill. The cross-platform source of truth —
+/// and the -27° strike, in the website favicon's 64×64 box (the flat
+/// simplification of the Resources/AppIcon.svg motif), scaled to whatever
+/// rect it's asked to fill. The cross-platform source of truth —
 /// the Mac's `Brand.tallyMark(size:inset:)` NSImage (BrandMac.swift) draws
 /// the same geometry for the AppKit spots (menu bar, NSTabViewItem) that
 /// need a template image rather than a view.

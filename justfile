@@ -147,10 +147,19 @@ ios-device device="": _ios-project-check
   xcrun devicectl device process launch --device "$id" \
     com.streetfortress.MomentTally
 
-# Render the iOS app icon (one opaque 1024px PNG; actool derives the rest)
-# from Resources/AppIcon-iOS.svg, the full-bleed twin of the Mac's
-# AppIcon.svg. Commit the PNG: the build has no renderer. Alpha is stripped
-# because App Store Connect rejects a transparent icon.
+# The app icon is one SVG, Resources/AppIcon.svg — the tally motif with its
+# glow on a full-bleed dark square — rendered two ways, with the same
+# renderer (rsvg-convert + ImageMagick from nixpkgs). Both outputs are
+# committed: the build has no renderer.
+
+# The Mac's AppIcon.icns: the tile on the Big Sur+ icon grid (rounded,
+# transparent margin), one vector render per size — scripts/make-icon.sh.
+# Writes Resources/AppIcon.icns and the kit's copy.
+mac-icon:
+  scripts/make-icon.sh
+
+# The iOS app icon: one opaque 1024px PNG (actool derives the rest). Alpha
+# is stripped because App Store Connect rejects a transparent icon.
 #
 # The same SVG also renders the onboarding welcome page's motif (#355), so
 # the first screen shows the icon's own marks: the backing square dropped,
@@ -162,7 +171,7 @@ ios-icon:
   set -eu
   nix shell nixpkgs#librsvg nixpkgs#imagemagick -c sh -c '
     set -eu
-    svg=Resources/AppIcon-iOS.svg
+    svg=Resources/AppIcon.svg
     out=Sources/MomentTallyKit/Resources
     rsvg-convert -w 1024 -h 1024 -b "#17151a" "$svg" \
       | magick png:- -alpha off -strip ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
