@@ -160,9 +160,10 @@ package enum DemoSeed {
         TagSet(name: "Studying",
                tags: [TagRow(key: "course", value: "linear-algebra")],
                symbolName: "graduationcap"),
+        // The card wears a deeper shade than the `instrument` key's chips.
         TagSet(name: "Music Practice",
                tags: [TagRow(key: "instrument", value: "piano")],
-               symbolName: "pianokeys"),
+               symbolName: "pianokeys", colorHex: "#241a29"),
         TagSet(name: "Language",
                tags: [TagRow(key: "lang", value: "spanish")],
                symbolName: "character.bubble"),
@@ -173,15 +174,17 @@ package enum DemoSeed {
                symbolName: "doc.text"),
         // More quick-marks-only sets, same rule as Cooking/Workout/Reading.
         TagSet(name: "Gardening", symbolName: "leaf", colorHex: "#66bb6a"),
-        TagSet(name: "Streaming", symbolName: "tv", colorHex: "#d84315"),
+        // Streaming's card is violet while its `show` chips stay the key's
+        // rust.
+        TagSet(name: "Streaming", symbolName: "tv", colorHex: "#a154d1"),
         // The one set with a preset and *no* quick labels: the plain
         // one-tap start on touch (#255) needs a card that neither expands
-        // nor hands off. `org: shelter` has no value color, so the card
-        // keeps the org key's hue — the same #ec407a it wore as a
-        // chips-only set, and the captures don't notice.
+        // nor hands off. `org: shelter` has no value color, so without the
+        // override the card would wear the org key's pink; the card is sky
+        // blue, and the chips keep the pink.
         TagSet(name: "Volunteering",
                tags: [TagRow(key: "org", value: "shelter")],
-               symbolName: "heart"),
+               symbolName: "heart", colorHex: "#68afd7"),
     ]
 
     // MARK: Quick labels (popover / Launcher hover chips)
@@ -260,24 +263,24 @@ package enum DemoSeed {
     // key: `repo: primetime` vs `repo: side/app`), so the Launcher grid
     // photographs as the same spectrum the moment-tally.com persona ring
     // uses. The hero label — `project: wedding-shoot` and its spans
-    // dominate the demo — carries a warm apricot anchor.
+    // dominate the demo — carries a soft pink anchor.
 
     static let labelDefinitions: [LabelDefinition] = [
         LabelDefinition(key: "client", color: "#5856d6"),      // Freelance
-        LabelDefinition(key: "project", color: "#f06292"),     // Creative Work
+        LabelDefinition(key: "project", color: "#609ada"),     // Creative Work
         // Same color as `project` on purpose: the drifted key should look
         // like what it is — the same concept, misspelled — so the difference
         // shows up in Mark Review, not on every pill.
-        LabelDefinition(key: "proj", color: "#f06292"),
+        LabelDefinition(key: "proj", color: "#609ada"),
         LabelDefinition(key: "deliverable", color: "#007aff"),
         LabelDefinition(key: "repo", color: "#f7b060"),        // Programming
         LabelDefinition(key: "course", color: "#42a5f5"),      // Studying
         LabelDefinition(key: "recipe", color: "#ff9500"),      // Cooking
-        LabelDefinition(key: "activity", color: "#34c759"),    // Fitness
+        LabelDefinition(key: "activity", color: "#6ea575"),    // Fitness
         LabelDefinition(key: "book", color: "#26a69a"),        // Leisure
-        LabelDefinition(key: "instrument", color: "#af52de"),  // Music Practice
+        LabelDefinition(key: "instrument", color: "#493f4f"),  // Music Practice
         LabelDefinition(key: "lang", color: "#30b0c7"),        // Language
-        LabelDefinition(key: "company", color: "#ff2d55"),     // Job Hunt
+        LabelDefinition(key: "company", color: "#bc4450"),     // Job Hunt
         LabelDefinition(key: "bed", color: "#66bb6a"),         // Gardening
         LabelDefinition(key: "show", color: "#d84315"),        // Streaming
         LabelDefinition(key: "org", color: "#ec407a"),         // Volunteering
@@ -294,17 +297,17 @@ package enum DemoSeed {
     /// the History donuts, and the combined view's type × client and
     /// meeting × client pairings stay tellable-apart.
     static let valueColors: [String: String] = [
-        ValueColorKey.join("project", "wedding-shoot"): "#f760f2",  // the hero apricot
+        ValueColorKey.join("project", "wedding-shoot"): "#ea82c5",  // the hero pink
         ValueColorKey.join("project", "rebrand"): "#58d8ad",
         ValueColorKey.join("project", "menu-shoot"): "#ffd60a",
         // Drift matches too — see `proj` above.
         ValueColorKey.join("proj", "menu-shoot"): "#ffd60a",
         ValueColorKey.join("client", "acme"): "#dac96e",
-        ValueColorKey.join("client", "hartleys"): "#ec407a",
+        ValueColorKey.join("client", "hartleys"): "#eddadd",
         ValueColorKey.join("client", "violet-cafe"): "#af52de",     // naturally
         ValueColorKey.join("deliverable", "logo-v2"): "#42a5f5",
         ValueColorKey.join("deliverable", "style-guide"): "#5856d6",
-        ValueColorKey.join("deliverable", "teasers"): "#ff2d55",
+        ValueColorKey.join("deliverable", "teasers"): "#ec973e",
         ValueColorKey.join("deliverable", "menu-board"): "#66bb6a",
         ValueColorKey.join("type", "design"): "#007aff",
         ValueColorKey.join("type", "editing"): "#00add8",
@@ -319,13 +322,13 @@ package enum DemoSeed {
         ValueColorKey.join("type", "coding"): "#64d2ff",
         ValueColorKey.join("type", "review"): "#5e5ce6",
         ValueColorKey.join("type", "lecture"): "#ffd60a",
-        ValueColorKey.join("type", "problem-sets"): "#bf5af2",
-        ValueColorKey.join("type", "flashcards"): "#ff6482",
+        ValueColorKey.join("type", "problem-sets"): "#a262c5",
+        ValueColorKey.join("type", "flashcards"): "#f6525c",
         ValueColorKey.join("type", "scales"): "#00c7be",
         ValueColorKey.join("type", "repertoire"): "#ff9f0a",
-        ValueColorKey.join("type", "applications"): "#ec407a",
+        ValueColorKey.join("type", "applications"): "#5e7bff",
         ValueColorKey.join("type", "interview-prep"): "#f7b060",
-        ValueColorKey.join("meeting", "check-in"): "#ec407a",
+        ValueColorKey.join("meeting", "check-in"): "#587dff",
         ValueColorKey.join("meeting", "consult"): "#30b0c7",
         ValueColorKey.join("meeting", "venue-visit"): "#66bb6a",
         ValueColorKey.join("meeting", "delivery"): "#ffd60a",
