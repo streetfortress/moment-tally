@@ -159,12 +159,13 @@ package final class HistoryModel {
         didSet { persistCalendarSetup() }
     }
     /// Whether each breakdown closes with its remainder — the "no game"
-    /// time its key can't place (#359). On by default: the remainder makes
-    /// a donut add up to the window, which is how missed or unmarked time
-    /// shows. Off charts only the time that carries the key, so shares are
-    /// shares of that time. Settings › History › Show unmarked time; kept
-    /// per device, like the Calendar's setup.
-    package var showsUnmarkedTime = true {
+    /// time its key can't place (#359). Off by default: a donut charts only
+    /// the time that carries the key, so shares are shares of that time and
+    /// the first look isn't dominated by a grey remainder. On closes each
+    /// donut with the remainder so it adds up to the window, which is how
+    /// missed or unmarked time shows. Settings › History › Show unmarked
+    /// time; kept per device, like the Calendar's setup.
+    package var showsUnmarkedTime = false {
         didSet {
             guard !isRestoringSetup else { return }
             app.defaults.set(showsUnmarkedTime, forKey: Self.showsUnmarkedTimeKey)
